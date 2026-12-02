@@ -1,0 +1,28 @@
+allprojects {
+    group = 'dev.agility'
+    version = rootProject.property('agilityVersion')
+    repositories { mavenCentral() }
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    java {
+        toolchain { languageVersion = JavaLanguageVersion.of(21) }
+        withSourcesJar()
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 21
+        options.encoding = 'UTF-8'
+        options.compilerArgs += ['-proc:none', '-Xlint:all', '-Werror']
+    }
+    tasks.withType(Jar).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+        manifest { attributes 'Implementation-Version': project.version }
+        from(rootProject.file('LICENSE')) { into 'META-INF' }
+        from(rootProject.file('ATTRIBUTION.txt')) { into 'META-INF' }
+    }
+}
+
+tasks.register('check') { dependsOn subprojects.collect { it.tasks.named('check') } }
+tasks.register('build') { dependsOn subprojects.collect { it.tasks.named('build') } }

@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "contract": 1,
+  "types": {
+    "dev.agility.api.AgilityMod": {
+      "declaration": "public interface dev.agility.api.AgilityMod {",
+      "members": {
+        "onInitialize(Ldev/agility/api/ModContext;)V": "public abstract void onInitialize(dev.agility.api.ModContext) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.ClientAccess": {
+      "declaration": "public interface dev.agility.api.ClientAccess {",
+      "members": {
+        "fps()I": "public abstract int fps();",
+        "inWorld()Z": "public abstract boolean inWorld();",
+        "screenOpen()Z": "public abstract boolean screenOpen();",
+        "isCurrentScreen(Ldev/agility/api/ui/ClientScreen;)Z": "public abstract boolean isCurrentScreen(dev.agility.api.ui.ClientScreen);",
+        "keyDown(I)Z": "public abstract boolean keyDown(int);",
+        "mouseDown(I)Z": "public abstract boolean mouseDown(int);",
+        "openScreen(Ldev/agility/api/ui/ClientScreen;)V": "public abstract void openScreen(dev.agility.api.ui.ClientScreen);",
+        "closeScreen()V": "public abstract void closeScreen();"
+      }
+    },
+    "dev.agility.api.KeyCallback": {
+      "declaration": "public interface dev.agility.api.KeyCallback {",
+      "members": {
+        "onKey(IIII)Z": "public abstract boolean onKey(int, int, int, int) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.Keys": {
+      "declaration": "public final class dev.agility.api.Keys {",
+      "members": {
+        "RELEASEI": "public static final int RELEASE = 0;",
+        "PRESSI": "public static final int PRESS = 1;",
+        "REPEATI": "public static final int REPEAT = 2;",
+        "SPACEI": "public static final int SPACE = 32;",
+        "AI": "public static final int A = 65;",
+        "DI": "public static final int D = 68;",
+        "SI": "public static final int S = 83;",
+        "WI": "public static final int W = 87;",
+        "ESCAPEI": "public static final int ESCAPE = 256;",
+        "ENTERI": "public static final int ENTER = 257;",
+        "TABI": "public static final int TAB = 258;",
+        "RIGHTI": "public static final int RIGHT = 262;",
+        "LEFTI": "public static final int LEFT = 263;",
+        "DOWNI": "public static final int DOWN = 264;",
+        "UPI": "public static final int UP = 265;",
+        "RIGHT_SHIFTI": "public static final int RIGHT_SHIFT = 344;"
+      }
+    },
+    "dev.agility.api.ModContext": {
+      "declaration": "public interface dev.agility.api.ModContext {",
+      "members": {
+        "modId()Ljava/lang/String;": "public abstract java.lang.String modId();",
+        "everyTicks(Ljava/lang/String;ILdev/agility/api/TickCallback;)Ldev/agility/api/Subscription;": "public abstract dev.agility.api.Subscription everyTicks(java.lang.String, int, dev.agility.api.TickCallback);",
+        "afterFrame(Ljava/lang/String;Ljava/lang/Runnable;)Ldev/agility/api/Subscription;": "public abstract dev.agility.api.Subscription afterFrame(java.lang.String, java.lang.Runnable);",
+        "onHud(Ljava/lang/String;Ldev/agility/api/ui/HudCallback;)Ldev/agility/api/Subscription;": "public abstract dev.agility.api.Subscription onHud(java.lang.String, dev.agility.api.ui.HudCallback);",
+        "onKey(Ljava/lang/String;Ldev/agility/api/KeyCallback;)Ldev/agility/api/Subscription;": "public abstract dev.agility.api.Subscription onKey(java.lang.String, dev.agility.api.KeyCallback);",
+        "client()Ldev/agility/api/ClientAccess;": "public abstract dev.agility.api.ClientAccess client();",
+        "clientScheduler()Ldev/agility/api/thread/ClientScheduler;": "public default dev.agility.api.thread.ClientScheduler clientScheduler();",
+        "configDirectory()Ljava/nio/file/Path;": "public abstract java.nio.file.Path configDirectory();",
+        "mods()Ljava/util/List;": "public default java.util.List<dev.agility.api.ModInfo> mods();",
+        "onWorldChange(Ljava/lang/String;Ldev/agility/api/WorldCallback;)Ldev/agility/api/Subscription;": "public default dev.agility.api.Subscription onWorldChange(java.lang.String, dev.agility.api.WorldCallback);",
+        "onPacket(Ljava/lang/String;Ldev/agility/api/event/PacketCallback;)Ldev/agility/api/Subscription;": "public default dev.agility.api.Subscription onPacket(java.lang.String, dev.agility.api.event.PacketCallback);",
+        "onWorldRender(Ljava/lang/String;Ldev/agility/api/event/EventCallback;)Ldev/agility/api/Subscription;": "public default dev.agility.api.Subscription onWorldRender(java.lang.String, dev.agility.api.event.EventCallback<dev.agility.api.event.WorldRenderEvent>);",
+        "onEntityRender(Ljava/lang/String;Ldev/agility/api/event/EventCallback;)Ldev/agility/api/Subscription;": "public default dev.agility.api.Subscription onEntityRender(java.lang.String, dev.agility.api.event.EventCallback<dev.agility.api.event.EntityRenderEvent>);"
+      }
+    },
+    "dev.agility.api.ModInfo": {
+      "declaration": "public final class dev.agility.api.ModInfo extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.ModInfo(Ljava/lang/String;Ljava/lang/String;)V": "public dev.agility.api.ModInfo(java.lang.String, java.lang.String);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "id()Ljava/lang/String;": "public java.lang.String id();",
+        "version()Ljava/lang/String;": "public java.lang.String version();"
+      }
+    },
+    "dev.agility.api.Subscription": {
+      "declaration": "public interface dev.agility.api.Subscription extends java.lang.AutoCloseable {",
+      "members": {
+        "close()V": "public abstract void close();",
+        "isActive()Z": "public abstract boolean isActive();"
+      }
+    },
+    "dev.agility.api.TickCallback": {
+      "declaration": "public interface dev.agility.api.TickCallback {",
+      "members": {
+        "run(J)V": "public abstract void run(long) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.WorldCallback": {
+      "declaration": "public interface dev.agility.api.WorldCallback {",
+      "members": {
+        "changed(Z)V": "public abstract void changed(boolean) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.event.EntityRenderEvent": {
+      "declaration": "public final class dev.agility.api.event.EntityRenderEvent extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.event.EntityRenderEvent(Ljava/lang/Object;Ljava/lang/Object;DDDLjava/lang/Object;Ljava/lang/Object;)V": "public dev.agility.api.event.EntityRenderEvent(java.lang.Object, java.lang.Object, double, double, double, java.lang.Object, java.lang.Object);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "renderState()Ljava/lang/Object;": "public java.lang.Object renderState();",
+        "cameraState()Ljava/lang/Object;": "public java.lang.Object cameraState();",
+        "x()D": "public double x();",
+        "y()D": "public double y();",
+        "z()D": "public double z();",
+        "poseStack()Ljava/lang/Object;": "public java.lang.Object poseStack();",
+        "collector()Ljava/lang/Object;": "public java.lang.Object collector();"
+      }
+    },
+    "dev.agility.api.event.EventCallback": {
+      "declaration": "public interface dev.agility.api.event.EventCallback<T> {",
+      "members": {
+        "onEvent(Ljava/lang/Object;)V": "public abstract void onEvent(T) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.event.PacketCallback": {
+      "declaration": "public interface dev.agility.api.event.PacketCallback {",
+      "members": {
+        "onPacket(Ldev/agility/api/event/PacketEvent;)Z": "public abstract boolean onPacket(dev.agility.api.event.PacketEvent) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.event.PacketEvent": {
+      "declaration": "public final class dev.agility.api.event.PacketEvent extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.event.PacketEvent(Ljava/lang/Object;Ljava/lang/Object;Z)V": "public dev.agility.api.event.PacketEvent(java.lang.Object, java.lang.Object, boolean);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "connection()Ljava/lang/Object;": "public java.lang.Object connection();",
+        "packet()Ljava/lang/Object;": "public java.lang.Object packet();",
+        "outbound()Z": "public boolean outbound();"
+      }
+    },
+    "dev.agility.api.event.WorldRenderEvent": {
+      "declaration": "public final class dev.agility.api.event.WorldRenderEvent extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.event.WorldRenderEvent(Ljava/lang/Object;Ljava/lang/Object;)V": "public dev.agility.api.event.WorldRenderEvent(java.lang.Object, java.lang.Object);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "renderer()Ljava/lang/Object;": "public java.lang.Object renderer();",
+        "camera()Ljava/lang/Object;": "public java.lang.Object camera();"
+      }
+    },
+    "dev.agility.api.thread.CallbackThread": {
+      "declaration": "public interface dev.agility.api.thread.CallbackThread extends java.lang.annotation.Annotation {",
+      "members": {
+        "value()Ldev/agility/api/thread/CallbackThread$Domain;": "public abstract dev.agility.api.thread.CallbackThread$Domain value();"
+      }
+    },
+    "dev.agility.api.thread.CallbackThread$Domain": {
+      "declaration": "public final class dev.agility.api.thread.CallbackThread$Domain extends java.lang.Enum<dev.agility.api.thread.CallbackThread$Domain> {",
+      "members": {
+        "CLIENTLdev/agility/api/thread/CallbackThread$Domain;": "public static final dev.agility.api.thread.CallbackThread$Domain CLIENT;",
+        "RENDERLdev/agility/api/thread/CallbackThread$Domain;": "public static final dev.agility.api.thread.CallbackThread$Domain RENDER;",
+        "PACKET_METHODLdev/agility/api/thread/CallbackThread$Domain;": "public static final dev.agility.api.thread.CallbackThread$Domain PACKET_METHOD;",
+        "TARGET_METHODLdev/agility/api/thread/CallbackThread$Domain;": "public static final dev.agility.api.thread.CallbackThread$Domain TARGET_METHOD;",
+        "STARTUPLdev/agility/api/thread/CallbackThread$Domain;": "public static final dev.agility.api.thread.CallbackThread$Domain STARTUP;",
+        "values()[Ldev/agility/api/thread/CallbackThread$Domain;": "public static dev.agility.api.thread.CallbackThread$Domain[] values();",
+        "valueOf(Ljava/lang/String;)Ldev/agility/api/thread/CallbackThread$Domain;": "public static dev.agility.api.thread.CallbackThread$Domain valueOf(java.lang.String);"
+      }
+    },
+    "dev.agility.api.thread.ClientScheduler": {
+      "declaration": "public interface dev.agility.api.thread.ClientScheduler {",
+      "members": {
+        "isClientThread()Z": "public abstract boolean isClientThread();",
+        "execute(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;": "public abstract java.util.concurrent.CompletableFuture<java.lang.Void> execute(java.lang.Runnable);",
+        "submit(Ljava/util/concurrent/Callable;)Ljava/util/concurrent/CompletableFuture;": "public abstract <T> java.util.concurrent.CompletableFuture<T> submit(java.util.concurrent.Callable<T>);"
+      }
+    },
+    "dev.agility.api.thread.ThreadConfined": {
+      "declaration": "public interface dev.agility.api.thread.ThreadConfined extends java.lang.annotation.Annotation {",
+      "members": {
+        "value()Ldev/agility/api/thread/CallbackThread$Domain;": "public abstract dev.agility.api.thread.CallbackThread$Domain value();"
+      }
+    },
+    "dev.agility.api.thread.ThreadGuard": {
+      "declaration": "public final class dev.agility.api.thread.ThreadGuard {",
+      "members": {
+        "dev.agility.api.thread.ThreadGuard(Ljava/lang/String;)V": "public dev.agility.api.thread.ThreadGuard(java.lang.String);",
+        "isOwnerThread()Z": "public boolean isOwnerThread();",
+        "check()V": "public void check();"
+      }
+    },
+    "dev.agility.api.transform.AgilityBootstrap": {
+      "declaration": "public interface dev.agility.api.transform.AgilityBootstrap {",
+      "members": {
+        "onBootstrap(Ldev/agility/api/transform/BootstrapContext;)V": "public abstract void onBootstrap(dev.agility.api.transform.BootstrapContext) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.transform.BootstrapContext": {
+      "declaration": "public interface dev.agility.api.transform.BootstrapContext {",
+      "members": {
+        "modId()Ljava/lang/String;": "public abstract java.lang.String modId();",
+        "minecraftVersion()Ljava/lang/String;": "public abstract java.lang.String minecraftVersion();",
+        "resolveMethod(Ljava/lang/String;)Ldev/agility/api/transform/MethodTarget;": "public abstract dev.agility.api.transform.MethodTarget resolveMethod(java.lang.String);",
+        "resolveField(Ljava/lang/String;)Ldev/agility/api/transform/FieldTarget;": "public default dev.agility.api.transform.FieldTarget resolveField(java.lang.String);",
+        "hook(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/InjectionSite;Ldev/agility/api/transform/HookOrder;Ljava/lang/Runnable;)V": "public default void hook(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.InjectionSite, dev.agility.api.transform.HookOrder, java.lang.Runnable);",
+        "hook(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/InjectionSite;Ljava/lang/Runnable;)V": "public default void hook(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.InjectionSite, java.lang.Runnable);",
+        "capture(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/InjectionSite;Ljava/util/List;Ldev/agility/api/transform/HookOrder;Ldev/agility/api/transform/InstructionCallback;)V": "public default void capture(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.InjectionSite, java.util.List<dev.agility.api.transform.LocalCapture>, dev.agility.api.transform.HookOrder, dev.agility.api.transform.InstructionCallback);",
+        "capture(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/InjectionSite;Ljava/util/List;Ldev/agility/api/transform/InstructionCallback;)V": "public default void capture(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.InjectionSite, java.util.List<dev.agility.api.transform.LocalCapture>, dev.agility.api.transform.InstructionCallback);",
+        "redirect(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/InjectionSite;Ldev/agility/api/transform/HookOrder;Ldev/agility/api/transform/RedirectCallback;)V": "public default void redirect(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.InjectionSite, dev.agility.api.transform.HookOrder, dev.agility.api.transform.RedirectCallback);",
+        "redirect(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/InjectionSite;Ldev/agility/api/transform/RedirectCallback;)V": "public default void redirect(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.InjectionSite, dev.agility.api.transform.RedirectCallback);",
+        "hook(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/HookPoint;Ljava/lang/Runnable;)V": "public abstract void hook(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.HookPoint, java.lang.Runnable);",
+        "hook(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/HookPoint;Ldev/agility/api/transform/HookOrder;Ljava/lang/Runnable;)V": "public default void hook(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.HookPoint, dev.agility.api.transform.HookOrder, java.lang.Runnable);",
+        "inject(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/InjectionCallback;)V": "public default void inject(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.InjectionCallback);",
+        "inject(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/HookOrder;Ldev/agility/api/transform/InjectionCallback;)V": "public default void inject(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.HookOrder, dev.agility.api.transform.InjectionCallback);",
+        "modifyArgument(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;ILdev/agility/api/transform/ValueModifier;)V": "public default void modifyArgument(java.lang.String, dev.agility.api.transform.MethodTarget, int, dev.agility.api.transform.ValueModifier);",
+        "modifyArgument(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;ILdev/agility/api/transform/HookOrder;Ldev/agility/api/transform/ValueModifier;)V": "public default void modifyArgument(java.lang.String, dev.agility.api.transform.MethodTarget, int, dev.agility.api.transform.HookOrder, dev.agility.api.transform.ValueModifier);",
+        "modifyReturn(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/ValueModifier;)V": "public default void modifyReturn(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.ValueModifier);",
+        "modifyReturn(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/HookOrder;Ldev/agility/api/transform/ValueModifier;)V": "public default void modifyReturn(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.HookOrder, dev.agility.api.transform.ValueModifier);",
+        "accessor(Ldev/agility/api/transform/FieldTarget;)Ldev/agility/api/transform/FieldAccessor;": "public default dev.agility.api.transform.FieldAccessor accessor(dev.agility.api.transform.FieldTarget);",
+        "invoker(Ldev/agility/api/transform/MethodTarget;)Ldev/agility/api/transform/MethodInvoker;": "public default dev.agility.api.transform.MethodInvoker invoker(dev.agility.api.transform.MethodTarget);",
+        "modifyArgument(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;ILjava/lang/Class;Ldev/agility/api/transform/TypedValueModifier;)V": "public default <T> void modifyArgument(java.lang.String, dev.agility.api.transform.MethodTarget, int, java.lang.Class<T>, dev.agility.api.transform.TypedValueModifier<T>);",
+        "modifyArgument(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;ILdev/agility/api/transform/HookOrder;Ljava/lang/Class;Ldev/agility/api/transform/TypedValueModifier;)V": "public default <T> void modifyArgument(java.lang.String, dev.agility.api.transform.MethodTarget, int, dev.agility.api.transform.HookOrder, java.lang.Class<T>, dev.agility.api.transform.TypedValueModifier<T>);",
+        "modifyReturn(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ljava/lang/Class;Ldev/agility/api/transform/TypedValueModifier;)V": "public default <T> void modifyReturn(java.lang.String, dev.agility.api.transform.MethodTarget, java.lang.Class<T>, dev.agility.api.transform.TypedValueModifier<T>);",
+        "modifyReturn(Ljava/lang/String;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/HookOrder;Ljava/lang/Class;Ldev/agility/api/transform/TypedValueModifier;)V": "public default <T> void modifyReturn(java.lang.String, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.HookOrder, java.lang.Class<T>, dev.agility.api.transform.TypedValueModifier<T>);",
+        "accessor(Ldev/agility/api/transform/FieldTarget;Ljava/lang/Class;)Ldev/agility/api/transform/TypedFieldAccessor;": "public default <T> dev.agility.api.transform.TypedFieldAccessor<T> accessor(dev.agility.api.transform.FieldTarget, java.lang.Class<T>);",
+        "invoker(Ldev/agility/api/transform/MethodTarget;Ljava/lang/Class;)Ldev/agility/api/transform/TypedMethodInvoker;": "public default <T> dev.agility.api.transform.TypedMethodInvoker<T> invoker(dev.agility.api.transform.MethodTarget, java.lang.Class<T>);"
+      }
+    },
+    "dev.agility.api.transform.FieldAccessor": {
+      "declaration": "public interface dev.agility.api.transform.FieldAccessor {",
+      "members": {
+        "get(Ljava/lang/Object;)Ljava/lang/Object;": "public abstract java.lang.Object get(java.lang.Object);",
+        "set(Ljava/lang/Object;Ljava/lang/Object;)V": "public abstract void set(java.lang.Object, java.lang.Object);"
+      }
+    },
+    "dev.agility.api.transform.FieldTarget": {
+      "declaration": "public final class dev.agility.api.transform.FieldTarget extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.transform.FieldTarget(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V": "public dev.agility.api.transform.FieldTarget(java.lang.String, java.lang.String, java.lang.String);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "className()Ljava/lang/String;": "public java.lang.String className();",
+        "fieldName()Ljava/lang/String;": "public java.lang.String fieldName();",
+        "descriptor()Ljava/lang/String;": "public java.lang.String descriptor();"
+      }
+    },
+    "dev.agility.api.transform.HookOrder": {
+      "declaration": "public final class dev.agility.api.transform.HookOrder extends java.lang.Record {",
+      "members": {
+        "DEFAULTLdev/agility/api/transform/HookOrder;": "public static final dev.agility.api.transform.HookOrder DEFAULT;",
+        "dev.agility.api.transform.HookOrder(I)V": "public dev.agility.api.transform.HookOrder(int);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "priority()I": "public int priority();"
+      }
+    },
+    "dev.agility.api.transform.HookPoint": {
+      "declaration": "public final class dev.agility.api.transform.HookPoint extends java.lang.Enum<dev.agility.api.transform.HookPoint> {",
+      "members": {
+        "HEADLdev/agility/api/transform/HookPoint;": "public static final dev.agility.api.transform.HookPoint HEAD;",
+        "RETURNLdev/agility/api/transform/HookPoint;": "public static final dev.agility.api.transform.HookPoint RETURN;",
+        "values()[Ldev/agility/api/transform/HookPoint;": "public static dev.agility.api.transform.HookPoint[] values();",
+        "valueOf(Ljava/lang/String;)Ldev/agility/api/transform/HookPoint;": "public static dev.agility.api.transform.HookPoint valueOf(java.lang.String);"
+      }
+    },
+    "dev.agility.api.transform.InjectionCallback": {
+      "declaration": "public interface dev.agility.api.transform.InjectionCallback {",
+      "members": {
+        "inject(Ldev/agility/api/transform/InjectionContext;)V": "public abstract void inject(dev.agility.api.transform.InjectionContext) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.transform.InjectionContext": {
+      "declaration": "public final class dev.agility.api.transform.InjectionContext {",
+      "members": {
+        "dev.agility.api.transform.InjectionContext(Ljava/lang/Object;[Ljava/lang/Object;)V": "public dev.agility.api.transform.InjectionContext(java.lang.Object, java.lang.Object[]);",
+        "receiver()Ljava/lang/Object;": "public java.lang.Object receiver();",
+        "receiver(Ljava/lang/Class;)Ljava/lang/Object;": "public <T> T receiver(java.lang.Class<T>);",
+        "argumentCount()I": "public int argumentCount();",
+        "argument(I)Ljava/lang/Object;": "public java.lang.Object argument(int);",
+        "argument(ILjava/lang/Class;)Ljava/lang/Object;": "public <T> T argument(int, java.lang.Class<T>);",
+        "cancel()V": "public void cancel();",
+        "cancel(Ljava/lang/Object;)V": "public void cancel(java.lang.Object);",
+        "cancelled()Z": "public boolean cancelled();",
+        "returnValue()Ljava/lang/Object;": "public java.lang.Object returnValue();"
+      }
+    },
+    "dev.agility.api.transform.InjectionSite": {
+      "declaration": "public final class dev.agility.api.transform.InjectionSite extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.transform.InjectionSite(Ldev/agility/api/transform/InjectionSite$Kind;Ldev/agility/api/transform/MethodTarget;Ldev/agility/api/transform/FieldTarget;Ldev/agility/api/transform/InjectionSite$FieldOperation;Ljava/lang/Object;ILdev/agility/api/transform/InjectionSite$Shift;)V": "public dev.agility.api.transform.InjectionSite(dev.agility.api.transform.InjectionSite$Kind, dev.agility.api.transform.MethodTarget, dev.agility.api.transform.FieldTarget, dev.agility.api.transform.InjectionSite$FieldOperation, java.lang.Object, int, dev.agility.api.transform.InjectionSite$Shift);",
+        "head()Ldev/agility/api/transform/InjectionSite;": "public static dev.agility.api.transform.InjectionSite head();",
+        "returns()Ldev/agility/api/transform/InjectionSite;": "public static dev.agility.api.transform.InjectionSite returns();",
+        "tail()Ldev/agility/api/transform/InjectionSite;": "public static dev.agility.api.transform.InjectionSite tail();",
+        "invoke(Ldev/agility/api/transform/MethodTarget;)Ldev/agility/api/transform/InjectionSite;": "public static dev.agility.api.transform.InjectionSite invoke(dev.agility.api.transform.MethodTarget);",
+        "field(Ldev/agility/api/transform/FieldTarget;Ldev/agility/api/transform/InjectionSite$FieldOperation;)Ldev/agility/api/transform/InjectionSite;": "public static dev.agility.api.transform.InjectionSite field(dev.agility.api.transform.FieldTarget, dev.agility.api.transform.InjectionSite$FieldOperation);",
+        "constant(Ljava/lang/Object;)Ldev/agility/api/transform/InjectionSite;": "public static dev.agility.api.transform.InjectionSite constant(java.lang.Object);",
+        "ordinal(I)Ldev/agility/api/transform/InjectionSite;": "public dev.agility.api.transform.InjectionSite ordinal(int);",
+        "after()Ldev/agility/api/transform/InjectionSite;": "public dev.agility.api.transform.InjectionSite after();",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "kind()Ldev/agility/api/transform/InjectionSite$Kind;": "public dev.agility.api.transform.InjectionSite$Kind kind();",
+        "method()Ldev/agility/api/transform/MethodTarget;": "public dev.agility.api.transform.MethodTarget method();",
+        "field()Ldev/agility/api/transform/FieldTarget;": "public dev.agility.api.transform.FieldTarget field();",
+        "operation()Ldev/agility/api/transform/InjectionSite$FieldOperation;": "public dev.agility.api.transform.InjectionSite$FieldOperation operation();",
+        "constant()Ljava/lang/Object;": "public java.lang.Object constant();",
+        "ordinal()I": "public int ordinal();",
+        "shift()Ldev/agility/api/transform/InjectionSite$Shift;": "public dev.agility.api.transform.InjectionSite$Shift shift();"
+      }
+    },
+    "dev.agility.api.transform.InjectionSite$FieldOperation": {
+      "declaration": "public final class dev.agility.api.transform.InjectionSite$FieldOperation extends java.lang.Enum<dev.agility.api.transform.InjectionSite$FieldOperation> {",
+      "members": {
+        "READLdev/agility/api/transform/InjectionSite$FieldOperation;": "public static final dev.agility.api.transform.InjectionSite$FieldOperation READ;",
+        "WRITELdev/agility/api/transform/InjectionSite$FieldOperation;": "public static final dev.agility.api.transform.InjectionSite$FieldOperation WRITE;",
+        "values()[Ldev/agility/api/transform/InjectionSite$FieldOperation;": "public static dev.agility.api.transform.InjectionSite$FieldOperation[] values();",
+        "valueOf(Ljava/lang/String;)Ldev/agility/api/transform/InjectionSite$FieldOperation;": "public static dev.agility.api.transform.InjectionSite$FieldOperation valueOf(java.lang.String);"
+      }
+    },
+    "dev.agility.api.transform.InjectionSite$Kind": {
+      "declaration": "public final class dev.agility.api.transform.InjectionSite$Kind extends java.lang.Enum<dev.agility.api.transform.InjectionSite$Kind> {",
+      "members": {
+        "HEADLdev/agility/api/transform/InjectionSite$Kind;": "public static final dev.agility.api.transform.InjectionSite$Kind HEAD;",
+        "RETURNLdev/agility/api/transform/InjectionSite$Kind;": "public static final dev.agility.api.transform.InjectionSite$Kind RETURN;",
+        "TAILLdev/agility/api/transform/InjectionSite$Kind;": "public static final dev.agility.api.transform.InjectionSite$Kind TAIL;",
+        "INVOKELdev/agility/api/transform/InjectionSite$Kind;": "public static final dev.agility.api.transform.InjectionSite$Kind INVOKE;",
+        "FIELDLdev/agility/api/transform/InjectionSite$Kind;": "public static final dev.agility.api.transform.InjectionSite$Kind FIELD;",
+        "CONSTANTLdev/agility/api/transform/InjectionSite$Kind;": "public static final dev.agility.api.transform.InjectionSite$Kind CONSTANT;",
+        "values()[Ldev/agility/api/transform/InjectionSite$Kind;": "public static dev.agility.api.transform.InjectionSite$Kind[] values();",
+        "valueOf(Ljava/lang/String;)Ldev/agility/api/transform/InjectionSite$Kind;": "public static dev.agility.api.transform.InjectionSite$Kind valueOf(java.lang.String);"
+      }
+    },
+    "dev.agility.api.transform.InjectionSite$Shift": {
+      "declaration": "public final class dev.agility.api.transform.InjectionSite$Shift extends java.lang.Enum<dev.agility.api.transform.InjectionSite$Shift> {",
+      "members": {
+        "BEFORELdev/agility/api/transform/InjectionSite$Shift;": "public static final dev.agility.api.transform.InjectionSite$Shift BEFORE;",
+        "AFTERLdev/agility/api/transform/InjectionSite$Shift;": "public static final dev.agility.api.transform.InjectionSite$Shift AFTER;",
+        "values()[Ldev/agility/api/transform/InjectionSite$Shift;": "public static dev.agility.api.transform.InjectionSite$Shift[] values();",
+        "valueOf(Ljava/lang/String;)Ldev/agility/api/transform/InjectionSite$Shift;": "public static dev.agility.api.transform.InjectionSite$Shift valueOf(java.lang.String);"
+      }
+    },
+    "dev.agility.api.transform.InstructionCallback": {
+      "declaration": "public interface dev.agility.api.transform.InstructionCallback {",
+      "members": {
+        "at(Ldev/agility/api/transform/InstructionContext;)V": "public abstract void at(dev.agility.api.transform.InstructionContext) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.transform.InstructionContext": {
+      "declaration": "public final class dev.agility.api.transform.InstructionContext {",
+      "members": {
+        "dev.agility.api.transform.InstructionContext(Ljava/lang/Object;[I[Ljava/lang/Object;)V": "public dev.agility.api.transform.InstructionContext(java.lang.Object, int[], java.lang.Object[]);",
+        "receiver()Ljava/lang/Object;": "public java.lang.Object receiver();",
+        "receiver(Ljava/lang/Class;)Ljava/lang/Object;": "public <T> T receiver(java.lang.Class<T>);",
+        "localCount()I": "public int localCount();",
+        "local(I)Ljava/lang/Object;": "public java.lang.Object local(int);",
+        "local(ILjava/lang/Class;)Ljava/lang/Object;": "public <T> T local(int, java.lang.Class<T>);"
+      }
+    },
+    "dev.agility.api.transform.LocalCapture": {
+      "declaration": "public final class dev.agility.api.transform.LocalCapture extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.transform.LocalCapture(ILjava/lang/String;)V": "public dev.agility.api.transform.LocalCapture(int, java.lang.String);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "slot()I": "public int slot();",
+        "descriptor()Ljava/lang/String;": "public java.lang.String descriptor();"
+      }
+    },
+    "dev.agility.api.transform.MethodInvoker": {
+      "declaration": "public interface dev.agility.api.transform.MethodInvoker {",
+      "members": {
+        "invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;": "public abstract java.lang.Object invoke(java.lang.Object, java.lang.Object...) throws java.lang.Throwable;"
+      }
+    },
+    "dev.agility.api.transform.MethodTarget": {
+      "declaration": "public final class dev.agility.api.transform.MethodTarget extends java.lang.Record {",
+      "members": {
+        "dev.agility.api.transform.MethodTarget(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V": "public dev.agility.api.transform.MethodTarget(java.lang.String, java.lang.String, java.lang.String);",
+        "toString()Ljava/lang/String;": "public final java.lang.String toString();",
+        "hashCode()I": "public final int hashCode();",
+        "equals(Ljava/lang/Object;)Z": "public final boolean equals(java.lang.Object);",
+        "className()Ljava/lang/String;": "public java.lang.String className();",
+        "methodName()Ljava/lang/String;": "public java.lang.String methodName();",
+        "descriptor()Ljava/lang/String;": "public java.lang.String descriptor();"
+      }
+    },
+    "dev.agility.api.transform.RedirectCallback": {
+      "declaration": "public interface dev.agility.api.transform.RedirectCallback {",
+      "members": {
+        "redirect(Ldev/agility/api/transform/RedirectContext;)Ljava/lang/Object;": "public abstract java.lang.Object redirect(dev.agility.api.transform.RedirectContext) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.transform.RedirectContext": {
+      "declaration": "public final class dev.agility.api.transform.RedirectContext {",
+      "members": {
+        "dev.agility.api.transform.RedirectContext(Ljava/lang/Object;[Ljava/lang/Object;)V": "public dev.agility.api.transform.RedirectContext(java.lang.Object, java.lang.Object[]);",
+        "receiver()Ljava/lang/Object;": "public java.lang.Object receiver();",
+        "receiver(Ljava/lang/Class;)Ljava/lang/Object;": "public <T> T receiver(java.lang.Class<T>);",
+        "argumentCount()I": "public int argumentCount();",
+        "argument(I)Ljava/lang/Object;": "public java.lang.Object argument(int);",
+        "argument(ILjava/lang/Class;)Ljava/lang/Object;": "public <T> T argument(int, java.lang.Class<T>);"
+      }
+    },
+    "dev.agility.api.transform.TypedFieldAccessor": {
+      "declaration": "public interface dev.agility.api.transform.TypedFieldAccessor<T> {",
+      "members": {
+        "get(Ljava/lang/Object;)Ljava/lang/Object;": "public abstract T get(java.lang.Object);",
+        "set(Ljava/lang/Object;Ljava/lang/Object;)V": "public abstract void set(java.lang.Object, T);"
+      }
+    },
+    "dev.agility.api.transform.TypedMethodInvoker": {
+      "declaration": "public interface dev.agility.api.transform.TypedMethodInvoker<T> {",
+      "members": {
+        "invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;": "public abstract T invoke(java.lang.Object, java.lang.Object...) throws java.lang.Throwable;"
+      }
+    },
+    "dev.agility.api.transform.TypedValueModifier": {
+      "declaration": "public interface dev.agility.api.transform.TypedValueModifier<T> {",
+      "members": {
+        "modify(Ljava/lang/Object;)Ljava/lang/Object;": "public abstract T modify(T) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.transform.ValueModifier": {
+      "declaration": "public interface dev.agility.api.transform.ValueModifier {",
+      "members": {
+        "modify(Ljava/lang/Object;)Ljava/lang/Object;": "public abstract java.lang.Object modify(java.lang.Object) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.ui.Canvas": {
+      "declaration": "public interface dev.agility.api.ui.Canvas {",
+      "members": {
+        "width()I": "public abstract int width();",
+        "height()I": "public abstract int height();",
+        "fill(IIIII)V": "public abstract void fill(int, int, int, int, int);",
+        "roundedRect(IIIIII)V": "public abstract void roundedRect(int, int, int, int, int, int);",
+        "text(Ljava/lang/String;III)V": "public abstract void text(java.lang.String, int, int, int);",
+        "textWidth(Ljava/lang/String;)I": "public abstract int textWidth(java.lang.String);",
+        "centeredText(Ljava/lang/String;III)V": "public default void centeredText(java.lang.String, int, int, int);"
+      }
+    },
+    "dev.agility.api.ui.ClientScreen": {
+      "declaration": "public interface dev.agility.api.ui.ClientScreen {",
+      "members": {
+        "title()Ljava/lang/String;": "public abstract java.lang.String title();",
+        "render(Ldev/agility/api/ui/Canvas;IIF)V": "public abstract void render(dev.agility.api.ui.Canvas, int, int, float);",
+        "mouseClicked(DDI)Z": "public default boolean mouseClicked(double, double, int);",
+        "mouseDragged(DDIDD)Z": "public default boolean mouseDragged(double, double, int, double, double);",
+        "mouseReleased(DDI)Z": "public default boolean mouseReleased(double, double, int);",
+        "keyPressed(III)Z": "public default boolean keyPressed(int, int, int);",
+        "closed()V": "public default void closed();"
+      }
+    },
+    "dev.agility.api.ui.HudCallback": {
+      "declaration": "public interface dev.agility.api.ui.HudCallback {",
+      "members": {
+        "render(Ldev/agility/api/ui/Canvas;)V": "public abstract void render(dev.agility.api.ui.Canvas) throws java.lang.Exception;"
+      }
+    },
+    "dev.agility.api.ui.Ui": {
+      "declaration": "public final class dev.agility.api.ui.Ui {",
+      "members": {
+        "TEXTI": "public static final int TEXT = -723723;",
+        "MUTEDI": "public static final int MUTED = -6512728;",
+        "PANELI": "public static final int PANEL = -182772446;",
+        "SURFACEI": "public static final int SURFACE = -14210511;",
+        "HOVERI": "public static final int HOVER = -13354944;",
+        "contains(DDIIII)Z": "public static boolean contains(double, double, int, int, int, int);",
+        "button(Ldev/agility/api/ui/Canvas;Ljava/lang/String;IIIIZ)V": "public static void button(dev.agility.api.ui.Canvas, java.lang.String, int, int, int, int, boolean);",
+        "toggle(Ldev/agility/api/ui/Canvas;IIZ)V": "public static void toggle(dev.agility.api.ui.Canvas, int, int, boolean);"
+      }
+    }
+  }
+}

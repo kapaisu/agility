@@ -1,0 +1,2269 @@
+const AGILITY_REFERENCE = [
+  {
+    "name": "AgilityMod",
+    "qualified": "dev.agility.api.AgilityMod",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "public interface AgilityMod",
+    "description": "An Agility mod. Initialization runs on the client thread after its first completed tick.",
+    "members": [
+      {
+        "id": "onInitialize(dev.agility.api.ModContext)",
+        "name": "onInitialize",
+        "signature": "void onInitialize(ModContext context) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/AgilityMod.java",
+    "reference": "../../build/docs/api/dev/agility/api/AgilityMod.html"
+  },
+  {
+    "name": "ArmorSlot",
+    "qualified": "dev.agility.api.ArmorSlot",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "enum",
+    "declaration": "public enum ArmorSlot extends Enum<ArmorSlot>",
+    "description": "",
+    "members": [
+      {
+        "id": "HEAD",
+        "name": "HEAD",
+        "signature": "public static final ArmorSlot HEAD",
+        "description": ""
+      },
+      {
+        "id": "CHEST",
+        "name": "CHEST",
+        "signature": "public static final ArmorSlot CHEST",
+        "description": ""
+      },
+      {
+        "id": "LEGS",
+        "name": "LEGS",
+        "signature": "public static final ArmorSlot LEGS",
+        "description": ""
+      },
+      {
+        "id": "FEET",
+        "name": "FEET",
+        "signature": "public static final ArmorSlot FEET",
+        "description": ""
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static ArmorSlot[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static ArmorSlot valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ArmorSlot.java",
+    "reference": "../../build/docs/api/dev/agility/api/ArmorSlot.html"
+  },
+  {
+    "name": "ClientAccess",
+    "qualified": "dev.agility.api.ClientAccess",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "public interface ClientAccess",
+    "description": "Client-thread access to the game, without exposing Minecraft classes to native mods.",
+    "members": [
+      {
+        "id": "fps()",
+        "name": "fps",
+        "signature": "int fps()",
+        "description": ""
+      },
+      {
+        "id": "inWorld()",
+        "name": "inWorld",
+        "signature": "boolean inWorld()",
+        "description": ""
+      },
+      {
+        "id": "screenOpen()",
+        "name": "screenOpen",
+        "signature": "boolean screenOpen()",
+        "description": ""
+      },
+      {
+        "id": "isCurrentScreen(dev.agility.api.ui.ClientScreen)",
+        "name": "isCurrentScreen",
+        "signature": "boolean isCurrentScreen(ClientScreen screen)",
+        "description": ""
+      },
+      {
+        "id": "keyDown(int)",
+        "name": "keyDown",
+        "signature": "boolean keyDown(int key)",
+        "description": ""
+      },
+      {
+        "id": "mouseDown(int)",
+        "name": "mouseDown",
+        "signature": "boolean mouseDown(int button)",
+        "description": ""
+      },
+      {
+        "id": "openScreen(dev.agility.api.ui.ClientScreen)",
+        "name": "openScreen",
+        "signature": "void openScreen(ClientScreen screen)",
+        "description": ""
+      },
+      {
+        "id": "closeScreen()",
+        "name": "closeScreen",
+        "signature": "void closeScreen()",
+        "description": ""
+      },
+      {
+        "id": "player()",
+        "name": "player",
+        "signature": "default PlayerSnapshot player()",
+        "description": ""
+      },
+      {
+        "id": "armor(dev.agility.api.ArmorSlot)",
+        "name": "armor",
+        "signature": "default ItemView armor(ArmorSlot slot)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ClientAccess.java",
+    "reference": "../../build/docs/api/dev/agility/api/ClientAccess.html"
+  },
+  {
+    "name": "ItemView",
+    "qualified": "dev.agility.api.ItemView",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "record",
+    "declaration": "public record ItemView(String id, String name, int count, int damage, int maxDamage) extends Record",
+    "description": "",
+    "members": [
+      {
+        "id": "EMPTY",
+        "name": "EMPTY",
+        "signature": "public static final ItemView EMPTY",
+        "description": ""
+      },
+      {
+        "id": "<init>(java.lang.String,java.lang.String,int,int,int)",
+        "name": "ItemView",
+        "signature": "public ItemView(String id, String name, int count, int damage, int maxDamage)",
+        "description": "Creates an instance of a ItemView record class."
+      },
+      {
+        "id": "empty()",
+        "name": "empty",
+        "signature": "public boolean empty()",
+        "description": ""
+      },
+      {
+        "id": "remaining()",
+        "name": "remaining",
+        "signature": "public int remaining()",
+        "description": ""
+      },
+      {
+        "id": "durabilityPercent()",
+        "name": "durabilityPercent",
+        "signature": "public int durabilityPercent()",
+        "description": ""
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+      },
+      {
+        "id": "id()",
+        "name": "id",
+        "signature": "public String id()",
+        "description": "Returns the value of the id record component."
+      },
+      {
+        "id": "name()",
+        "name": "name",
+        "signature": "public String name()",
+        "description": "Returns the value of the name record component."
+      },
+      {
+        "id": "count()",
+        "name": "count",
+        "signature": "public int count()",
+        "description": "Returns the value of the count record component."
+      },
+      {
+        "id": "damage()",
+        "name": "damage",
+        "signature": "public int damage()",
+        "description": "Returns the value of the damage record component."
+      },
+      {
+        "id": "maxDamage()",
+        "name": "maxDamage",
+        "signature": "public int maxDamage()",
+        "description": "Returns the value of the maxDamage record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ItemView.java",
+    "reference": "../../build/docs/api/dev/agility/api/ItemView.html"
+  },
+  {
+    "name": "KeyCallback",
+    "qualified": "dev.agility.api.KeyCallback",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface KeyCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "onKey(int,int,int,int)",
+        "name": "onKey",
+        "signature": "boolean onKey(int key, int scancode, int action, int modifiers) throws Exception",
+        "description": "Return true to consume the event before Minecraft handles it. Actions: release=0, press=1, repeat=2."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/KeyCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/KeyCallback.html"
+  },
+  {
+    "name": "Keys",
+    "qualified": "dev.agility.api.Keys",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "class",
+    "declaration": "public final class Keys extends Object",
+    "description": "Physical key codes used by Agility input events (GLFW's stable key numbering).",
+    "members": [
+      {
+        "id": "RELEASE",
+        "name": "RELEASE",
+        "signature": "public static final int RELEASE",
+        "description": ""
+      },
+      {
+        "id": "PRESS",
+        "name": "PRESS",
+        "signature": "public static final int PRESS",
+        "description": ""
+      },
+      {
+        "id": "REPEAT",
+        "name": "REPEAT",
+        "signature": "public static final int REPEAT",
+        "description": ""
+      },
+      {
+        "id": "SPACE",
+        "name": "SPACE",
+        "signature": "public static final int SPACE",
+        "description": ""
+      },
+      {
+        "id": "A",
+        "name": "A",
+        "signature": "public static final int A",
+        "description": ""
+      },
+      {
+        "id": "D",
+        "name": "D",
+        "signature": "public static final int D",
+        "description": ""
+      },
+      {
+        "id": "S",
+        "name": "S",
+        "signature": "public static final int S",
+        "description": ""
+      },
+      {
+        "id": "W",
+        "name": "W",
+        "signature": "public static final int W",
+        "description": ""
+      },
+      {
+        "id": "ESCAPE",
+        "name": "ESCAPE",
+        "signature": "public static final int ESCAPE",
+        "description": ""
+      },
+      {
+        "id": "ENTER",
+        "name": "ENTER",
+        "signature": "public static final int ENTER",
+        "description": ""
+      },
+      {
+        "id": "TAB",
+        "name": "TAB",
+        "signature": "public static final int TAB",
+        "description": ""
+      },
+      {
+        "id": "RIGHT",
+        "name": "RIGHT",
+        "signature": "public static final int RIGHT",
+        "description": ""
+      },
+      {
+        "id": "LEFT",
+        "name": "LEFT",
+        "signature": "public static final int LEFT",
+        "description": ""
+      },
+      {
+        "id": "DOWN",
+        "name": "DOWN",
+        "signature": "public static final int DOWN",
+        "description": ""
+      },
+      {
+        "id": "UP",
+        "name": "UP",
+        "signature": "public static final int UP",
+        "description": ""
+      },
+      {
+        "id": "RIGHT_SHIFT",
+        "name": "RIGHT_SHIFT",
+        "signature": "public static final int RIGHT_SHIFT",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/Keys.java",
+    "reference": "../../build/docs/api/dev/agility/api/Keys.html"
+  },
+  {
+    "name": "ModContext",
+    "qualified": "dev.agility.api.ModContext",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "public interface ModContext",
+    "description": "Register callbacks on the client thread; execution affinity is annotated per callback. Callback names must be unique within a mod. Register work only as frequently as necessary; gameplay work is never automatically throttled.",
+    "members": [
+      {
+        "id": "modId()",
+        "name": "modId",
+        "signature": "String modId()",
+        "description": ""
+      },
+      {
+        "id": "everyTicks(java.lang.String,int,dev.agility.api.TickCallback)",
+        "name": "everyTicks",
+        "signature": "Subscription everyTicks(String name, int intervalTicks, TickCallback callback)",
+        "description": "First runs after intervalTicks ticks, then once per interval. No catch-up bursts."
+      },
+      {
+        "id": "afterFrame(java.lang.String,java.lang.Runnable)",
+        "name": "afterFrame",
+        "signature": "Subscription afterFrame(String name, Runnable callback)",
+        "description": "Runs after Minecraft's frame method returns. This is not an in-world drawing hook."
+      },
+      {
+        "id": "onHud(java.lang.String,dev.agility.api.ui.HudCallback)",
+        "name": "onHud",
+        "signature": "Subscription onHud(String name, HudCallback callback)",
+        "description": "Custom HUD extraction, keyboard input and screen access through Agility's own UI API."
+      },
+      {
+        "id": "onKey(java.lang.String,dev.agility.api.KeyCallback)",
+        "name": "onKey",
+        "signature": "Subscription onKey(String name, KeyCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "client()",
+        "name": "client",
+        "signature": "ClientAccess client()",
+        "description": ""
+      },
+      {
+        "id": "clientScheduler()",
+        "name": "clientScheduler",
+        "signature": "default ClientScheduler clientScheduler()",
+        "description": "May be cached and called from packet/worker threads. Never block the client waiting on its futures."
+      },
+      {
+        "id": "configDirectory()",
+        "name": "configDirectory",
+        "signature": "Path configDirectory()",
+        "description": ""
+      },
+      {
+        "id": "mods()",
+        "name": "mods",
+        "signature": "default List<ModInfo> mods()",
+        "description": "Immutable installed mod list in dependency order."
+      },
+      {
+        "id": "onWorldChange(java.lang.String,dev.agility.api.WorldCallback)",
+        "name": "onWorldChange",
+        "signature": "default Subscription onWorldChange(String name, WorldCallback callback)",
+        "description": "Fires only on a join/leave transition, not every tick. No initial menu event."
+      },
+      {
+        "id": "onPacket(java.lang.String,dev.agility.api.event.PacketCallback)",
+        "name": "onPacket",
+        "signature": "default Subscription onPacket(String name, PacketCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "onWorldRender(java.lang.String,dev.agility.api.event.EventCallback)",
+        "name": "onWorldRender",
+        "signature": "default Subscription onWorldRender(String name, EventCallback<WorldRenderEvent> callback)",
+        "description": ""
+      },
+      {
+        "id": "onEntityRender(java.lang.String,dev.agility.api.event.EventCallback)",
+        "name": "onEntityRender",
+        "signature": "default Subscription onEntityRender(String name, EventCallback<EntityRenderEvent> callback)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ModContext.java",
+    "reference": "../../build/docs/api/dev/agility/api/ModContext.html"
+  },
+  {
+    "name": "ModInfo",
+    "qualified": "dev.agility.api.ModInfo",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "record",
+    "declaration": "public record ModInfo(String id, String version) extends Record",
+    "description": "Immutable metadata. Does not expose another mod's class loader or implementation.",
+    "members": [
+      {
+        "id": "<init>(java.lang.String,java.lang.String)",
+        "name": "ModInfo",
+        "signature": "public ModInfo(String id, String version)",
+        "description": "Creates an instance of a ModInfo record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with Objects::equals(Object,Object)."
+      },
+      {
+        "id": "id()",
+        "name": "id",
+        "signature": "public String id()",
+        "description": "Returns the value of the id record component."
+      },
+      {
+        "id": "version()",
+        "name": "version",
+        "signature": "public String version()",
+        "description": "Returns the value of the version record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ModInfo.java",
+    "reference": "../../build/docs/api/dev/agility/api/ModInfo.html"
+  },
+  {
+    "name": "PlayerSnapshot",
+    "qualified": "dev.agility.api.PlayerSnapshot",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "record",
+    "declaration": "public record PlayerSnapshot(boolean available, double x, double y, double z, double horizontalSpeed, int latencyMillis, boolean sprinting) extends Record",
+    "description": "",
+    "members": [
+      {
+        "id": "EMPTY",
+        "name": "EMPTY",
+        "signature": "public static final PlayerSnapshot EMPTY",
+        "description": ""
+      },
+      {
+        "id": "<init>(boolean,double,double,double,double,int,boolean)",
+        "name": "PlayerSnapshot",
+        "signature": "public PlayerSnapshot(boolean available, double x, double y, double z, double horizontalSpeed, int latencyMillis, boolean sprinting)",
+        "description": "Creates an instance of a PlayerSnapshot record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with '=='."
+      },
+      {
+        "id": "available()",
+        "name": "available",
+        "signature": "public boolean available()",
+        "description": "Returns the value of the available record component."
+      },
+      {
+        "id": "x()",
+        "name": "x",
+        "signature": "public double x()",
+        "description": "Returns the value of the x record component."
+      },
+      {
+        "id": "y()",
+        "name": "y",
+        "signature": "public double y()",
+        "description": "Returns the value of the y record component."
+      },
+      {
+        "id": "z()",
+        "name": "z",
+        "signature": "public double z()",
+        "description": "Returns the value of the z record component."
+      },
+      {
+        "id": "horizontalSpeed()",
+        "name": "horizontalSpeed",
+        "signature": "public double horizontalSpeed()",
+        "description": "Returns the value of the horizontalSpeed record component."
+      },
+      {
+        "id": "latencyMillis()",
+        "name": "latencyMillis",
+        "signature": "public int latencyMillis()",
+        "description": "Returns the value of the latencyMillis record component."
+      },
+      {
+        "id": "sprinting()",
+        "name": "sprinting",
+        "signature": "public boolean sprinting()",
+        "description": "Returns the value of the sprinting record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/PlayerSnapshot.java",
+    "reference": "../../build/docs/api/dev/agility/api/PlayerSnapshot.html"
+  },
+  {
+    "name": "Subscription",
+    "qualified": "dev.agility.api.Subscription",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "public interface Subscription extends AutoCloseable",
+    "description": "A callback registration. Close on the client thread to cancel it.",
+    "members": [
+      {
+        "id": "close()",
+        "name": "close",
+        "signature": "void close()",
+        "description": ""
+      },
+      {
+        "id": "isActive()",
+        "name": "isActive",
+        "signature": "boolean isActive()",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/Subscription.java",
+    "reference": "../../build/docs/api/dev/agility/api/Subscription.html"
+  },
+  {
+    "name": "TickCallback",
+    "qualified": "dev.agility.api.TickCallback",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface TickCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "run(long)",
+        "name": "run",
+        "signature": "void run(long tick) throws Exception",
+        "description": "Monotonic client tick number, including ticks when no world is open."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/TickCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/TickCallback.html"
+  },
+  {
+    "name": "WorldCallback",
+    "qualified": "dev.agility.api.WorldCallback",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface WorldCallback",
+    "description": "Client-thread world presence transition, observed after a client tick.",
+    "members": [
+      {
+        "id": "changed(boolean)",
+        "name": "changed",
+        "signature": "void changed(boolean inWorld) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/WorldCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/WorldCallback.html"
+  },
+  {
+    "name": "EntityRenderEvent",
+    "qualified": "dev.agility.api.event.EntityRenderEvent",
+    "package": "dev.agility.api.event",
+    "group": "Events",
+    "kind": "record",
+    "declaration": "public record EntityRenderEvent(Object renderState, Object cameraState, double x, double y, double z, Object poseStack, Object collector) extends Record",
+    "description": "Before an entity render state is submitted. This is a render-state object, not a live Entity.",
+    "members": [
+      {
+        "id": "<init>(java.lang.Object,java.lang.Object,double,double,double,java.lang.Object,java.lang.Object)",
+        "name": "EntityRenderEvent",
+        "signature": "public EntityRenderEvent(Object renderState, Object cameraState, double x, double y, double z, Object poseStack, Object collector)",
+        "description": "Creates an instance of a EntityRenderEvent record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+      },
+      {
+        "id": "renderState()",
+        "name": "renderState",
+        "signature": "public Object renderState()",
+        "description": "Returns the value of the renderState record component."
+      },
+      {
+        "id": "cameraState()",
+        "name": "cameraState",
+        "signature": "public Object cameraState()",
+        "description": "Returns the value of the cameraState record component."
+      },
+      {
+        "id": "x()",
+        "name": "x",
+        "signature": "public double x()",
+        "description": "Returns the value of the x record component."
+      },
+      {
+        "id": "y()",
+        "name": "y",
+        "signature": "public double y()",
+        "description": "Returns the value of the y record component."
+      },
+      {
+        "id": "z()",
+        "name": "z",
+        "signature": "public double z()",
+        "description": "Returns the value of the z record component."
+      },
+      {
+        "id": "poseStack()",
+        "name": "poseStack",
+        "signature": "public Object poseStack()",
+        "description": "Returns the value of the poseStack record component."
+      },
+      {
+        "id": "collector()",
+        "name": "collector",
+        "signature": "public Object collector()",
+        "description": "Returns the value of the collector record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/event/EntityRenderEvent.java",
+    "reference": "../../build/docs/api/dev/agility/api/event/EntityRenderEvent.html"
+  },
+  {
+    "name": "EventCallback",
+    "qualified": "dev.agility.api.event.EventCallback",
+    "package": "dev.agility.api.event",
+    "group": "Events",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface EventCallback<T>",
+    "description": "",
+    "members": [],
+    "source": "../../api/src/main/java/dev/agility/api/event/EventCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/event/EventCallback.html"
+  },
+  {
+    "name": "PacketCallback",
+    "qualified": "dev.agility.api.event.PacketCallback",
+    "package": "dev.agility.api.event",
+    "group": "Events",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface PacketCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "onPacket(dev.agility.api.event.PacketEvent)",
+        "name": "onPacket",
+        "signature": "boolean onPacket(PacketEvent event) throws Exception",
+        "description": "True cancels handling/sending and stops later listeners. Runs on the packet method's thread."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/event/PacketCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/event/PacketCallback.html"
+  },
+  {
+    "name": "PacketEvent",
+    "qualified": "dev.agility.api.event.PacketEvent",
+    "package": "dev.agility.api.event",
+    "group": "Events",
+    "kind": "record",
+    "declaration": "public record PacketEvent(Object connection, Object packet, boolean outbound) extends Record",
+    "description": "Native game objects are opaque unless compiling/remapping against Minecraft.",
+    "members": [
+      {
+        "id": "<init>(java.lang.Object,java.lang.Object,boolean)",
+        "name": "PacketEvent",
+        "signature": "public PacketEvent(Object connection, Object packet, boolean outbound)",
+        "description": "Creates an instance of a PacketEvent record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+      },
+      {
+        "id": "connection()",
+        "name": "connection",
+        "signature": "public Object connection()",
+        "description": "Returns the value of the connection record component."
+      },
+      {
+        "id": "packet()",
+        "name": "packet",
+        "signature": "public Object packet()",
+        "description": "Returns the value of the packet record component."
+      },
+      {
+        "id": "outbound()",
+        "name": "outbound",
+        "signature": "public boolean outbound()",
+        "description": "Returns the value of the outbound record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/event/PacketEvent.java",
+    "reference": "../../build/docs/api/dev/agility/api/event/PacketEvent.html"
+  },
+  {
+    "name": "WorldRenderEvent",
+    "qualified": "dev.agility.api.event.WorldRenderEvent",
+    "package": "dev.agility.api.event",
+    "group": "Events",
+    "kind": "record",
+    "declaration": "public record WorldRenderEvent(Object renderer, Object camera) extends Record",
+    "description": "Before LevelRenderer.renderLevel builds/executes the frame. Client render thread only.",
+    "members": [
+      {
+        "id": "<init>(java.lang.Object,java.lang.Object)",
+        "name": "WorldRenderEvent",
+        "signature": "public WorldRenderEvent(Object renderer, Object camera)",
+        "description": "Creates an instance of a WorldRenderEvent record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with Objects::equals(Object,Object)."
+      },
+      {
+        "id": "renderer()",
+        "name": "renderer",
+        "signature": "public Object renderer()",
+        "description": "Returns the value of the renderer record component."
+      },
+      {
+        "id": "camera()",
+        "name": "camera",
+        "signature": "public Object camera()",
+        "description": "Returns the value of the camera record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/event/WorldRenderEvent.java",
+    "reference": "../../build/docs/api/dev/agility/api/event/WorldRenderEvent.html"
+  },
+  {
+    "name": "CallbackThread",
+    "qualified": "dev.agility.api.thread.CallbackThread",
+    "package": "dev.agility.api.thread",
+    "group": "Threads",
+    "kind": "annotation",
+    "declaration": "@Retention(RUNTIME) @Target({METHOD,TYPE}) public @interface CallbackThread",
+    "description": "Describes callback execution, not the thread on which its registration method may be called.",
+    "members": [
+      {
+        "id": "value()",
+        "name": "value",
+        "signature": "CallbackThread.Domain value",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/thread/CallbackThread.java",
+    "reference": "../../build/docs/api/dev/agility/api/thread/CallbackThread.html"
+  },
+  {
+    "name": "CallbackThread.Domain",
+    "qualified": "dev.agility.api.thread.CallbackThread.Domain",
+    "package": "dev.agility.api.thread",
+    "group": "Threads",
+    "kind": "enum",
+    "declaration": "public static enum CallbackThread.Domain extends Enum<CallbackThread.Domain>",
+    "description": "",
+    "members": [
+      {
+        "id": "CLIENT",
+        "name": "CLIENT",
+        "signature": "public static final CallbackThread.Domain CLIENT",
+        "description": ""
+      },
+      {
+        "id": "RENDER",
+        "name": "RENDER",
+        "signature": "public static final CallbackThread.Domain RENDER",
+        "description": ""
+      },
+      {
+        "id": "PACKET_METHOD",
+        "name": "PACKET_METHOD",
+        "signature": "public static final CallbackThread.Domain PACKET_METHOD",
+        "description": ""
+      },
+      {
+        "id": "TARGET_METHOD",
+        "name": "TARGET_METHOD",
+        "signature": "public static final CallbackThread.Domain TARGET_METHOD",
+        "description": ""
+      },
+      {
+        "id": "STARTUP",
+        "name": "STARTUP",
+        "signature": "public static final CallbackThread.Domain STARTUP",
+        "description": ""
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static CallbackThread.Domain[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static CallbackThread.Domain valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/thread/CallbackThread.java",
+    "reference": "../../build/docs/api/dev/agility/api/thread/CallbackThread.Domain.html"
+  },
+  {
+    "name": "ClientScheduler",
+    "qualified": "dev.agility.api.thread.ClientScheduler",
+    "package": "dev.agility.api.thread",
+    "group": "Threads",
+    "kind": "interface",
+    "declaration": "public interface ClientScheduler",
+    "description": "Thread-safe handoff to the client. Work is always queued, even when submitted on the client.",
+    "members": [
+      {
+        "id": "isClientThread()",
+        "name": "isClientThread",
+        "signature": "boolean isClientThread()",
+        "description": ""
+      },
+      {
+        "id": "execute(java.lang.Runnable)",
+        "name": "execute",
+        "signature": "CompletableFuture<Void> execute(Runnable work)",
+        "description": "Runs at a later tick entry. Failure/cancellation is reported through the returned future."
+      },
+      {
+        "id": "submit(java.util.concurrent.Callable)",
+        "name": "submit",
+        "signature": "<T> CompletableFuture<T> submit(Callable<T> work)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/thread/ClientScheduler.java",
+    "reference": "../../build/docs/api/dev/agility/api/thread/ClientScheduler.html"
+  },
+  {
+    "name": "ThreadConfined",
+    "qualified": "dev.agility.api.thread.ThreadConfined",
+    "package": "dev.agility.api.thread",
+    "group": "Threads",
+    "kind": "annotation",
+    "declaration": "@Retention(RUNTIME) @Target({TYPE,METHOD}) public @interface ThreadConfined",
+    "description": "API operations belong on the stated thread. See CallbackThread for listener execution.",
+    "members": [
+      {
+        "id": "value()",
+        "name": "value",
+        "signature": "CallbackThread.Domain value",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/thread/ThreadConfined.java",
+    "reference": "../../build/docs/api/dev/agility/api/thread/ThreadConfined.html"
+  },
+  {
+    "name": "ThreadGuard",
+    "qualified": "dev.agility.api.thread.ThreadGuard",
+    "package": "dev.agility.api.thread",
+    "group": "Threads",
+    "kind": "class",
+    "declaration": "public final class ThreadGuard extends Object",
+    "description": "Allocation-free checks after construction. A guard never queues or transfers work.",
+    "members": [
+      {
+        "id": "<init>(java.lang.String)",
+        "name": "ThreadGuard",
+        "signature": "public ThreadGuard(String operation)",
+        "description": ""
+      },
+      {
+        "id": "isOwnerThread()",
+        "name": "isOwnerThread",
+        "signature": "public boolean isOwnerThread()",
+        "description": ""
+      },
+      {
+        "id": "check()",
+        "name": "check",
+        "signature": "public void check()",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/thread/ThreadGuard.java",
+    "reference": "../../build/docs/api/dev/agility/api/thread/ThreadGuard.html"
+  },
+  {
+    "name": "AgilityBootstrap",
+    "qualified": "dev.agility.api.transform.AgilityBootstrap",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "public interface AgilityBootstrap",
+    "description": "Optional descriptor bootstrap entrypoint. Loaded before Minecraft starts; register hooks only.",
+    "members": [
+      {
+        "id": "onBootstrap(dev.agility.api.transform.BootstrapContext)",
+        "name": "onBootstrap",
+        "signature": "void onBootstrap(BootstrapContext context) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/AgilityBootstrap.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/AgilityBootstrap.html"
+  },
+  {
+    "name": "BootstrapContext",
+    "qualified": "dev.agility.api.transform.BootstrapContext",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "public interface BootstrapContext",
+    "description": "Startup-only registration. No Minecraft classes may be loaded during bootstrap.",
+    "members": [
+      {
+        "id": "modId()",
+        "name": "modId",
+        "signature": "String modId()",
+        "description": ""
+      },
+      {
+        "id": "minecraftVersion()",
+        "name": "minecraftVersion",
+        "signature": "String minecraftVersion()",
+        "description": ""
+      },
+      {
+        "id": "resolveMethod(java.lang.String)",
+        "name": "resolveMethod",
+        "signature": "MethodTarget resolveMethod(String alias)",
+        "description": "Supported aliases: client.tick and client.frame. Other targets can be specified explicitly."
+      },
+      {
+        "id": "resolveField(java.lang.String)",
+        "name": "resolveField",
+        "signature": "default FieldTarget resolveField(String alias)",
+        "description": ""
+      },
+      {
+        "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,dev.agility.api.transform.HookOrder,java.lang.Runnable)",
+        "name": "hook",
+        "signature": "default void hook(String name, MethodTarget target, InjectionSite site, HookOrder order, Runnable callback)",
+        "description": "Observe selected original instruction sites without capturing locals."
+      },
+      {
+        "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,java.lang.Runnable)",
+        "name": "hook",
+        "signature": "default void hook(String name, MethodTarget target, InjectionSite site, Runnable callback)",
+        "description": ""
+      },
+      {
+        "id": "capture(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,java.util.List,dev.agility.api.transform.HookOrder,dev.agility.api.transform.InstructionCallback)",
+        "name": "capture",
+        "signature": "default void capture(String name, MethodTarget target, InjectionSite site, List<LocalCapture> locals, HookOrder order, InstructionCallback callback)",
+        "description": "Capture explicitly selected, initialized local slots; invalid captures fail preflight."
+      },
+      {
+        "id": "capture(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,java.util.List,dev.agility.api.transform.InstructionCallback)",
+        "name": "capture",
+        "signature": "default void capture(String name, MethodTarget target, InjectionSite site, List<LocalCapture> locals, InstructionCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "redirect(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,dev.agility.api.transform.HookOrder,dev.agility.api.transform.RedirectCallback)",
+        "name": "redirect",
+        "signature": "default void redirect(String name, MethodTarget target, InjectionSite site, HookOrder order, RedirectCallback callback)",
+        "description": "Replace an INVOKE or FIELD operation. Overlapping redirects fail preflight."
+      },
+      {
+        "id": "redirect(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,dev.agility.api.transform.RedirectCallback)",
+        "name": "redirect",
+        "signature": "default void redirect(String name, MethodTarget target, InjectionSite site, RedirectCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookPoint,java.lang.Runnable)",
+        "name": "hook",
+        "signature": "void hook(String name, MethodTarget target, HookPoint point, Runnable callback)",
+        "description": "Callback runs on the target method's thread. It must not capture uninitialized client state."
+      },
+      {
+        "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookPoint,dev.agility.api.transform.HookOrder,java.lang.Runnable)",
+        "name": "hook",
+        "signature": "default void hook(String name, MethodTarget target, HookPoint point, HookOrder order, Runnable callback)",
+        "description": ""
+      },
+      {
+        "id": "inject(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionCallback)",
+        "name": "inject",
+        "signature": "default void inject(String name, MethodTarget target, InjectionCallback callback)",
+        "description": "Cancellable HEAD injection. Cancellation skips the body and later hooks for that invocation."
+      },
+      {
+        "id": "inject(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookOrder,dev.agility.api.transform.InjectionCallback)",
+        "name": "inject",
+        "signature": "default void inject(String name, MethodTarget target, HookOrder order, InjectionCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "modifyArgument(java.lang.String,dev.agility.api.transform.MethodTarget,int,dev.agility.api.transform.ValueModifier)",
+        "name": "modifyArgument",
+        "signature": "default void modifyArgument(String name, MethodTarget target, int index, ValueModifier callback)",
+        "description": "Modify an entry argument before the body. Index excludes the receiver."
+      },
+      {
+        "id": "modifyArgument(java.lang.String,dev.agility.api.transform.MethodTarget,int,dev.agility.api.transform.HookOrder,dev.agility.api.transform.ValueModifier)",
+        "name": "modifyArgument",
+        "signature": "default void modifyArgument(String name, MethodTarget target, int index, HookOrder order, ValueModifier callback)",
+        "description": ""
+      },
+      {
+        "id": "modifyReturn(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.ValueModifier)",
+        "name": "modifyReturn",
+        "signature": "default void modifyReturn(String name, MethodTarget target, ValueModifier callback)",
+        "description": "Modify every normal return. Void methods cannot be targeted."
+      },
+      {
+        "id": "modifyReturn(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookOrder,dev.agility.api.transform.ValueModifier)",
+        "name": "modifyReturn",
+        "signature": "default void modifyReturn(String name, MethodTarget target, HookOrder order, ValueModifier callback)",
+        "description": ""
+      },
+      {
+        "id": "accessor(dev.agility.api.transform.FieldTarget)",
+        "name": "accessor",
+        "signature": "default FieldAccessor accessor(FieldTarget target)",
+        "description": ""
+      },
+      {
+        "id": "invoker(dev.agility.api.transform.MethodTarget)",
+        "name": "invoker",
+        "signature": "default MethodInvoker invoker(MethodTarget target)",
+        "description": ""
+      },
+      {
+        "id": "modifyArgument(java.lang.String,dev.agility.api.transform.MethodTarget,int,java.lang.Class,dev.agility.api.transform.TypedValueModifier)",
+        "name": "modifyArgument",
+        "signature": "default <T> void modifyArgument(String name, MethodTarget target, int index, Class<T> type, TypedValueModifier<T> callback)",
+        "description": ""
+      },
+      {
+        "id": "modifyArgument(java.lang.String,dev.agility.api.transform.MethodTarget,int,dev.agility.api.transform.HookOrder,java.lang.Class,dev.agility.api.transform.TypedValueModifier)",
+        "name": "modifyArgument",
+        "signature": "default <T> void modifyArgument(String name, MethodTarget target, int index, HookOrder order, Class<T> type, TypedValueModifier<T> callback)",
+        "description": ""
+      },
+      {
+        "id": "modifyReturn(java.lang.String,dev.agility.api.transform.MethodTarget,java.lang.Class,dev.agility.api.transform.TypedValueModifier)",
+        "name": "modifyReturn",
+        "signature": "default <T> void modifyReturn(String name, MethodTarget target, Class<T> type, TypedValueModifier<T> callback)",
+        "description": ""
+      },
+      {
+        "id": "modifyReturn(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookOrder,java.lang.Class,dev.agility.api.transform.TypedValueModifier)",
+        "name": "modifyReturn",
+        "signature": "default <T> void modifyReturn(String name, MethodTarget target, HookOrder order, Class<T> type, TypedValueModifier<T> callback)",
+        "description": ""
+      },
+      {
+        "id": "accessor(dev.agility.api.transform.FieldTarget,java.lang.Class)",
+        "name": "accessor",
+        "signature": "default <T> TypedFieldAccessor<T> accessor(FieldTarget target, Class<T> type)",
+        "description": ""
+      },
+      {
+        "id": "invoker(dev.agility.api.transform.MethodTarget,java.lang.Class)",
+        "name": "invoker",
+        "signature": "default <T> TypedMethodInvoker<T> invoker(MethodTarget target, Class<T> type)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/BootstrapContext.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/BootstrapContext.html"
+  },
+  {
+    "name": "FieldAccessor",
+    "qualified": "dev.agility.api.transform.FieldAccessor",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "public interface FieldAccessor",
+    "description": "Lazy field access. Null receiver for static fields. Final fields cannot be written.",
+    "members": [
+      {
+        "id": "get(java.lang.Object)",
+        "name": "get",
+        "signature": "Object get(Object receiver)",
+        "description": ""
+      },
+      {
+        "id": "set(java.lang.Object,java.lang.Object)",
+        "name": "set",
+        "signature": "void set(Object receiver, Object value)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/FieldAccessor.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/FieldAccessor.html"
+  },
+  {
+    "name": "FieldTarget",
+    "qualified": "dev.agility.api.transform.FieldTarget",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "record",
+    "declaration": "public record FieldTarget(String className, String fieldName, String descriptor) extends Record",
+    "description": "Exact runtime field owner, name and JVM field descriptor.",
+    "members": [
+      {
+        "id": "<init>(java.lang.String,java.lang.String,java.lang.String)",
+        "name": "FieldTarget",
+        "signature": "public FieldTarget(String className, String fieldName, String descriptor)",
+        "description": "Creates an instance of a FieldTarget record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with Objects::equals(Object,Object)."
+      },
+      {
+        "id": "className()",
+        "name": "className",
+        "signature": "public String className()",
+        "description": "Returns the value of the className record component."
+      },
+      {
+        "id": "fieldName()",
+        "name": "fieldName",
+        "signature": "public String fieldName()",
+        "description": "Returns the value of the fieldName record component."
+      },
+      {
+        "id": "descriptor()",
+        "name": "descriptor",
+        "signature": "public String descriptor()",
+        "description": "Returns the value of the descriptor record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/FieldTarget.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/FieldTarget.html"
+  },
+  {
+    "name": "HookOrder",
+    "qualified": "dev.agility.api.transform.HookOrder",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "record",
+    "declaration": "public record HookOrder(int priority) extends Record",
+    "description": "Higher priority executes first. Ties preserve dependency order, then registration order.",
+    "members": [
+      {
+        "id": "DEFAULT",
+        "name": "DEFAULT",
+        "signature": "public static final HookOrder DEFAULT",
+        "description": ""
+      },
+      {
+        "id": "<init>(int)",
+        "name": "HookOrder",
+        "signature": "public HookOrder(int priority)",
+        "description": "Creates an instance of a HookOrder record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with '=='."
+      },
+      {
+        "id": "priority()",
+        "name": "priority",
+        "signature": "public int priority()",
+        "description": "Returns the value of the priority record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/HookOrder.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/HookOrder.html"
+  },
+  {
+    "name": "HookPoint",
+    "qualified": "dev.agility.api.transform.HookPoint",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "enum",
+    "declaration": "public enum HookPoint extends Enum<HookPoint>",
+    "description": "",
+    "members": [
+      {
+        "id": "HEAD",
+        "name": "HEAD",
+        "signature": "public static final HookPoint HEAD",
+        "description": "Before the method body."
+      },
+      {
+        "id": "RETURN",
+        "name": "RETURN",
+        "signature": "public static final HookPoint RETURN",
+        "description": "Before every normal return, preserving any return value. Does not run on an exception."
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static HookPoint[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static HookPoint valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/HookPoint.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/HookPoint.html"
+  },
+  {
+    "name": "InjectionCallback",
+    "qualified": "dev.agility.api.transform.InjectionCallback",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface InjectionCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "inject(dev.agility.api.transform.InjectionContext)",
+        "name": "inject",
+        "signature": "void inject(InjectionContext context) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InjectionCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InjectionCallback.html"
+  },
+  {
+    "name": "InjectionContext",
+    "qualified": "dev.agility.api.transform.InjectionContext",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "class",
+    "declaration": "public final class InjectionContext extends Object",
+    "description": "Per-call state for a synchronous HEAD injection. Argument values are boxed and read-only.",
+    "members": [
+      {
+        "id": "<init>(java.lang.Object,java.lang.Object[])",
+        "name": "InjectionContext",
+        "signature": "public InjectionContext(Object receiver, Object[] arguments)",
+        "description": ""
+      },
+      {
+        "id": "receiver()",
+        "name": "receiver",
+        "signature": "public Object receiver()",
+        "description": "Null for a static method."
+      },
+      {
+        "id": "receiver(java.lang.Class)",
+        "name": "receiver",
+        "signature": "public <T> T receiver(Class<T> type)",
+        "description": ""
+      },
+      {
+        "id": "argumentCount()",
+        "name": "argumentCount",
+        "signature": "public int argumentCount()",
+        "description": ""
+      },
+      {
+        "id": "argument(int)",
+        "name": "argument",
+        "signature": "public Object argument(int index)",
+        "description": ""
+      },
+      {
+        "id": "argument(int,java.lang.Class)",
+        "name": "argument",
+        "signature": "public <T> T argument(int index, Class<T> type)",
+        "description": ""
+      },
+      {
+        "id": "cancel()",
+        "name": "cancel",
+        "signature": "public void cancel()",
+        "description": "Cancel a void method; for a non-void method use cancel(returnValue)."
+      },
+      {
+        "id": "cancel(java.lang.Object)",
+        "name": "cancel",
+        "signature": "public void cancel(Object value)",
+        "description": ""
+      },
+      {
+        "id": "cancelled()",
+        "name": "cancelled",
+        "signature": "public boolean cancelled()",
+        "description": ""
+      },
+      {
+        "id": "returnValue()",
+        "name": "returnValue",
+        "signature": "public Object returnValue()",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InjectionContext.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InjectionContext.html"
+  },
+  {
+    "name": "InjectionSite",
+    "qualified": "dev.agility.api.transform.InjectionSite",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "record",
+    "declaration": "public record InjectionSite(InjectionSite.Kind kind, MethodTarget method, FieldTarget field, InjectionSite.FieldOperation operation, Object constant, int ordinal, InjectionSite.Shift shift) extends Record",
+    "description": "Selects original bytecode instructions. Ordinal -1 means all matches, otherwise zero-based.",
+    "members": [
+      {
+        "id": "<init>(dev.agility.api.transform.InjectionSite.Kind,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.FieldTarget,dev.agility.api.transform.InjectionSite.FieldOperation,java.lang.Object,int,dev.agility.api.transform.InjectionSite.Shift)",
+        "name": "InjectionSite",
+        "signature": "public InjectionSite(InjectionSite.Kind kind, MethodTarget method, FieldTarget field, InjectionSite.FieldOperation operation, Object constant, int ordinal, InjectionSite.Shift shift)",
+        "description": "Creates an instance of a InjectionSite record class."
+      },
+      {
+        "id": "head()",
+        "name": "head",
+        "signature": "public static InjectionSite head()",
+        "description": ""
+      },
+      {
+        "id": "returns()",
+        "name": "returns",
+        "signature": "public static InjectionSite returns()",
+        "description": ""
+      },
+      {
+        "id": "tail()",
+        "name": "tail",
+        "signature": "public static InjectionSite tail()",
+        "description": "The final normal return instruction in bytecode order, not every exit."
+      },
+      {
+        "id": "invoke(dev.agility.api.transform.MethodTarget)",
+        "name": "invoke",
+        "signature": "public static InjectionSite invoke(MethodTarget method)",
+        "description": ""
+      },
+      {
+        "id": "field(dev.agility.api.transform.FieldTarget,dev.agility.api.transform.InjectionSite.FieldOperation)",
+        "name": "field",
+        "signature": "public static InjectionSite field(FieldTarget field, InjectionSite.FieldOperation operation)",
+        "description": ""
+      },
+      {
+        "id": "constant(java.lang.Object)",
+        "name": "constant",
+        "signature": "public static InjectionSite constant(Object value)",
+        "description": ""
+      },
+      {
+        "id": "ordinal(int)",
+        "name": "ordinal",
+        "signature": "public InjectionSite ordinal(int value)",
+        "description": ""
+      },
+      {
+        "id": "after()",
+        "name": "after",
+        "signature": "public InjectionSite after()",
+        "description": ""
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+      },
+      {
+        "id": "kind()",
+        "name": "kind",
+        "signature": "public InjectionSite.Kind kind()",
+        "description": "Returns the value of the kind record component."
+      },
+      {
+        "id": "method()",
+        "name": "method",
+        "signature": "public MethodTarget method()",
+        "description": "Returns the value of the method record component."
+      },
+      {
+        "id": "field()",
+        "name": "field",
+        "signature": "public FieldTarget field()",
+        "description": "Returns the value of the field record component."
+      },
+      {
+        "id": "operation()",
+        "name": "operation",
+        "signature": "public InjectionSite.FieldOperation operation()",
+        "description": "Returns the value of the operation record component."
+      },
+      {
+        "id": "constant()",
+        "name": "constant",
+        "signature": "public Object constant()",
+        "description": "Returns the value of the constant record component."
+      },
+      {
+        "id": "ordinal()",
+        "name": "ordinal",
+        "signature": "public int ordinal()",
+        "description": "Returns the value of the ordinal record component."
+      },
+      {
+        "id": "shift()",
+        "name": "shift",
+        "signature": "public InjectionSite.Shift shift()",
+        "description": "Returns the value of the shift record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InjectionSite.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InjectionSite.html"
+  },
+  {
+    "name": "InjectionSite.FieldOperation",
+    "qualified": "dev.agility.api.transform.InjectionSite.FieldOperation",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "enum",
+    "declaration": "public static enum InjectionSite.FieldOperation extends Enum<InjectionSite.FieldOperation>",
+    "description": "",
+    "members": [
+      {
+        "id": "READ",
+        "name": "READ",
+        "signature": "public static final InjectionSite.FieldOperation READ",
+        "description": ""
+      },
+      {
+        "id": "WRITE",
+        "name": "WRITE",
+        "signature": "public static final InjectionSite.FieldOperation WRITE",
+        "description": ""
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static InjectionSite.FieldOperation[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static InjectionSite.FieldOperation valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InjectionSite.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InjectionSite.FieldOperation.html"
+  },
+  {
+    "name": "InjectionSite.Kind",
+    "qualified": "dev.agility.api.transform.InjectionSite.Kind",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "enum",
+    "declaration": "public static enum InjectionSite.Kind extends Enum<InjectionSite.Kind>",
+    "description": "",
+    "members": [
+      {
+        "id": "HEAD",
+        "name": "HEAD",
+        "signature": "public static final InjectionSite.Kind HEAD",
+        "description": ""
+      },
+      {
+        "id": "RETURN",
+        "name": "RETURN",
+        "signature": "public static final InjectionSite.Kind RETURN",
+        "description": ""
+      },
+      {
+        "id": "TAIL",
+        "name": "TAIL",
+        "signature": "public static final InjectionSite.Kind TAIL",
+        "description": ""
+      },
+      {
+        "id": "INVOKE",
+        "name": "INVOKE",
+        "signature": "public static final InjectionSite.Kind INVOKE",
+        "description": ""
+      },
+      {
+        "id": "FIELD",
+        "name": "FIELD",
+        "signature": "public static final InjectionSite.Kind FIELD",
+        "description": ""
+      },
+      {
+        "id": "CONSTANT",
+        "name": "CONSTANT",
+        "signature": "public static final InjectionSite.Kind CONSTANT",
+        "description": ""
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static InjectionSite.Kind[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static InjectionSite.Kind valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InjectionSite.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InjectionSite.Kind.html"
+  },
+  {
+    "name": "InjectionSite.Shift",
+    "qualified": "dev.agility.api.transform.InjectionSite.Shift",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "enum",
+    "declaration": "public static enum InjectionSite.Shift extends Enum<InjectionSite.Shift>",
+    "description": "",
+    "members": [
+      {
+        "id": "BEFORE",
+        "name": "BEFORE",
+        "signature": "public static final InjectionSite.Shift BEFORE",
+        "description": ""
+      },
+      {
+        "id": "AFTER",
+        "name": "AFTER",
+        "signature": "public static final InjectionSite.Shift AFTER",
+        "description": ""
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static InjectionSite.Shift[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static InjectionSite.Shift valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InjectionSite.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InjectionSite.Shift.html"
+  },
+  {
+    "name": "InstructionCallback",
+    "qualified": "dev.agility.api.transform.InstructionCallback",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface InstructionCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "at(dev.agility.api.transform.InstructionContext)",
+        "name": "at",
+        "signature": "void at(InstructionContext context) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InstructionCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InstructionCallback.html"
+  },
+  {
+    "name": "InstructionContext",
+    "qualified": "dev.agility.api.transform.InstructionContext",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "class",
+    "declaration": "public final class InstructionContext extends Object",
+    "description": "Values of explicitly captured local slots at an instruction site. No operand-stack access.",
+    "members": [
+      {
+        "id": "<init>(java.lang.Object,int[],java.lang.Object[])",
+        "name": "InstructionContext",
+        "signature": "public InstructionContext(Object receiver, int[] slots, Object[] values)",
+        "description": ""
+      },
+      {
+        "id": "<init>(java.lang.Object,int[],java.lang.Object[],java.lang.Class[])",
+        "name": "InstructionContext",
+        "signature": "public InstructionContext(Object receiver, int[] slots, Object[] values, Class<?>[] types)",
+        "description": ""
+      },
+      {
+        "id": "receiver()",
+        "name": "receiver",
+        "signature": "public Object receiver()",
+        "description": ""
+      },
+      {
+        "id": "receiver(java.lang.Class)",
+        "name": "receiver",
+        "signature": "public <T> T receiver(Class<T> type)",
+        "description": ""
+      },
+      {
+        "id": "localCount()",
+        "name": "localCount",
+        "signature": "public int localCount()",
+        "description": ""
+      },
+      {
+        "id": "local(int)",
+        "name": "local",
+        "signature": "public Object local(int slot)",
+        "description": ""
+      },
+      {
+        "id": "local(int,java.lang.Class)",
+        "name": "local",
+        "signature": "public <T> T local(int slot, Class<T> type)",
+        "description": ""
+      },
+      {
+        "id": "setLocal(int,java.lang.Object)",
+        "name": "setLocal",
+        "signature": "public void setLocal(int slot, Object value)",
+        "description": "Replace a captured local value. The new value is written back before execution resumes."
+      },
+      {
+        "id": "discardChanges()",
+        "name": "discardChanges",
+        "signature": "public void discardChanges()",
+        "description": "Restore the captured values, for example after a callback fails partway through."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/InstructionContext.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/InstructionContext.html"
+  },
+  {
+    "name": "LocalCapture",
+    "qualified": "dev.agility.api.transform.LocalCapture",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "record",
+    "declaration": "public record LocalCapture(int slot, String descriptor) extends Record",
+    "description": "An explicit JVM local slot and its expected descriptor, checked at each selected site.",
+    "members": [
+      {
+        "id": "<init>(int,java.lang.String)",
+        "name": "LocalCapture",
+        "signature": "public LocalCapture(int slot, String descriptor)",
+        "description": "Creates an instance of a LocalCapture record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+      },
+      {
+        "id": "slot()",
+        "name": "slot",
+        "signature": "public int slot()",
+        "description": "Returns the value of the slot record component."
+      },
+      {
+        "id": "descriptor()",
+        "name": "descriptor",
+        "signature": "public String descriptor()",
+        "description": "Returns the value of the descriptor record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/LocalCapture.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/LocalCapture.html"
+  },
+  {
+    "name": "MethodInvoker",
+    "qualified": "dev.agility.api.transform.MethodInvoker",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface MethodInvoker",
+    "description": "Lazy exact method invocation. Null receiver for static methods.",
+    "members": [
+      {
+        "id": "invoke(java.lang.Object,java.lang.Object...)",
+        "name": "invoke",
+        "signature": "Object invoke(Object receiver, Object... arguments) throws Throwable",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/MethodInvoker.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/MethodInvoker.html"
+  },
+  {
+    "name": "MethodTarget",
+    "qualified": "dev.agility.api.transform.MethodTarget",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "record",
+    "declaration": "public record MethodTarget(String className, String methodName, String descriptor) extends Record",
+    "description": "Exact runtime binary class name, method name and JVM descriptor. Use adapter aliases where possible.",
+    "members": [
+      {
+        "id": "<init>(java.lang.String,java.lang.String,java.lang.String)",
+        "name": "MethodTarget",
+        "signature": "public MethodTarget(String className, String methodName, String descriptor)",
+        "description": "Creates an instance of a MethodTarget record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with Objects::equals(Object,Object)."
+      },
+      {
+        "id": "className()",
+        "name": "className",
+        "signature": "public String className()",
+        "description": "Returns the value of the className record component."
+      },
+      {
+        "id": "methodName()",
+        "name": "methodName",
+        "signature": "public String methodName()",
+        "description": "Returns the value of the methodName record component."
+      },
+      {
+        "id": "descriptor()",
+        "name": "descriptor",
+        "signature": "public String descriptor()",
+        "description": "Returns the value of the descriptor record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/MethodTarget.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/MethodTarget.html"
+  },
+  {
+    "name": "RedirectCallback",
+    "qualified": "dev.agility.api.transform.RedirectCallback",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface RedirectCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "redirect(dev.agility.api.transform.RedirectContext)",
+        "name": "redirect",
+        "signature": "Object redirect(RedirectContext context) throws Exception",
+        "description": "Replaces the instruction's result. Return null for void calls/field writes."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/RedirectCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/RedirectCallback.html"
+  },
+  {
+    "name": "RedirectContext",
+    "qualified": "dev.agility.api.transform.RedirectContext",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "class",
+    "declaration": "public final class RedirectContext extends Object",
+    "description": "Operands for a replaced call/field instruction, not the enclosing method's arguments.",
+    "members": [
+      {
+        "id": "<init>(java.lang.Object,java.lang.Object[])",
+        "name": "RedirectContext",
+        "signature": "public RedirectContext(Object receiver, Object[] arguments)",
+        "description": ""
+      },
+      {
+        "id": "receiver()",
+        "name": "receiver",
+        "signature": "public Object receiver()",
+        "description": "Null for static operations."
+      },
+      {
+        "id": "receiver(java.lang.Class)",
+        "name": "receiver",
+        "signature": "public <T> T receiver(Class<T> type)",
+        "description": ""
+      },
+      {
+        "id": "argumentCount()",
+        "name": "argumentCount",
+        "signature": "public int argumentCount()",
+        "description": "Call arguments, zero for field reads, one for field writes."
+      },
+      {
+        "id": "argument(int)",
+        "name": "argument",
+        "signature": "public Object argument(int index)",
+        "description": ""
+      },
+      {
+        "id": "argument(int,java.lang.Class)",
+        "name": "argument",
+        "signature": "public <T> T argument(int index, Class<T> type)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/RedirectContext.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/RedirectContext.html"
+  },
+  {
+    "name": "TypedFieldAccessor",
+    "qualified": "dev.agility.api.transform.TypedFieldAccessor",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "public interface TypedFieldAccessor<T>",
+    "description": "",
+    "members": [
+      {
+        "id": "get(java.lang.Object)",
+        "name": "get",
+        "signature": "T get(Object receiver)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/TypedFieldAccessor.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/TypedFieldAccessor.html"
+  },
+  {
+    "name": "TypedMethodInvoker",
+    "qualified": "dev.agility.api.transform.TypedMethodInvoker",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface TypedMethodInvoker<T>",
+    "description": "Checked return type; invocation arguments still follow the exact target descriptor.",
+    "members": [
+      {
+        "id": "invoke(java.lang.Object,java.lang.Object...)",
+        "name": "invoke",
+        "signature": "T invoke(Object receiver, Object... arguments) throws Throwable",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/TypedMethodInvoker.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/TypedMethodInvoker.html"
+  },
+  {
+    "name": "TypedValueModifier",
+    "qualified": "dev.agility.api.transform.TypedValueModifier",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface TypedValueModifier<T>",
+    "description": "",
+    "members": [],
+    "source": "../../api/src/main/java/dev/agility/api/transform/TypedValueModifier.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/TypedValueModifier.html"
+  },
+  {
+    "name": "ValueModifier",
+    "qualified": "dev.agility.api.transform.ValueModifier",
+    "package": "dev.agility.api.transform",
+    "group": "Transformations",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface ValueModifier",
+    "description": "Primitive values use their exact boxed type; reference replacements must be assignable.",
+    "members": [
+      {
+        "id": "modify(java.lang.Object)",
+        "name": "modify",
+        "signature": "Object modify(Object original) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/transform/ValueModifier.java",
+    "reference": "../../build/docs/api/dev/agility/api/transform/ValueModifier.html"
+  },
+  {
+    "name": "Canvas",
+    "qualified": "dev.agility.api.ui.Canvas",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "interface",
+    "declaration": "public interface Canvas",
+    "description": "Agility's immediate-mode drawing surface. Coordinates use Minecraft's scaled GUI units.",
+    "members": [
+      {
+        "id": "width()",
+        "name": "width",
+        "signature": "int width()",
+        "description": ""
+      },
+      {
+        "id": "height()",
+        "name": "height",
+        "signature": "int height()",
+        "description": ""
+      },
+      {
+        "id": "fill(int,int,int,int,int)",
+        "name": "fill",
+        "signature": "void fill(int x, int y, int width, int height, int argb)",
+        "description": ""
+      },
+      {
+        "id": "roundedRect(int,int,int,int,int,int)",
+        "name": "roundedRect",
+        "signature": "void roundedRect(int x, int y, int width, int height, int radius, int argb)",
+        "description": ""
+      },
+      {
+        "id": "text(java.lang.String,int,int,int)",
+        "name": "text",
+        "signature": "void text(String text, int x, int y, int argb)",
+        "description": ""
+      },
+      {
+        "id": "textWidth(java.lang.String)",
+        "name": "textWidth",
+        "signature": "int textWidth(String text)",
+        "description": ""
+      },
+      {
+        "id": "item(dev.agility.api.ItemView,int,int)",
+        "name": "item",
+        "signature": "default void item(ItemView item, int x, int y)",
+        "description": ""
+      },
+      {
+        "id": "centeredText(java.lang.String,int,int,int)",
+        "name": "centeredText",
+        "signature": "default void centeredText(String text, int centerX, int y, int argb)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Canvas.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Canvas.html"
+  },
+  {
+    "name": "ClientScreen",
+    "qualified": "dev.agility.api.ui.ClientScreen",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "interface",
+    "declaration": "public interface ClientScreen",
+    "description": "A custom Agility screen. All styling and interactions belong to the mod/API, not vanilla widgets.",
+    "members": [
+      {
+        "id": "title()",
+        "name": "title",
+        "signature": "String title()",
+        "description": ""
+      },
+      {
+        "id": "render(dev.agility.api.ui.Canvas,int,int,float)",
+        "name": "render",
+        "signature": "void render(Canvas canvas, int mouseX, int mouseY, float delta)",
+        "description": ""
+      },
+      {
+        "id": "mouseClicked(double,double,int)",
+        "name": "mouseClicked",
+        "signature": "default boolean mouseClicked(double x, double y, int button)",
+        "description": ""
+      },
+      {
+        "id": "mouseDragged(double,double,int,double,double)",
+        "name": "mouseDragged",
+        "signature": "default boolean mouseDragged(double x, double y, int button, double deltaX, double deltaY)",
+        "description": ""
+      },
+      {
+        "id": "mouseReleased(double,double,int)",
+        "name": "mouseReleased",
+        "signature": "default boolean mouseReleased(double x, double y, int button)",
+        "description": ""
+      },
+      {
+        "id": "keyPressed(int,int,int)",
+        "name": "keyPressed",
+        "signature": "default boolean keyPressed(int key, int scancode, int modifiers)",
+        "description": ""
+      },
+      {
+        "id": "closed()",
+        "name": "closed",
+        "signature": "default void closed()",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/ClientScreen.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/ClientScreen.html"
+  },
+  {
+    "name": "HudCallback",
+    "qualified": "dev.agility.api.ui.HudCallback",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface HudCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "render(dev.agility.api.ui.Canvas)",
+        "name": "render",
+        "signature": "void render(Canvas canvas) throws Exception",
+        "description": "Runs during GUI extraction after the vanilla HUD, with no screen open and the HUD visible."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/HudCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/HudCallback.html"
+  },
+  {
+    "name": "Ui",
+    "qualified": "dev.agility.api.ui.Ui",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "class",
+    "declaration": "public final class Ui extends Object",
+    "description": "Small Agility widget toolkit: neutral filled surfaces, no accent strips, separators or borders.",
+    "members": [
+      {
+        "id": "TEXT",
+        "name": "TEXT",
+        "signature": "public static final int TEXT",
+        "description": ""
+      },
+      {
+        "id": "MUTED",
+        "name": "MUTED",
+        "signature": "public static final int MUTED",
+        "description": ""
+      },
+      {
+        "id": "PANEL",
+        "name": "PANEL",
+        "signature": "public static final int PANEL",
+        "description": ""
+      },
+      {
+        "id": "SURFACE",
+        "name": "SURFACE",
+        "signature": "public static final int SURFACE",
+        "description": ""
+      },
+      {
+        "id": "HOVER",
+        "name": "HOVER",
+        "signature": "public static final int HOVER",
+        "description": ""
+      },
+      {
+        "id": "contains(double,double,int,int,int,int)",
+        "name": "contains",
+        "signature": "public static boolean contains(double mouseX, double mouseY, int x, int y, int width, int height)",
+        "description": ""
+      },
+      {
+        "id": "button(dev.agility.api.ui.Canvas,java.lang.String,int,int,int,int,boolean)",
+        "name": "button",
+        "signature": "public static void button(Canvas canvas, String text, int x, int y, int width, int height, boolean hovered)",
+        "description": ""
+      },
+      {
+        "id": "toggle(dev.agility.api.ui.Canvas,int,int,boolean)",
+        "name": "toggle",
+        "signature": "public static void toggle(Canvas canvas, int x, int y, boolean on)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Ui.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Ui.html"
+  }
+];

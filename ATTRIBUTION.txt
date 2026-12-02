@@ -1,0 +1,6 @@
+Inspired by Agility API
+
+Agility code and official binaries are distributed under the Agility Proprietary
+License 1.0. See LICENSE for permissions and restrictions. Credit is required
+for permitted redistribution and does not by itself authorize copying code.
+Third-party components are covered by THIRD-PARTY-NOTICES.txt.

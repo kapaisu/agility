@@ -1,0 +1,52 @@
+base { archivesName = 'agility-api' }
+apply plugin: 'maven-publish'
+java { withJavadocJar() }
+
+publishing {
+    publications {
+        agilityApi(MavenPublication) {
+            from components.java
+            artifactId = 'agility-api'
+            pom {
+                name = 'Agility API'
+                description = 'Public API for native Agility Minecraft client mods'
+                licenses {
+                    license {
+                        name = 'Agility Proprietary License 1.0'
+                        distribution = 'repo'
+                    }
+                }
+            }
+        }
+    }
+    repositories { maven { name = 'releaseStaging'; url = rootProject.layout.buildDirectory.dir('maven') } }
+}
+
+def apiJar = tasks.named('jar', Jar)
+def contractJava = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.register('checkApiCompatibility', Exec) {
+    group = 'verification'
+    description = 'Reject public API contract regressions against the committed baseline'
+    dependsOn apiJar
+    inputs.file(apiJar.flatMap { it.archiveFile })
+    inputs.file(rootProject.file('api/compatibility/api-1.json'))
+    inputs.file(rootProject.file('tools/check_api.py'))
+    doFirst {
+        def suffix = System.getProperty('os.name').toLowerCase().contains('windows') ? '.exe' : ''
+        def javap = contractJava.get().metadata.installationPath.file("bin/javap${suffix}")
+        commandLine 'python3', rootProject.file('tools/check_api.py'),
+                '--jar', apiJar.get().archiveFile.get().asFile,
+                '--baseline', rootProject.file('api/compatibility/api-1.json'),
+                '--javap', javap.asFile
+    }
+}
+
+tasks.named('check') { dependsOn 'checkApiCompatibility' }
+tasks.named('javadoc') {
+    options.noTimestamp = true
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+    options.addBooleanOption('Werror', true)
+}

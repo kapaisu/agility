@@ -1,0 +1,38 @@
+base { archivesName = 'agility-minecraft-bridge' }
+configurations { remappingTools }
+dependencies {
+    compileOnly project(':api')
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly files(project(':loader').layout.buildDirectory.dir('classes/java/main'))
+    compileOnly files(rootProject.layout.buildDirectory.file('minecraft/named-1.21.11.jar'))
+    compileOnly fileTree(rootProject.file('.deps/game/cache/libraries')) { include '**/*.jar' }
+    remappingTools 'org.ow2.asm:asm:9.7.1'
+    remappingTools 'org.ow2.asm:asm-commons:9.7.1'
+}
+
+tasks.register('prepareGame', Exec) {
+    workingDir rootProject.projectDir
+    commandLine 'python3', 'tools/build.py', '--prepare-game'
+    inputs.file rootProject.file('tools/java/dev/agility/tools/RemapTool.java')
+    inputs.file rootProject.file('tools/build.py')
+    outputs.file rootProject.layout.buildDirectory.file('minecraft/named-1.21.11.jar')
+    outputs.dir rootProject.layout.buildDirectory.dir('game-tools')
+}
+tasks.named('compileJava') { dependsOn 'prepareGame', ':loader:classes' }
+tasks.register('reobfuscate', JavaExec) {
+    dependsOn 'classes', 'prepareGame'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    classpath = files(rootProject.layout.buildDirectory.dir('game-tools')) + configurations.remappingTools
+    mainClass = 'dev.agility.tools.RemapTool'
+    args 'official', rootProject.file('.deps/minecraft-1.21.11-mappings.txt'),
+         rootProject.file('.deps/minecraft-1.21.11-client.jar'),
+         layout.buildDirectory.dir('classes/java/main').get().asFile,
+         layout.buildDirectory.dir('classes/official').get().asFile
+    inputs.files sourceSets.main.output.classesDirs
+    outputs.dir layout.buildDirectory.dir('classes/official')
+    doFirst { delete layout.buildDirectory.dir('classes/official') }
+}
+tasks.named('jar') {
+    // The remapped bridge is packaged only inside agility-loader, never as named runtime classes.
+    enabled = false
+}

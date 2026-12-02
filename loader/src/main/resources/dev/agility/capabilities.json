@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "minecraft": {
+    "versions": [
+      "1.21.11"
+    ],
+    "environments": [
+      "client"
+    ]
+  },
+  "runtime": {
+    "independentLoader": true,
+    "modClassIsolation": true,
+    "securitySandbox": false,
+    "callbackProfiling": true,
+    "uiToolkit": true,
+    "hooks": {
+      "injectionPoints": [
+        "HEAD",
+        "RETURN",
+        "TAIL",
+        "INVOKE",
+        "FIELD",
+        "CONSTANT"
+      ],
+      "cancellation": true,
+      "argumentModification": true,
+      "returnModification": true,
+      "fieldAccessors": true,
+      "methodInvokers": true,
+      "typedValueHelpers": true,
+      "priorities": {
+        "default": 1000,
+        "order": "descending",
+        "ties": "dependency order, then registration order"
+      },
+      "localCapture": true,
+      "localCaptureWriteback": true,
+      "instructionRedirects": true,
+      "localCaptureMode": "explicit JVM slots with type-checked writeback; validated against data flow and existing stack maps",
+      "siteSemantics": "selected against original class bytes before built-in adapter transformations",
+      "runtimeCostDiagnostics": "compatibility.json reports per-hook estimated allocation/dispatch costs; method hooks are not included in profile.json",
+      "redirectKinds": [
+        "INVOKESTATIC",
+        "INVOKEVIRTUAL",
+        "INVOKEINTERFACE",
+        "GETFIELD",
+        "PUTFIELD",
+        "GETSTATIC",
+        "PUTSTATIC"
+      ],
+      "ordinals": true
+    },
+    "events": [
+      "tick",
+      "frame",
+      "keyboard",
+      "hud",
+      "world-presence",
+      "packet",
+      "world-render-entry",
+      "entity-submit-entry"
+    ],
+    "threading": {
+      "clientAccess": "checked",
+      "renderDispatch": "checked",
+      "packetCallbacks": "packet method's caller; may be concurrent",
+      "clientScheduler": "bounded FIFO; futures; next tick entry; mod class-loader scope"
+    }
+  },
+  "externalDevelopmentTools": {
+    "remapping": {
+      "path": "tools/remap_mod.py",
+      "input": "Mojang named",
+      "output": "official runtime",
+      "includesTargetAliases": true
+    },
+    "gradlePlugin": {
+      "path": "gradle-plugin",
+      "id": "dev.agility.mod",
+      "tasks": [
+        "prepareAgility",
+        "generateAgilityDescriptor",
+        "remapAgilityJar",
+        "runClient",
+        "debugClient"
+      ],
+      "status": "release candidate; SDK and Maven packaging available; full Gradle execution requires desktop validation"
+    },
+    "apiReference": "build/docs/api/index.html",
+    "standaloneExample": "examples/hello-agility",
+    "apiCompatibilityBaseline": "api/compatibility/api-1.json",
+    "launcherIntegration": "docs/launcher-integration.md"
+  },
+  "benchmarking": {
+    "comparisonHarness": "tools/compare_loaders.py",
+    "metrics": [
+      "startup",
+      "heap-at-ready",
+      "non-heap-at-ready",
+      "process-rss",
+      "optional title-render return intervals"
+    ],
+    "measuredFabricComparisonAvailable": false,
+    "frameTimeCollectionAvailable": true,
+    "measuredFrameTimeComparisonAvailable": false,
+    "transformationMicrobenchmark": "dev.agility.loader.TransformationBenchmark (test classpath)"
+  }
+}

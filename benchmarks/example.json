@@ -1,0 +1,6 @@
+{
+  "cases": [
+    {"label": "agility", "plan": "agility-command.json", "namespace": "official"},
+    {"label": "fabric", "plan": "fabric-command.json", "namespace": "intermediary"}
+  ]
+}

@@ -1,0 +1,44 @@
+plugins { id 'java-gradle-plugin'; id 'maven-publish' }
+group = 'dev.agility'
+def agilityMetadata = new Properties()
+file('../gradle.properties').withInputStream { agilityMetadata.load(it) }
+version = agilityMetadata.getProperty('agilityVersion')
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+java { withSourcesJar() }
+gradlePlugin {
+    plugins {
+        agility {
+            id = 'dev.agility.mod'
+            implementationClass = 'dev.agility.gradle.AgilityPlugin'
+        }
+    }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.compilerArgs += ['-Xlint:all', '-Werror']
+}
+tasks.withType(Jar).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    manifest { attributes 'Implementation-Version': project.version }
+    from(file('../LICENSE')) { into 'META-INF' }
+    from(file('../ATTRIBUTION.txt')) { into 'META-INF' }
+}
+publishing {
+    publications.withType(MavenPublication).configureEach {
+        pom {
+            name = 'Agility Gradle development plugin'
+            description = 'Build and remap native Agility mods'
+            licenses { license { name = 'Agility Proprietary License 1.0'; distribution = 'repo' } }
+        }
+    }
+    repositories { maven { name = 'releaseStaging'; url = file('../build/maven') } }
+}
+tasks.register('pluginSmoke', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.agility.gradle.PluginSmoke'
+    jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED'
+    args projectDir.parentFile.absolutePath
+}
+tasks.named('check') { dependsOn pluginSmoke }

@@ -1,0 +1,2 @@
+rootProject.name = 'agilityapi'
+include 'api', 'loader', 'example-mod', 'minecraft-bridge', 'benchmark-agent'

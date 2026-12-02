@@ -1,0 +1,9 @@
+base { archivesName = 'agility-benchmark-agent' }
+dependencies { implementation 'org.ow2.asm:asm:9.7.1' }
+tasks.named('jar') {
+    manifest { attributes 'Premain-Class': 'dev.agility.benchmark.StartupProbe' }
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class'
+    from(rootProject.file('THIRD-PARTY-NOTICES.txt')) { into 'META-INF' }
+}

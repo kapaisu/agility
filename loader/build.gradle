@@ -1,0 +1,62 @@
+base { archivesName = 'agility-loader' }
+
+dependencies {
+    api project(':api')
+    implementation 'org.ow2.asm:asm:9.7.1'
+    implementation 'org.ow2.asm:asm-tree:9.7.1'
+    implementation 'org.ow2.asm:asm-analysis:9.7.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('jar') {
+    dependsOn ':minecraft-bridge:reobfuscate'
+    manifest {
+        attributes 'Premain-Class': 'dev.agility.loader.AgilityAgent',
+                   'Main-Class': 'dev.agility.loader.Diagnostics',
+                   'Implementation-Version': project.version
+    }
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    from project(':minecraft-bridge').layout.buildDirectory.dir('classes/official')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class'
+    from(rootProject.file('THIRD-PARTY-NOTICES.txt')) { into 'META-INF' }
+}
+
+tasks.named('test') { useJUnitPlatform() }
+
+tasks.register('smokeTest', JavaExec) {
+    dependsOn 'jar', ':example-mod:jar', 'testClasses'
+    classpath = sourceSets.test.output
+    mainClass = 'dev.agility.loader.AgentSmoke'
+    doFirst {
+        def runDir = layout.buildDirectory.dir('smoke-run').get().asFile
+        delete runDir
+        def mods = new File(runDir, 'agility/mods')
+        mods.mkdirs()
+        copy { from project(':example-mod').tasks.named('jar'); into mods }
+        jvmArgs "-javaagent:${tasks.jar.archiveFile.get().asFile}",
+                "-Dagility.gameDir=${runDir}", '-Dagility.profileEvery=1'
+    }
+    doLast {
+        def report = new groovy.json.JsonSlurper().parse(layout.buildDirectory.file('smoke-run/agility/profile.json').get().asFile)
+        assert report.ticks == 100 && report.frames == 100
+        assert report.callbacks.size() == 1 && report.callbacks[0].calls == 5
+    }
+}
+
+tasks.named('check') { dependsOn 'smokeTest' }
+
+// Optional: verifies the hook adapter against a locally supplied, unmodified client JAR.
+tasks.register('verifyMinecraft', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.agility.loader.MinecraftVerifier'
+    if (project.hasProperty('minecraftJar')) { args project.property('minecraftJar') }
+}
+
+tasks.register('benchmark', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.agility.loader.SchedulerBenchmark'
+}

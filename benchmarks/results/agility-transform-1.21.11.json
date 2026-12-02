@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "java": "OpenJDK 21.0.13.1",
+  "minecraft": "1.21.11",
+  "source": "original client.jar; title-screen class gfj",
+  "workload": "Three fresh JVM forks; each warms 100 transformations and records 200 samples.",
+  "cases": {
+    "method-return-observer": {
+      "medianPerForkMicros": [
+        599.606,
+        566.5335,
+        600.2415
+      ],
+      "medianAcrossForkMediansMicros": 599.606,
+      "p95PerForkMicros": [
+        966.562,
+        868.527,
+        1062.082
+      ],
+      "outputBytes": 88562
+    },
+    "instruction-tail-observer": {
+      "medianPerForkMicros": [
+        3254.284,
+        2374.8015,
+        3227.5195
+      ],
+      "medianAcrossForkMediansMicros": 3227.5195,
+      "p95PerForkMicros": [
+        4136.718,
+        3967.208,
+        4647.691
+      ],
+      "outputBytes": 88562
+    }
+  },
+  "limitations": "Transformation-only diagnostic. No Fabric baseline, full startup, class loading, frame-time comparison, gameplay, or power measurement. Results are machine- and JVM-dependent.",
+  "clientJarSha256": "1473c9489ac50fda3c435049a76a70d61a10b8610db27f5ba9d8756b686cd3bd"
+}

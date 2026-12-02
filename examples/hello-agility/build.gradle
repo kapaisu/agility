@@ -1,0 +1,7 @@
+plugins { id 'dev.agility.mod' }
+version = '1.0.0'
+agility {
+    homeDirectory = file('../..')
+    modId = 'hello_agility'
+    entrypoint = 'example.HelloAgility'
+}
