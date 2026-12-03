@@ -124,12 +124,12 @@ Ordinary callback exceptions disable the affected callback individually.
 
 | System | Capabilities |
 |:--|:--|
-| Method hooks | Cancellable injections, argument modifiers and return modifiers |
-| Instruction hooks | INVOKE, FIELD, CONSTANT and TAIL selectors |
-| Placement | Ordinals with BEFORE or AFTER injection |
-| Local capture | Explicit JVM slots, type checking and write-back |
-| Redirects | Supported method calls and field operations |
-| Member access | Typed field accessors and method invokers |
+| Method hooks | Cancellable injections, argument modifiers and return modifiers. |
+| Instruction hooks | INVOKE, FIELD, CONSTANT and TAIL selectors. |
+| Placement | Ordinals with BEFORE or AFTER injection. |
+| Local capture | Explicit JVM slots, type checking and write-back. |
+| Redirects | Supported method calls and field operations. |
+| Member access | Typed field accessors and method invokers. |
 
 ### Events
 
