@@ -1,57 +1,179 @@
-<p align="center">
-  <img src="docs/assets/agility-cover.svg" alt="Agility Minecraft mod loader and API" width="100%">
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="docs/launcher-integration.md">Launcher integration</a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="docs/mod-development.md">Make a mod</a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="docs/api-site">API reference</a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="#build">Build</a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="LICENSE">License</a>
-</p>
+<img src="https://capsule-render.vercel.app/api?type=soft&color=0:080808,50:181818,100:080808&height=200&text=Agility&fontSize=72&fontColor=FFFFFF&fontAlignY=48&animation=fadeIn"/>
 
-Agility is an independent Minecraft mod loader and API focused on deliberate scheduling, measurable callback cost and control over game hooks
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=3000&pause=1200&color=BABABA&center=true&vCenter=true&width=750&lines=Independent+Minecraft+Mod+Loader;Native+Modding+API;Deterministic+Scheduling;Runtime+Bytecode+Transformation"/>
 
-This repository contains the loader, public API, launcher integration tools, development plugin and example mods
+<br/>
 
-**Minecraft Java 1.21.x and 26.x** &nbsp; **Client only** &nbsp; **Release candidate**
+<img src="https://img.shields.io/badge/Release-0.1.0-FFFFFF?style=flat-square&labelColor=101010"/>
+<img src="https://img.shields.io/badge/Java-21%2B-FFFFFF?style=flat-square&labelColor=101010"/>
+<img src="https://img.shields.io/badge/Minecraft-1.21.x%20%7C%2026.x-FFFFFF?style=flat-square&labelColor=101010"/>
+<img src="https://img.shields.io/badge/Environment-Client-FFFFFF?style=flat-square&labelColor=101010"/>
+<img src="https://img.shields.io/badge/Status-Release%20Candidate-FFFFFF?style=flat-square&labelColor=101010"/>
 
-## Releases
+<br/><br/>
 
-| Minecraft | Java | Release tag |
-| :--- | :--- | :--- |
-| 1.21, 1.21.1 to 1.21.11 | 21 or newer | `v0.1.0-mc<exact-version>` |
-| 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 or newer | `v0.1.0-mc<exact-version>` |
+<a href="https://github.com/kapaisu/agility/releases">Downloads</a>
+&nbsp;&nbsp;&nbsp;
+<a href="docs/launcher-integration.md">Launcher Integration</a>
+&nbsp;&nbsp;&nbsp;
+<a href="docs/mod-development.md">Development</a>
+&nbsp;&nbsp;&nbsp;
+<a href="docs/api-site">API Reference</a>
+&nbsp;&nbsp;&nbsp;
+<a href="#build">Build</a>
 
-Each target has its own loader build, runtime installer, SDK and checksums
-The public API uses Java 21 bytecode for both targets
-Each listed patch has its own verified adapter and loader artifact
+</div>
 
-[Release downloads](https://github.com/kapaisu/agility/releases) and [release instructions](docs/releases.md)
+---
 
-## Built into the API
+## Overview
 
-| System | Available now |
-| :--- | :--- |
+**Agility** is an independent Minecraft mod loader and public API focused on deliberate scheduling, measurable callback cost and precise control over game hooks.
+
+Designed around deterministic execution, dependency-aware mod loading and direct access to Minecraft internals.
+
+This repository contains the loader, public API, launcher integration tools, Gradle development plugin and example mods.
+
+<table>
+<tr>
+<td><b>Runtime</b></td>
+<td>Java</td>
+</tr>
+<tr>
+<td><b>Architecture</b></td>
+<td>Independent mod loader</td>
+</tr>
+<tr>
+<td><b>Transformations</b></td>
+<td>Runtime bytecode instrumentation</td>
+</tr>
+<tr>
+<td><b>Scheduling</b></td>
+<td>Deadline-based callback queue</td>
+</tr>
+<tr>
+<td><b>Environment</b></td>
+<td>Minecraft Java Edition, client-side</td>
+</tr>
+<tr>
+<td><b>Development</b></td>
+<td>Gradle plugin and public SDK</td>
+</tr>
+</table>
+
+## Compatibility
+
+| Minecraft | Java | Release |
+|:--|:--|:--|
+| 1.21 through 1.21.11 | 21+ | `v0.1.0-mc<exact-version>` |
+| 26.1 | 25+ | `v0.1.0-mc26.1` |
+| 26.1.1 | 25+ | `v0.1.0-mc26.1.1` |
+| 26.1.2 | 25+ | `v0.1.0-mc26.1.2` |
+| 26.2 | 25+ | `v0.1.0-mc26.2` |
+| 26.3 | 25+ | `v0.1.0-mc26.3` |
+
+Each supported Minecraft patch has its own verified adapter, loader artifact, runtime installer, SDK and checksums.
+
+The public API uses Java 21 bytecode across both target generations.
+
+<div align="center">
+
+<a href="https://github.com/kapaisu/agility/releases">
+<img src="https://img.shields.io/badge/Download%20Agility-FFFFFF?style=for-the-badge&logo=github&logoColor=000000"/>
+</a>
+
+<a href="docs/releases.md">
+<img src="https://img.shields.io/badge/Release%20Instructions-181818?style=for-the-badge"/>
+</a>
+
+</div>
+
+## Architecture
+
+```text
+Minecraft JVM
+    |
+    +-- Agility Java Agent
+            |
+            +-- Version Adapter
+            |
+            +-- Bytecode Transformation
+            |
+            +-- Dependency Resolution
+            |
+            +-- Mod Class Loading
+            |
+            +-- Public API
+                    |
+                    +-- Events
+                    +-- Hooks
+                    +-- Scheduling
+                    +-- Profiling
+                    +-- Client Access
+```
+
+Tick callbacks execute through a deadline queue with deterministic hook priorities and dependency ordering.
+
+Ordinary callback exceptions disable the affected callback individually.
+
+## Public API
+
+### Transformations
+
+| System | Capabilities |
+|:--|:--|
 | Method hooks | Cancellable injections, argument modifiers and return modifiers |
-| Instruction hooks | INVOKE, FIELD, CONSTANT and TAIL with ordinals and BEFORE or AFTER placement |
-| Local capture | Explicit JVM slots with type checks and write-back |
+| Instruction hooks | INVOKE, FIELD, CONSTANT and TAIL selectors |
+| Placement | Ordinals with BEFORE or AFTER injection |
+| Local capture | Explicit JVM slots, type checking and write-back |
 | Redirects | Supported method calls and field operations |
 | Member access | Typed field accessors and method invokers |
-| Events | Tick, frame completion, input, HUD, world presence, packets and rendering entry hooks |
-| Scheduling | Interval callbacks and a bounded client-thread handoff queue |
-| Profiling | Per-callback counts, sampled timings and failure reports |
-| Mod loading | Dependency-aware class isolation and SemVer dependency checks |
-| Development | Official-name remapping, Gradle build tasks, separate test instances and debugging |
 
-Tick callbacks run from a deadline queue, with deterministic hook priorities and dependency order
+### Events
 
-An ordinary callback exception disables that callback individually
+| Event category | Supported callbacks |
+|:--|:--|
+| Game | Tick and world presence |
+| Rendering | Frame completion and rendering entry hooks |
+| Interface | HUD rendering |
+| Input | Input callbacks |
+| Networking | Packet callbacks |
 
-## Add Agility to a launcher
+### Runtime
 
-Choose the loader build for the exact Minecraft version and add it as a Java startup agent to a vanilla Minecraft command
-Keep the existing game libraries, main class, assets and authenticated account arguments
+- Deadline-based interval scheduling
+- Bounded client-thread handoff queue
+- Deterministic callback priorities
+- Dependency-aware execution order
+- Individual callback failure handling
+- Dependency-aware class isolation
+- Semantic version dependency validation
+
+### Profiling
+
+- Individual callback execution counts
+- Sampled callback timings
+- Callback failure reports
+- Measurable dispatch and allocation costs
+
+### Development
+
+- Official-name remapping
+- Gradle development plugin
+- Dedicated build tasks
+- Separate Minecraft test instances
+- Debugging support
+- Public API contract verification
+
+[Explore the API reference](docs/api-site)
+
+## Launcher Integration
+
+Agility can be integrated into an existing Minecraft launcher without replacing its authentication, asset management or launch infrastructure.
+
+Select the loader artifact matching the exact Minecraft version and attach it to the vanilla Java startup command.
 
 ```text
 -javaagent:/absolute/path/agility-loader-0.1.0-mc1.21.11.jar
@@ -59,23 +181,45 @@ Keep the existing game libraries, main class, assets and authenticated account a
 -Dagility.minecraft=1.21.11
 ```
 
-Use the same instance directory for Minecraft's `--gameDir`
-Native mods belong in `agility/mods` inside that directory
-No example mods are installed automatically
+Preserve the existing Minecraft libraries, main class, assets and authenticated account arguments.
 
-The loader can inspect a mod directory before launch
+The Minecraft `--gameDir` argument must reference the same instance directory.
 
-```sh
+### Instance structure
+
+```text
+instance/
+    agility/
+        mods/
+```
+
+Native Agility mods belong inside `agility/mods`.
+
+Example mods are not installed automatically.
+
+### Diagnostics
+
+Inspect installed mods before launching Minecraft.
+
+```bash
 java -jar agility-loader-0.1.0-mc1.21.11.jar inspect /path/to/instance/agility/mods
+```
+
+Inspect loader capabilities.
+
+```bash
 java -jar agility-loader-0.1.0-mc1.21.11.jar capabilities
 ```
 
-[Launcher integration guide](docs/launcher-integration.md) covers argument handling, installation, version checks, diagnostics and packaging
+The [launcher integration guide](docs/launcher-integration.md) covers installation, argument handling, version validation, diagnostics and packaging.
 
-## Make a mod
+## Mod Development
 
-Compile against the public API without shading it into your mod
-Implement `AgilityMod` and register callbacks during initialization
+Compile against the Agility public API without shading it into the finished mod.
+
+Implement `AgilityMod` and register callbacks during initialization.
+
+### Example
 
 ```java
 package example;
@@ -94,7 +238,9 @@ public final class FrameMonitor implements AgilityMod {
 }
 ```
 
-Add `agility.mod.properties` to the JAR root
+### Mod descriptor
+
+Add an `agility.mod.properties` file to the root of the compiled JAR.
 
 ```properties
 id=frame_monitor
@@ -105,74 +251,149 @@ environment=client
 entrypoint=example.FrameMonitor
 ```
 
-| Example | What it demonstrates |
-| :--- | :--- |
-| [Hello Agility](examples/hello-agility) | Complete Gradle project with a worker handoff, interval callback, remapping and run configuration |
-| [Hook example](example-mod/src/main/java/dev/agility/example/ExampleMod.java) | Bootstrap registration, a frame observer and scheduled updates |
-| [Instruction tests](loader/src/test/java/dev/agility/loader/InstructionTest.java) | Executable selectors, local capture, redirects and failure paths |
+### Examples
 
-Start with the [mod development guide](docs/mod-development.md) or the [Gradle plugin](gradle-plugin/README.md)
+| Example | Description |
+|:--|:--|
+| [Hello Agility](examples/hello-agility) | Complete Gradle project with worker handoff, interval callbacks, remapping and run configuration |
+| [Hook Example](example-mod/src/main/java/dev/agility/example/ExampleMod.java) | Bootstrap registration, frame observation and scheduled updates |
+| [Instruction Tests](loader/src/test/java/dev/agility/loader/InstructionTest.java) | Executable selectors, local capture, redirects and failure paths |
+
+<div align="center">
+
+<a href="docs/mod-development.md">
+<img src="https://img.shields.io/badge/Development%20Guide-FFFFFF?style=for-the-badge"/>
+</a>
+
+<a href="gradle-plugin/README.md">
+<img src="https://img.shields.io/badge/Gradle%20Plugin-181818?style=for-the-badge"/>
+</a>
+
+</div>
 
 ## Build
 
-Install JDK 21 or newer and Python 3.11 or newer
-Run from the repository root
+### Requirements
 
-```sh
+| Dependency | Version |
+|:--|:--|
+| JDK | 21 or newer |
+| Python | 3.11 or newer |
+| Gradle | 9.8 for release packaging |
+
+Run the following command from the repository root.
+
+```bash
 python3 tools/build.py --verify-minecraft
 ```
 
-The builder compiles the API and loader, runs the tests, checks the API contract and verifies transformed bytecode against the pinned Minecraft client
-Dependencies use checksum-verified downloads and local caches
-Minecraft code, mappings and assets are excluded from the repository and distributions
+The build system compiles the public API and loader, executes automated tests, validates the API contract and verifies transformed bytecode against the pinned Minecraft client.
+
+Dependencies use checksum-verified downloads and local caches.
+
+Minecraft code, mappings and assets are excluded from the repository and distributed artifacts.
+
+### Build artifacts
 
 | Artifact | Output |
-| :--- | :--- |
+|:--|:--|
 | Loader | `loader/build/libs/agility-loader-0.1.0.jar` |
 | Public API | `api/build/libs/agility-api-0.1.0.jar` |
-| Hook example | `example-mod/build/libs/agility-example-0.1.0.jar` |
-| Java reference | `build/docs/api/index.html` |
+| Hook Example | `example-mod/build/libs/agility-example-0.1.0.jar` |
+| Java Reference | `build/docs/api/index.html` |
 
-To package the runtime, SDK and Maven repository with an installed Gradle 9.8 distribution
+### Release packaging
 
-```sh
+With Gradle 9.8 installed, run:
+
+```bash
 python3 tools/release.py
 ```
 
-See [release packaging](docs/releasing.md) for artifacts, checksums and installation
+This packages the runtime, SDK and Maven repository.
+
+See [release packaging](docs/releasing.md) for installation procedures, artifact descriptions and checksums.
 
 ## Documentation
 
-| Guide | Contents |
-| :--- | :--- |
-| [Launcher integration](docs/launcher-integration.md) | Embed the loader in an existing Minecraft launcher |
-| [Mod development](docs/mod-development.md) | API dependencies, descriptors and build paths |
-| [API site](docs/api-site) | Open `index.html` locally for searchable guides and the public reference |
+| Resource | Description |
+|:--|:--|
+| [Launcher Integration](docs/launcher-integration.md) | Embed Agility into an existing Minecraft launcher |
+| [Mod Development](docs/mod-development.md) | API dependencies, mod descriptors and development workflow |
+| [API Reference](docs/api-site) | Searchable documentation and public API reference |
 | [Transformations](docs/developer-hooks.md) | Selectors, priorities, local capture, redirects and private members |
-| [Events and threads](docs/events.md) | Callback timing, render phases and client scheduling |
-| [Architecture](docs/architecture.md) | Startup, adapters, class visibility and dependency rules |
-| [API stability](docs/api-stability.md) | Contract checks and compatibility policy |
-| [Performance costs](docs/performance-costs.md) | Allocation and dispatch behavior |
-| [Verification](docs/verification.md) | Completed checks and remaining validation |
+| [Events and Threads](docs/events.md) | Callback timing, rendering phases and client scheduling |
+| [Architecture](docs/architecture.md) | Startup, version adapters, class visibility and dependency rules |
+| [API Stability](docs/api-stability.md) | Compatibility policies and API contract checks |
+| [Performance Costs](docs/performance-costs.md) | Allocation behavior and callback dispatch costs |
+| [Verification](docs/verification.md) | Completed verification and remaining validation |
+| [Releases](docs/releases.md) | Release artifacts and installation |
+| [Release Packaging](docs/releasing.md) | Distribution, packaging and checksums |
 
-## Current scope
+Open `docs/api-site/index.html` locally to browse the API documentation.
 
-Each loader artifact supports the exact Minecraft client version named in its release
-Mods written for another loader need a port
-Patches outside the release table, dedicated servers and block or item registration are outside the current support scope
-Class-loader isolation controls namespace visibility and does not sandbox Java code
+## Project Status
 
-Bytecode verification and automated tests cover the loader and development tools
-Full desktop gameplay, complete Gradle execution and debugger attachment still need end-to-end validation
-There is no published Fabric comparison or measured FPS or power advantage
+Agility is currently a release candidate.
+
+| Component | Status |
+|:--|:--|
+| Public API | Implemented |
+| Mod loading | Implemented |
+| Runtime transformations | Implemented |
+| Version-specific adapters | Implemented |
+| Automated tests | Covered |
+| Bytecode verification | Covered |
+| Full desktop gameplay | Pending end-to-end validation |
+| Complete Gradle execution | Pending end-to-end validation |
+| Debugger attachment | Pending end-to-end validation |
+| Comparative performance benchmarks | Not published |
+
+### Current scope
+
+- Each loader artifact supports its explicitly designated Minecraft version
+- Mods written for other loaders require a port
+- Dedicated servers are outside the current support scope
+- Block and item registration are outside the current support scope
+- Class-loader isolation controls namespace visibility and does not sandbox Java code
+- No measured FPS or power advantage over Fabric has been published
 
 ## License
 
-[Agility Proprietary License 1.0](LICENSE)
-Independent mods may use the public API
-Code reuse, public forks and modified redistribution require permission under the license
-Permitted distributions must include the credit **Inspired by Agility API**
+Agility is distributed under the [Agility Proprietary License 1.0](LICENSE).
 
-[Third-party notices](THIRD-PARTY-NOTICES.txt)
+Independent mods may use the public API.
 
-Agility is an independent project and is not affiliated with Mojang or Microsoft
+Code reuse, public forks and modified redistribution require permission under the license.
+
+Permitted distributions must include the following credit:
+
+```text
+Inspired by Agility API
+```
+
+See [Third-party Notices](THIRD-PARTY-NOTICES.txt) for bundled dependencies and their respective licenses.
+
+---
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=java,gradle,python,git&theme=dark"/>
+
+<br/><br/>
+
+<b>Agility</b>
+
+<br/>
+
+<sub>Independent Minecraft Mod Loader and API</sub>
+
+<br/>
+
+<sub>Not affiliated with Mojang or Microsoft</sub>
+
+<br/><br/>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:080808,50:303030,100:080808&height=100&section=footer"/>
+
+</div>
