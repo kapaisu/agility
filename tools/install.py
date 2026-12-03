@@ -76,7 +76,7 @@ def install(minecraft_dir, game_dir, loader, example=None, minecraft_version=Non
         if not example.is_file():
             raise ValueError(f"Example mod not found: {example}")
     identifier = f"agility-{minecraft_version}-{version}"
-    library_path = Path(f"dev/agility/agility-loader/{version}/agility-loader-{version}.jar")
+    library_path = Path(f"dev/agility/agility-loader/{version}/agility-loader-{version}-mc{minecraft_version}.jar")
     target = minecraft_dir / "libraries" / library_path
     version_dir = minecraft_dir / "versions" / identifier
     version_json = version_dir / f"{identifier}.json"
@@ -84,6 +84,11 @@ def install(minecraft_dir, game_dir, loader, example=None, minecraft_version=Non
         existing = json.loads(version_json.read_text(encoding="utf-8"))
         if not isinstance(existing, dict) or existing.get("agilityManaged") != version:
             raise ValueError(f"Refusing to replace an unmanaged version: {version_json}")
+    with zipfile.ZipFile(loader) as archive:
+        capabilities = json.loads(archive.read("dev/agility/capabilities.json"))
+    java_version = capabilities["minecraft"].get("java", 21)
+    if type(java_version) is not int or java_version not in (21, 25):
+        raise ValueError("Loader declares an unsupported Java requirement")
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     payload = loader.read_bytes()
     profile = {
@@ -93,7 +98,7 @@ def install(minecraft_dir, game_dir, loader, example=None, minecraft_version=Non
         "time": now,
         "releaseTime": now,
         "mainClass": "net.minecraft.client.main.Main",
-        "javaVersion": {"component": "java-runtime-delta", "majorVersion": 21},
+        "javaVersion": {"component": "java-runtime-epsilon" if java_version == 25 else "java-runtime-delta", "majorVersion": java_version},
         "agilityManaged": version,
         "arguments": {"jvm": [
             f"-javaagent:{target}",
@@ -101,7 +106,7 @@ def install(minecraft_dir, game_dir, loader, example=None, minecraft_version=Non
             f"-Dagility.minecraft={minecraft_version}",
         ]},
         "libraries": [{
-            "name": f"dev.agility:agility-loader:{version}",
+            "name": f"dev.agility:agility-loader:{version}:mc{minecraft_version}",
             "downloads": {"artifact": {
                 "path": library_path.as_posix(),
                 "sha1": hashlib.sha1(payload).hexdigest(),

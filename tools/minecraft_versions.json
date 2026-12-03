@@ -1,0 +1,16 @@
+{
+  "1.21.11": {
+    "metadataUrl": "https://piston-meta.mojang.com/v1/packages/2988a8ff8246ef562daea6e39ab74a3f6c9b798e/1.21.11.json",
+    "metadataSha1": "2988a8ff8246ef562daea6e39ab74a3f6c9b798e",
+    "java": 21,
+    "namespace": "official",
+    "bridge": "main"
+  },
+  "26.3": {
+    "metadataUrl": "https://piston-meta.mojang.com/v1/packages/754b6bcf687e94523b96959bb4b55345144b4c70/26.3.json",
+    "metadataSha1": "754b6bcf687e94523b96959bb4b55345144b4c70",
+    "java": 25,
+    "namespace": "official",
+    "bridge": "minecraft26"
+  }
+}

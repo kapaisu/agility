@@ -12,10 +12,10 @@ import urllib.request
 import zipfile
 
 from project import ROOT, VERSION, MINECRAFT, source_digest
-ASM_SHA256 = "8cadd43ac5eb6d09de05faecca38b917a040bb9139c7edeb4cc81c740b713281"
-ASM_COMMONS_SHA256 = "9a579b54d292ad9be171d4313fd4739c635592c2b5ac3a459bbd1049cddec6a0"
-ASM_TREE_SHA256 = "9929881f59eb6b840e86d54570c77b59ce721d104e6dfd7a40978991c2d3b41f"
-ASM_ANALYSIS_SHA256 = "85b29371884ba31bb76edf22323c2c24e172c3267a67152eba3d1ccc2e041ef2"
+ASM_SHA256 = "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd"
+ASM_COMMONS_SHA256 = "c2319e014ce7199f2b7f7d56d6bb991863168c3f4b6cd6c9f542a4937ef7ef88"
+ASM_TREE_SHA256 = "0f3555096b720b820bbacab0b515589bee0200bee099bda14c561738ae837ba1"
+ASM_ANALYSIS_SHA256 = "6260bffc8ec008dd1b713702c7994e2c94d188a3da5bef9e87278a16df6a7522"
 ANNOTATIONS_SHA256 = "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297"
 JUNIT_SHA256 = "b016ef6b1c3454d6d7c2c88ce081dabf289699686af6622d6e4e2e1b54b4a2fc"
 
@@ -98,47 +98,55 @@ def package(module, name, classes, bundled=(), agent=False, extra_dirs=(), prema
     return destination
 
 
-def game_workspace(java, javac, asm, commons, game_jar=None):
+def game_workspace(java, javac, asm, commons, game_jar=None, minecraft_version=MINECRAFT):
     sys.path.insert(0, str(ROOT))
-    from tools.game_runtime import Downloader, Installation, allowed, matches
+    from tools.game_runtime import Downloader, Installation, allowed, matches, safe_path
+    from targets import target
+    selected = target(minecraft_version)
     installation = Installation(ROOT / ".deps/game")
     downloader = Downloader()
-    client_spec = {"sha1": "ba2df812c2d12e0219c489c4cd9a5e1f0760f5bd", "size": 31152600,
-                   "url": "https://piston-data.mojang.com/v1/objects/ba2df812c2d12e0219c489c4cd9a5e1f0760f5bd/client.jar"}
-    client = ROOT / ".deps/minecraft-1.21.11-client.jar"
-    candidates = [installation.cache / "versions/1.21.11/client.jar"]
-    candidates += [source / "versions/1.21.11/1.21.11.jar" for source in installation.sources]
-    candidates += [source / "libraries/com/mojang/minecraft/1.21.11/minecraft-1.21.11-client.jar" for source in installation.sources]
+    manifest = installation.cache / f"versions/{minecraft_version}/{minecraft_version}.json"
+    downloader.fetch({"url": selected["metadataUrl"], "sha1": selected["metadataSha1"]}, manifest,
+                     [source / f"versions/{minecraft_version}/{minecraft_version}.json" for source in installation.sources])
+    metadata = json.loads(manifest.read_text())
+    if metadata["id"] != minecraft_version or metadata["javaVersion"]["majorVersion"] != selected["java"]:
+        raise RuntimeError("Minecraft metadata disagrees with the pinned target")
+    client_spec = metadata["downloads"]["client"]
+    client = ROOT / f".deps/minecraft-{minecraft_version}-client.jar"
+    candidates = [installation.cache / f"versions/{minecraft_version}/client.jar"]
+    candidates += [source / f"versions/{minecraft_version}/{minecraft_version}.jar" for source in installation.sources]
+    candidates += [source / f"libraries/com/mojang/minecraft/{minecraft_version}/minecraft-{minecraft_version}-client.jar" for source in installation.sources]
     if game_jar:
         if not matches(game_jar, client_spec):
-            raise RuntimeError("The supplied Minecraft JAR must be an unmodified 1.21.11 client")
+            raise RuntimeError(f"The supplied Minecraft JAR must be an unmodified {minecraft_version} client")
         candidates.insert(0, game_jar)
     downloader.fetch(client_spec, client, candidates)
-    mappings = ROOT / ".deps/minecraft-1.21.11-mappings.txt"
-    downloader.fetch({"sha1": "031a68bebf55d824f66d6573d8c752f0e1bf232a", "size": 11779287,
-                      "url": "https://piston-data.mojang.com/v1/objects/031a68bebf55d824f66d6573d8c752f0e1bf232a/client.txt"}, mappings)
-    from tools.game_runtime import MANIFEST_URL, MANIFEST_SHA1
-    manifest = installation.cache / "versions/1.21.11/1.21.11.json"
-    downloader.fetch({"url": MANIFEST_URL, "sha1": MANIFEST_SHA1}, manifest,
-                     [source / "versions/1.21.11/1.21.11.json" for source in installation.sources])
-    metadata = json.loads(manifest.read_text())
+    mappings = ROOT / f".deps/minecraft-{minecraft_version}-mappings.txt"
+    if "client_mappings" in metadata["downloads"]:
+        downloader.fetch(metadata["downloads"]["client_mappings"], mappings)
+    else:
+        mappings.write_text("", encoding="utf-8")
     libraries = []
     for library in metadata["libraries"]:
-        if allowed(library.get("rules")) and len(library["name"].split(":")) == 3:
-            spec = library["downloads"]["artifact"]
-            target = installation.cache / "libraries" / spec["path"]
-            downloader.fetch(spec, target, [source / "libraries" / spec["path"] for source in installation.sources])
-            libraries.append(target)
+        spec = library.get("downloads", {}).get("artifact")
+        if allowed(library.get("rules")) and spec:
+            destination = safe_path(installation.cache / "compile-libraries" / minecraft_version, spec["path"])
+            downloader.fetch(spec, destination, [installation.cache / "libraries" / spec["path"], *[source / "libraries" / spec["path"] for source in installation.sources]])
+            libraries.append(destination)
     tool_classes = ROOT / "build/game-tools"
     tool_classes.mkdir(parents=True, exist_ok=True)
     tools = os.pathsep.join(map(str, [tool_classes, asm, commons]))
     source = ROOT / "tools/java/dev/agility/tools/RemapTool.java"
     run(javac, "--release", "21", "-Xlint:all", "-Werror", "-cp", os.pathsep.join(map(str, [asm, commons])), "-d", tool_classes, source)
-    named = ROOT / "build/minecraft/named-1.21.11.jar"
+    named = ROOT / f"build/minecraft/named-{minecraft_version}.jar"
+    named.parent.mkdir(parents=True, exist_ok=True)
     marker = named.with_suffix(".key")
-    key = hashlib.sha256(source.read_bytes()).hexdigest()
+    key = hashlib.sha256(source.read_bytes() + client_spec["sha1"].encode()).hexdigest()
     if not named.is_file() or not marker.exists() or marker.read_text() != key:
-        run(java, "-cp", tools, "dev.agility.tools.RemapTool", "named", mappings, client, client, named)
+        if "client_mappings" in metadata["downloads"]:
+            run(java, "-cp", tools, "dev.agility.tools.RemapTool", "named", mappings, client, client, named)
+        else:
+            shutil.copyfile(client, named)
         marker.write_text(key)
     return named, libraries, tools, mappings, client
 
@@ -157,8 +165,8 @@ def main():
     suffix = ".exe" if os.name == "nt" else ""
     java = args.java_home / "bin" / f"java{suffix}" if args.java_home else f"java{suffix}"
     javac = args.java_home / "bin" / f"javac{suffix}" if args.java_home else f"javac{suffix}"
-    asm = dependency("org.ow2.asm", "asm", "9.7.1", ASM_SHA256)
-    commons = dependency("org.ow2.asm", "asm-commons", "9.7.1", ASM_COMMONS_SHA256)
+    asm = dependency("org.ow2.asm", "asm", "9.9.1", ASM_SHA256)
+    commons = dependency("org.ow2.asm", "asm-commons", "9.9.1", ASM_COMMONS_SHA256)
     named_game, libraries, game_tools, mappings, client = game_workspace(java, javac, asm, commons, args.minecraft_jar)
     if args.prepare_game:
         return
@@ -172,8 +180,8 @@ def main():
     run(Path(javac).with_name(f"javadoc{suffix}"), "-quiet", "-Werror", "-notimestamp", "-Xdoclint:all,-missing",
         "-d", ROOT / "build/docs/api", "-sourcepath", ROOT / "api/src/main/java", "-subpackages", "dev.agility.api")
     run(sys.executable, ROOT / "tools/build_site_reference.py")
-    tree = dependency("org.ow2.asm", "asm-tree", "9.7.1", ASM_TREE_SHA256)
-    analysis = dependency("org.ow2.asm", "asm-analysis", "9.7.1", ASM_ANALYSIS_SHA256)
+    tree = dependency("org.ow2.asm", "asm-tree", "9.9.1", ASM_TREE_SHA256)
+    analysis = dependency("org.ow2.asm", "asm-analysis", "9.9.1", ASM_ANALYSIS_SHA256)
     loader_asm = [asm, tree, analysis]
     loader = compile_module(javac, "loader", classpath=[api, *loader_asm])
     annotations = dependency("org.jetbrains", "annotations", "26.0.2", ANNOTATIONS_SHA256)

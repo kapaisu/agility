@@ -53,7 +53,7 @@ final class EventAdapter {
                             super.visitInsn(Opcodes.RETURN); super.visitLabel(proceed);
                             super.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                         } else if (world) {
-                            super.visitVarInsn(Opcodes.ALOAD, 0); super.visitVarInsn(Opcodes.ALOAD, 4);
+                            super.visitVarInsn(Opcodes.ALOAD, 0); super.visitVarInsn(Opcodes.ALOAD, Integer.parseInt(symbols.getProperty(namespace + ".worldCameraSlot", "4")));
                             super.visitMethodInsn(Opcodes.INVOKESTATIC, MinecraftAdapter.HOOKS, "worldRender", "(Ljava/lang/Object;Ljava/lang/Object;)V", false);
                         } else {
                             super.visitVarInsn(Opcodes.ALOAD, 1); super.visitVarInsn(Opcodes.ALOAD, 2);

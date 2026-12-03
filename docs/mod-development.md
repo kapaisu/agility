@@ -1,6 +1,9 @@
 # Mod development
 
-Agility mods are Java 21 client JARs with an entrypoint and a root descriptor
+Agility API-only mods can use Java 21 bytecode
+Mods that compile against Minecraft 26.3 classes need a Java 25 development toolchain
+
+Agility mods are client JARs with an entrypoint and a root descriptor
 The public namespace is `dev.agility.api`
 Loader, bridge and bundled ASM implementation classes are not supported mod APIs
 
@@ -23,6 +26,9 @@ dependencies {
 Do not include that JAR inside your mod
 The loader supplies it at runtime
 API-only mods do not need Minecraft classes on the compiler classpath
+
+The API contract is shared between the supported targets
+Set the descriptor and development plugin to the exact Minecraft version you are building for
 
 ## Start from a working project
 

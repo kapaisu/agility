@@ -6,7 +6,11 @@ import java.util.Properties;
 
 /** Only bundled, verified adapters are selectable. Mods cannot silently replace loader hooks. */
 final class AdapterRegistry {
-    static final String DEFAULT_VERSION = "1.21.11";
+    static final String DEFAULT_VERSION = defaultVersion();
+    private static String defaultVersion() {
+        try { return versions().getFirst(); }
+        catch (IOException exception) { throw new ExceptionInInitializerError(exception); }
+    }
     private AdapterRegistry() {}
 
     static MinecraftAdapter select(String version, String namespace) throws IOException {

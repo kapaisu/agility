@@ -18,15 +18,19 @@ import urllib.request
 from urllib.parse import urlparse
 import uuid
 import zipfile
-from tools.project import MINECRAFT, VERSION as AGILITY_VERSION
+from tools.project import MINECRAFT, DEFAULT_MINECRAFT, JAVA_VERSION, VERSION as AGILITY_VERSION
+from tools.targets import target
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 VERSION = MINECRAFT
 LOADER_VERSION = AGILITY_VERSION
-MANIFEST_SHA1 = "2988a8ff8246ef562daea6e39ab74a3f6c9b798e"
-MANIFEST_URL = f"https://piston-meta.mojang.com/v1/packages/{MANIFEST_SHA1}/{VERSION}.json"
+MANIFEST_SHA1 = target(VERSION)["metadataSha1"]
+MANIFEST_URL = target(VERSION)["metadataUrl"]
 LOADER_JAR = ROOT / (f"lib/agility-loader-{LOADER_VERSION}.jar" if getattr(sys, "frozen", False)
                      else f"loader/build/libs/agility-loader-{LOADER_VERSION}.jar")
+
+if MINECRAFT != DEFAULT_MINECRAFT:
+    LOADER_JAR = ROOT / f"build/targets/{MINECRAFT}/agility-loader-{LOADER_VERSION}.jar"
 
 
 def default_state_dir():
@@ -97,10 +101,10 @@ def default_java():
     if os.environ.get("JAVA_HOME"):
         candidates.append(Path(os.environ["JAVA_HOME"]) / "bin" / executable)
     candidates.append(Path(shutil.which(executable) or "/nonexistent"))
-    candidates.extend(Path("/usr/lib/jvm").glob("*21*/bin/java"))
+    candidates.extend(Path("/usr/lib/jvm").glob(f"*{JAVA_VERSION}*/bin/java"))
     if platform_name() == "windows":
         for vendor in ("Eclipse Adoptium", "Microsoft", "Java", "Zulu", "BellSoft"):
-            candidates.extend(sorted((Path(os.environ.get("ProgramFiles", "C:/Program Files")) / vendor).glob("*21*/bin/java.exe"), reverse=True))
+            candidates.extend(sorted((Path(os.environ.get("ProgramFiles", "C:/Program Files")) / vendor).glob(f"*{JAVA_VERSION}*/bin/java.exe"), reverse=True))
     for candidate in candidates:
         if candidate.is_file():
             return str(candidate)
@@ -513,8 +517,8 @@ class Installation:
             except (OSError, subprocess.TimeoutExpired) as error:
                 raise LaunchError(f"Cannot run Java: {error}") from error
             version = re.search(r'version "(\d+)', result.stdout + result.stderr)
-            if result.returncode or not version or int(version[1]) < 21:
-                raise LaunchError("Minecraft 1.21.11 requires Java 21 or newer. Select Java 21 in Settings.")
+            if result.returncode or not version or int(version[1]) < JAVA_VERSION:
+                raise LaunchError(f"Minecraft {VERSION} requires Java {JAVA_VERSION} or newer")
         manifest = manifest or self.manifest()
         self.initialize()
         native_dir = self.cache / "natives"

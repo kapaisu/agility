@@ -7,7 +7,8 @@
     ],
     "environments": [
       "client"
-    ]
+    ],
+    "java": 21
   },
   "runtime": {
     "independentLoader": true,

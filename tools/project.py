@@ -1,5 +1,7 @@
 from pathlib import Path
 import hashlib
+import os
+import json
 import sys
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
@@ -9,8 +11,12 @@ PROPERTIES = dict(
     if line.strip() and not line.lstrip().startswith(("#", "!")) and "=" in line
 )
 VERSION = PROPERTIES["agilityVersion"]
-MINECRAFT = PROPERTIES["minecraftVersion"]
-JAVA_VERSION = int(PROPERTIES["javaVersion"])
+DEFAULT_MINECRAFT = PROPERTIES["minecraftVersion"]
+MINECRAFT = os.environ.get("AGILITY_MINECRAFT_VERSION", DEFAULT_MINECRAFT)
+TARGETS = json.loads((ROOT / "tools/minecraft_versions.json").read_text(encoding="utf-8"))
+if MINECRAFT not in TARGETS:
+    raise ValueError(f"Unsupported Minecraft target: {MINECRAFT}")
+JAVA_VERSION = TARGETS[MINECRAFT]["java"]
 API_CONTRACT = int(PROPERTIES["apiContract"])
 LICENSE_ID = "LicenseRef-Agility-Proprietary-1.0"
 

@@ -126,7 +126,7 @@ public final class RemapTool {
     private byte[] remap(byte[] bytes) {
         ClassReader reader = new ClassReader(bytes);
         ClassWriter writer = new ClassWriter(0);
-        reader.accept(new ClassRemapper(writer, new Remapper() {
+        reader.accept(new ClassRemapper(writer, new Remapper(Opcodes.ASM9) {
             @Override public String map(String name) { return classes.getOrDefault(name, name); }
 
             @Override public String mapMethodName(String owner, String name, String desc) {

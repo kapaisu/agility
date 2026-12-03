@@ -33,7 +33,9 @@ Add Java source under `src/main/java` and normal resources under `src/main/resou
 
 `gradle build` produces `build/libs/my-mod-1.0.0.jar` for installation. The `-dev.jar` contains named references and is rejected by the loader/launcher. Tasks: `prepareAgility`, `generateAgilityDescriptor`, `remapAgilityJar`, `runClient`, `debugClient`. Mapping aliases use the format in [developer hooks](../docs/developer-hooks.md).
 
-Only Minecraft 1.21.11 is currently supported. The plugin is for local development: publication, automatic mod dependency downloads and configuration-cache support are not provided yet.
+The SDK defaults to its selected release target
+Use Java 21 for 1.21.11 or Java 25 for 26.3
+Set `minecraftVersion` to an available target when using a full source checkout and build that target loader before running its client The plugin is for local development: publication, automatic mod dependency downloads and configuration-cache support are not provided yet.
 
 The plugin source compiles against Gradle 9.8 with Java 21 and lint warnings treated as errors. `pluginSmoke` applies the plugin with ProjectBuilder and exercises descriptor and task configuration. The direct remapping pipeline is covered by executable bytecode tests. Full Gradle builds remain pending end-to-end validation.
 

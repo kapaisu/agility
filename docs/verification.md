@@ -1,6 +1,7 @@
 # Verification
 
-The direct builder checks the loader, public API and developer tooling on Java 21
+The base builder checks the public API and loader on Java 21
+The 26.3 bridge is compiled and linked using Java 25
 
 ```sh
 python3 tools/build.py --verify-minecraft
@@ -23,6 +24,7 @@ The build prepares the pinned official client and mappings locally
 These files are excluded from source and distribution artifacts
 
 The Gradle plugin compiles against Gradle 9.8 with Java lint warnings treated as errors
+Version-specific verification runs the selected agent against actual target classes with `-Xverify:all` and checks bridge references
 The complete Gradle build, game launch and debugger attachment remain pending end-to-end validation
 
 ## Remaining validation

@@ -59,3 +59,13 @@ context.onPacket("inspect", event -> {
 Use immutable data when passing work across threads. Do not retain a packet/event object unless its native API permits that. Scheduled work executes with the submitting mod's class-loader scope and restores the previous context afterward. Exceptions complete that task's future exceptionally; later tasks continue. JVM errors remain fatal. CompletableFuture continuations follow Java's usual execution rules; use this scheduler explicitly for subsequent client work.
 
 The shared queue holds at most 1024 pending tasks; overflow returns an exceptionally completed future with `RejectedExecutionException`. Tasks present at drain start run FIFO. A nested submission waits until the next tick, preventing recursive drain loops. Cancellation before execution skips the callback, without interrupting running client work. Do not block the client thread on a queued future, and keep each submitted callback short. Empty queue dispatch performs no snapshot allocation. One-shot work is not included in recurring callback profiling.
+
+## Version-specific native values
+
+Agility key codes retain the public GLFW numbering on both supported targets
+The 26.3 bridge translates SDL key codes, mouse buttons, repeat actions and modifier masks before dispatch
+The native scancode argument remains platform-specific
+
+WorldRenderEvent exposes the renderer's native camera value
+This is a Camera on 1.21.11 and a CameraRenderState on 26.3
+Code that casts native event values must compile against the matching target's game workspace

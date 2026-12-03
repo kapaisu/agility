@@ -14,7 +14,20 @@ Agility is an independent Minecraft mod loader and API focused on deliberate sch
 
 This repository contains the loader, public API, launcher integration tools, development plugin and example mods
 
-**Minecraft 1.21.11** &nbsp; **Java 21** &nbsp; **Client only** &nbsp; **Release candidate**
+**Minecraft 1.21.11 and 26.3** &nbsp; **Client only** &nbsp; **Release candidate**
+
+## Releases
+
+| Minecraft | Java | Release tag |
+| :--- | :--- | :--- |
+| 1.21.11 | 21 or newer | `v0.1.0-mc1.21.11` |
+| 26.3 | 25 or newer | `v0.1.0-mc26.3` |
+
+Each target has its own loader build, runtime installer, SDK and checksums
+The public API uses Java 21 bytecode for both targets
+Other patches need their own verified adapters
+
+[Release downloads](https://github.com/kapaisu/agility/releases) and [release instructions](docs/releases.md)
 
 ## Built into the API
 
@@ -37,11 +50,11 @@ An ordinary callback exception disables that callback individually
 
 ## Add Agility to a launcher
 
-Build or obtain the loader JAR and add it as a Java startup agent to a vanilla Minecraft command
+Choose the loader build for the exact Minecraft version and add it as a Java startup agent to a vanilla Minecraft command
 Keep the existing game libraries, main class, assets and authenticated account arguments
 
 ```text
--javaagent:/absolute/path/agility-loader-0.1.0.jar
+-javaagent:/absolute/path/agility-loader-0.1.0-mc1.21.11.jar
 -Dagility.gameDir=/absolute/path/to/instance
 -Dagility.minecraft=1.21.11
 ```
@@ -53,8 +66,8 @@ No example mods are installed automatically
 The loader can inspect a mod directory before launch
 
 ```sh
-java -jar agility-loader-0.1.0.jar inspect /path/to/instance/agility/mods
-java -jar agility-loader-0.1.0.jar capabilities
+java -jar agility-loader-0.1.0-mc1.21.11.jar inspect /path/to/instance/agility/mods
+java -jar agility-loader-0.1.0-mc1.21.11.jar capabilities
 ```
 
 [Launcher integration guide](docs/launcher-integration.md) covers argument handling, installation, version checks, diagnostics and packaging
@@ -144,9 +157,9 @@ See [release packaging](docs/releasing.md) for artifacts, checksums and installa
 
 ## Current scope
 
-The supported runtime is the Minecraft 1.21.11 client in the official namespace
+Each loader artifact supports the exact Minecraft client version named in its release
 Mods written for another loader need a port
-Other game versions, dedicated servers and block or item registration are outside the current API
+Patches outside the release table, dedicated servers and block or item registration are outside the current support scope
 Class-loader isolation controls namespace visibility and does not sandbox Java code
 
 Bytecode verification and automated tests cover the loader and development tools

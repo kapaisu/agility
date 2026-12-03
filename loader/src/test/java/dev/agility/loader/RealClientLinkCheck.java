@@ -30,7 +30,7 @@ public final class RealClientLinkCheck {
         System.out.println("JVM verified all Minecraft hooks and Agility's UI bridge without initializing the game");
     }
 
-    private static void checkBridgeReferences() throws Exception {
+    static void checkBridgeReferences() throws Exception {
         Set<String> checked = new HashSet<>();
         Path agent = Path.of(AgilityAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         try (JarFile jar = new JarFile(agent.toFile())) {

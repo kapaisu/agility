@@ -13,6 +13,7 @@ import zipfile
 
 from project import ROOT, VERSION, MINECRAFT, JAVA_VERSION, API_CONTRACT, LICENSE_ID, source_digest, source_files
 from install import loader_metadata
+from project import DEFAULT_MINECRAFT
 
 LEGAL = ("LICENSE", "ATTRIBUTION.txt", "THIRD-PARTY-NOTICES.txt")
 
@@ -67,8 +68,14 @@ def validate_jar(path, role):
     return entries
 
 
+def loader_path():
+    if MINECRAFT == DEFAULT_MINECRAFT:
+        return ROOT / f"loader/build/libs/agility-loader-{VERSION}.jar"
+    return ROOT / f"build/targets/{MINECRAFT}/agility-loader-{VERSION}.jar"
+
+
 def verification():
-    path = ROOT / "build/verification.json"
+    path = ROOT / ("build/verification.json" if MINECRAFT == DEFAULT_MINECRAFT else f"build/targets/{MINECRAFT}/verification.json")
     if not path.is_file():
         raise ValueError("Run tools/build.py --verify-minecraft before packaging a release")
     result = json.loads(path.read_text(encoding="utf-8"))
@@ -78,7 +85,7 @@ def verification():
         raise ValueError("The build has not verified the real Minecraft client")
     if result.get("sourceSha256") != source_digest():
         raise ValueError("Source changed after verification; rebuild before packaging")
-    required = {f"api/build/libs/agility-api-{VERSION}.jar", f"loader/build/libs/agility-loader-{VERSION}.jar"}
+    required = {f"api/build/libs/agility-api-{VERSION}.jar", loader_path().relative_to(ROOT).as_posix()}
     if not required.issubset(result.get("artifacts", {})):
         raise ValueError("Verification record does not identify the release artifacts")
     for name, digest in result.get("artifacts", {}).items():
@@ -127,7 +134,7 @@ def repository(api, loader, plugin, javadoc):
                  ("agility-gradle-plugin", plugin, source_jar("gradle-plugin"), None))
     for artifact, binary, sources, docs in artifacts:
         prefix = f"dev/agility/{artifact}/{VERSION}/{artifact}-{VERSION}"
-        entries[prefix + ".jar"] = binary
+        entries[prefix + (f"-mc{MINECRAFT}" if artifact == "agility-loader" else "") + ".jar"] = binary
         entries[prefix + ".pom"] = pom("dev.agility", artifact, artifact.replace("-", " ").title())
         if sources:
             entries[prefix + "-sources.jar"] = sources
@@ -151,7 +158,7 @@ def sdk_entries(api, loader, plugin, maven):
     selected.update(Path(name) for name in (*LEGAL, "gradle.properties", "gradlew", "gradle-plugin/build.gradle",
                     "gradle-plugin/settings.gradle", "gradle-plugin/README.md", "example-mod/build.gradle",
                     "tools/project.py", "tools/build.py", "tools/remap_mod.py",
-                    "tools/dev_client.py", "tools/install.py", "tools/game_runtime.py", "tools/log4j2.xml",
+                    "tools/dev_client.py", "tools/install.py", "tools/game_runtime.py", "tools/targets.py", "tools/minecraft_versions.json", "tools/log4j2.xml",
                     "loader/src/test/java/dev/agility/loader/InstructionTest.java"))
     entries = {path.as_posix(): (ROOT / path).read_bytes() for path in selected}
     with zipfile.ZipFile(ROOT / "gradle/wrapper/gradle-wrapper.jar") as wrapper:
@@ -163,6 +170,13 @@ def sdk_entries(api, loader, plugin, maven):
     for path in sorted((ROOT / "build/docs/api").rglob("*")):
         if path.is_file():
             entries[path.relative_to(ROOT).as_posix()] = path.read_bytes()
+    properties = (ROOT / "gradle.properties").read_text(encoding="utf-8")
+    properties = re.sub(r"(?m)^minecraftVersion=.*$", f"minecraftVersion={MINECRAFT}", properties)
+    properties = re.sub(r"(?m)^javaVersion=.*$", f"javaVersion={JAVA_VERSION}", properties)
+    entries["gradle.properties"] = properties.encode("utf-8")
+    descriptor = "example-mod/src/main/resources/agility.mod.properties"
+    if descriptor in entries:
+        entries[descriptor] = re.sub(rb"(?m)^minecraft=.*$", f"minecraft={MINECRAFT}".encode(), entries[descriptor])
     entries["README.txt"] = (f"Agility SDK {VERSION}\n\n"
         f"Requires Java {JAVA_VERSION}, Python 3.11+ and Gradle 9.8. Minecraft {MINECRAFT} client.\n\n"
         "Start with examples/hello-agility. Its included Gradle build uses this SDK's\n"
@@ -186,6 +200,7 @@ def package_release(destination):
     verified = verification()
     paths = {role: ROOT / f"{module}/build/libs/{name}-{VERSION}.jar" for role, module, name in (
         ("api", "api", "agility-api"), ("loader", "loader", "agility-loader"), ("plugin", "gradle-plugin", "agility-gradle-plugin"))}
+    paths["loader"] = loader_path()
     for role, path in paths.items():
         validate_jar(path, role)
     plugin_verification = json.loads((ROOT / "build/plugin-verification.json").read_text(encoding="utf-8"))
@@ -218,7 +233,7 @@ def package_release(destination):
         f"agility-{VERSION}-runtime.zip": archive_bytes({f"agility-{VERSION}/" + name: value for name, value in runtime.items()}),
         f"agility-{VERSION}-sdk.zip": archive_bytes({f"agility-sdk-{VERSION}/" + name: value for name, value in sdk.items()}),
         f"agility-{VERSION}-maven.zip": archive_bytes(maven),
-        f"agility-loader-{VERSION}.jar": binaries["loader"],
+        f"agility-loader-{VERSION}-mc{MINECRAFT}.jar": binaries["loader"],
         f"agility-api-{VERSION}.jar": binaries["api"],
         f"agility-api-{VERSION}-sources.jar": source_jar("api"),
         f"agility-api-{VERSION}-javadoc.jar": javadoc,

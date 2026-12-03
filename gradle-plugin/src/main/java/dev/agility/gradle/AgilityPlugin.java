@@ -24,7 +24,14 @@ public final class AgilityPlugin implements Plugin<Project> {
         AgilityExtension extension = project.getExtensions().create("agility", AgilityExtension.class);
         extension.getJavaHome().convention(System.getProperty("java.home"));
         extension.getPython().convention("python3");
-        extension.getMinecraftVersion().convention("1.21.11");
+        Provider<Directory> home = extension.getHomeDirectory();
+        extension.getMinecraftVersion().convention(home.map(directory -> {
+            Properties metadata = new Properties();
+            try (var input = Files.newInputStream(directory.file("gradle.properties").getAsFile().toPath())) {
+                metadata.load(input);
+            } catch (IOException exception) { throw new GradleException("Cannot read Agility Minecraft target", exception); }
+            return metadata.getProperty("minecraftVersion");
+        }));
         extension.getModId().convention(project.getName().replace('-', '_'));
         extension.getEntrypoint().convention("");
         extension.getBootstrap().convention("");
@@ -33,8 +40,7 @@ public final class AgilityPlugin implements Plugin<Project> {
         extension.getDebugPort().convention(5005);
         extension.getDebugSuspend().convention(true);
         project.getExtensions().getByType(JavaPluginExtension.class).getToolchain().getLanguageVersion()
-                .convention(JavaLanguageVersion.of(21));
-        Provider<Directory> home = extension.getHomeDirectory();
+                .convention(extension.getMinecraftVersion().map(version -> JavaLanguageVersion.of(version.startsWith("26.") ? 25 : 21)));
         Provider<String> loaderVersion = home.map(directory -> {
             Properties metadata = new Properties();
             try (var input = Files.newInputStream(directory.file("gradle.properties").getAsFile().toPath())) {
@@ -50,22 +56,24 @@ public final class AgilityPlugin implements Plugin<Project> {
             task.setGroup("agility");
             task.setDescription("Prepare the API, named game and pinned official mapping tools");
             task.getInputs().property("javaHome", extension.getJavaHome());
+            task.getInputs().property("minecraft", extension.getMinecraftVersion());
             task.getInputs().files(home.map(dir -> dir.dir("api/src/main")), home.map(dir -> dir.dir("tools")));
             task.getOutputs().files(home.map(dir -> dir.file("api/build/libs/agility-api-" + loaderVersion.get() + ".jar")),
-                    home.map(dir -> dir.file("build/minecraft/named-1.21.11.jar")), home.map(dir -> dir.dir("build/game-tools")));
+                    home.map(dir -> dir.file("build/minecraft/named-" + extension.getMinecraftVersion().get() + ".jar")), home.map(dir -> dir.dir("build/game-tools")));
             task.doFirst(ignored -> {
                 if (!extension.getMinecraftVersion().get().equals("1.21.11")) {
                     throw new GradleException("Only Minecraft 1.21.11 has a tested Agility development workspace");
                 }
                 task.setWorkingDir(home.get().getAsFile());
+                task.environment("AGILITY_MINECRAFT_VERSION", extension.getMinecraftVersion().get());
                 task.setCommandLine(extension.getPython().get(), home.get().file("tools/remap_mod.py").getAsFile().toString(),
                         "--prepare", "--java-home", extension.getJavaHome().get());
             });
         });
         project.getDependencies().add("compileOnly", project.files(home.map(dir -> dir.file("api/build/libs/agility-api-" + loaderVersion.get() + ".jar"))));
-        project.getDependencies().add("compileOnly", project.files(home.map(dir -> dir.file("build/minecraft/named-1.21.11.jar"))));
+        project.getDependencies().add("compileOnly", project.files(home.map(dir -> dir.file("build/minecraft/named-" + extension.getMinecraftVersion().get() + ".jar"))));
         project.getDependencies().add("compileOnly", project.files(home.map(dir ->
-                project.fileTree(dir.dir(".deps/game/cache/libraries").getAsFile(), tree -> tree.include("**/*.jar")))));
+                project.fileTree(dir.dir(".deps/game/cache/compile-libraries/" + extension.getMinecraftVersion().get()).getAsFile(), tree -> tree.include("**/*.jar")))));
         project.getTasks().named("compileJava").configure(task -> task.dependsOn(prepare));
         Provider<Directory> generated = project.getLayout().getBuildDirectory().dir("generated/agility");
         TaskProvider<Task> descriptor = project.getTasks().register("generateAgilityDescriptor", task -> {
@@ -104,6 +112,7 @@ public final class AgilityPlugin implements Plugin<Project> {
             task.getOutputs().file(runtimeJar);
             task.doFirst(ignored -> {
                 task.setWorkingDir(home.get().getAsFile());
+                task.environment("AGILITY_MINECRAFT_VERSION", extension.getMinecraftVersion().get());
                 task.setCommandLine(extension.getPython().get(), home.get().file("tools/remap_mod.py").getAsFile().toString(),
                         jar.get().getArchiveFile().get().getAsFile().toString(), runtimeJar.get().getAsFile().toString(),
                         "--java-home", extension.getJavaHome().get());
@@ -117,6 +126,7 @@ public final class AgilityPlugin implements Plugin<Project> {
                 task.dependsOn(remap);
                 task.doFirst(ignored -> {
                     task.setWorkingDir(home.get().getAsFile());
+                task.environment("AGILITY_MINECRAFT_VERSION", extension.getMinecraftVersion().get());
                     task.setCommandLine(extension.getPython().get(), home.get().file("tools/dev_client.py").getAsFile().toString(),
                             "--state-dir", extension.getRunDirectory().get().getAsFile().toString(),
                             "--mod", runtimeJar.get().getAsFile().toString(), "--java",

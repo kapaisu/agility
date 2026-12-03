@@ -7,16 +7,18 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = Path('/usr/lib/jvm/java-21-openjdk/bin/java')
-JAVAC = JAVA.with_name('javac')
+JDK = Path(os.environ.get('JAVA_HOME', '/usr/lib/jvm/java-21-openjdk'))
+SUFFIX = '.exe' if os.name == 'nt' else ''
+JAVA = JDK / 'bin' / f'java{SUFFIX}'
+JAVAC = JDK / 'bin' / f'javac{SUFFIX}'
 
 
 @unittest.skipUnless(JAVA.is_file() and (ROOT/'build/game-tools/dev/agility/tools/RemapTool.class').is_file(), 'Build the mapping tool with JDK 21 first')
 class RemapTest(unittest.TestCase):
     def test_jar_resources_inherited_members_aliases_and_descriptor_remapping(self):
         from build import dependency, ASM_SHA256, ASM_COMMONS_SHA256
-        asm = dependency('org.ow2.asm', 'asm', '9.7.1', ASM_SHA256)
-        commons = dependency('org.ow2.asm', 'asm-commons', '9.7.1', ASM_COMMONS_SHA256)
+        asm = dependency('org.ow2.asm', 'asm', '9.9.1', ASM_SHA256)
+        commons = dependency('org.ow2.asm', 'asm-commons', '9.9.1', ASM_COMMONS_SHA256)
         tools = os.pathsep.join(map(str, [ROOT/'build/game-tools', asm, commons]))
         def run(*args):
             result = subprocess.run(list(map(str,args)), capture_output=True, text=True)

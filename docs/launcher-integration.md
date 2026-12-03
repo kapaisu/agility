@@ -7,11 +7,14 @@ A launcher supplies the normal game installation, Java runtime, assets and accou
 
 | Item | Required value |
 | :--- | :--- |
-| Minecraft | 1.21.11 client |
-| Java | 21 or newer |
+| Minecraft | The exact version named by the selected loader artifact |
+| Java | 21 for 1.21.11, 25 for 26.3 |
 | Runtime namespace | Official |
-| Agility artifact | `agility-loader-0.1.0.jar` |
+| Agility artifact | `agility-loader-0.1.0-mc1.21.11.jar` or `agility-loader-0.1.0-mc26.3.jar` |
 | Mod directory | `<game directory>/agility/mods` |
+
+The 1.21.11 and 26.3 builds are separate artifacts
+Read their embedded capabilities before choosing a Java runtime
 
 The loader JAR includes the public API, ASM and remapped Minecraft bridge
 It does not contain Minecraft classes, assets or an account login implementation
@@ -20,13 +23,15 @@ A separate API JAR is needed for mod compilation and should not be added to the 
 ## Construct the launch command
 
 Start from a working vanilla command
-Insert these JVM arguments before the main class or `-jar` argument
+For 1.21.11, insert these JVM arguments before the main class or `-jar` argument
 
 ```text
--javaagent:/absolute/path/agility-loader-0.1.0.jar
+-javaagent:/absolute/path/agility-loader-0.1.0-mc1.21.11.jar
 -Dagility.gameDir=/absolute/path/to/instance
 -Dagility.minecraft=1.21.11
 ```
+
+For 26.3, select its loader JAR, use `-Dagility.minecraft=26.3` and run Java 25 or newer
 
 Minecraft's `--gameDir` must point to the same instance
 Keep the game's existing libraries, native paths, assets, main class and account arguments
@@ -46,6 +51,7 @@ def with_agility(
     vanilla_command: Sequence[str],
     loader_jar: Path,
     game_directory: Path,
+    minecraft_version: str,
 ) -> list[str]:
     if not vanilla_command:
         raise ValueError("A prepared vanilla command is required")
@@ -57,10 +63,12 @@ def with_agility(
         vanilla_command[0],
         f"-javaagent:{loader}",
         f"-Dagility.gameDir={game}",
-        "-Dagility.minecraft=1.21.11",
+        f"-Dagility.minecraft={minecraft_version}",
         *vanilla_command[1:],
     ]
 ```
+
+Validate the selected version against the loader capabilities before calling the helper
 
 The launcher remains responsible for account authentication and the vanilla `--gameDir` argument
 Keep access tokens out of command previews and logs
@@ -68,10 +76,10 @@ Keep access tokens out of command previews and logs
 ## Validate before launch
 
 ```sh
-java -jar agility-loader-0.1.0.jar --version
-java -jar agility-loader-0.1.0.jar adapters
-java -jar agility-loader-0.1.0.jar capabilities
-java -jar agility-loader-0.1.0.jar inspect /path/to/instance/agility/mods
+java -jar agility-loader-0.1.0-mc1.21.11.jar --version
+java -jar agility-loader-0.1.0-mc1.21.11.jar adapters
+java -jar agility-loader-0.1.0-mc1.21.11.jar capabilities
+java -jar agility-loader-0.1.0-mc1.21.11.jar inspect /path/to/instance/agility/mods
 ```
 
 `inspect` validates mod metadata, dependencies and class visibility without running mod entrypoints
@@ -100,7 +108,8 @@ Launch vanilla Minecraft 1.21.11 once, then run the included installer
 python3 tools/install.py --minecraft-dir /path/to/.minecraft --game-dir /path/to/instance
 ```
 
-The installer copies the loader to the local library directory and creates an inherited version named `agility-1.21.11-0.1.0`
+The installer reads the Minecraft and Java requirements from the loader, copies it to the local library directory and creates an inherited version
+The 1.21.11 version is named `agility-1.21.11-0.1.0` and the 26.3 version is named `agility-26.3-0.1.0`
 Create a launcher installation using that version and set its game directory to the supplied instance
 The installer leaves account files and existing installation profiles untouched
 It installs no mods unless `--with-example` is explicitly selected

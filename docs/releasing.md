@@ -1,8 +1,10 @@
 # Agility release candidate
 
-Agility 0.1.0 targets Minecraft 1.21.11, Java 21 and the client environment.
+Agility 0.1.0 has separate client release targets for Minecraft 1.21.11 with Java 21 and Minecraft 26.3 with Java 25
 It is a candidate for an initial public release. It is not a claim that every
 launcher, operating system or gameplay path has been validated.
+
+See [release targets and GitHub publication](releases.md) for version-specific builds
 
 ## Build the distribution
 

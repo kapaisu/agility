@@ -1,4 +1,4 @@
-The Agility loader distribution includes ASM 9.7.1 (https://asm.ow2.io/).
+The Agility loader distribution includes ASM 9.9.1 (https://asm.ow2.io/).
 ASM is distributed under the following BSD 3-Clause license:
 
 Copyright (c) 2000-2011 INRIA, France Telecom

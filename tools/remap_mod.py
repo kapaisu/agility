@@ -21,8 +21,8 @@ def main():
     if args.prepare:
         api = compile_module(javac, "api")
         package("api", "agility-api", api)
-    asm = dependency("org.ow2.asm", "asm", "9.7.1", ASM_SHA256)
-    commons = dependency("org.ow2.asm", "asm-commons", "9.7.1", ASM_COMMONS_SHA256)
+    asm = dependency("org.ow2.asm", "asm", "9.9.1", ASM_SHA256)
+    commons = dependency("org.ow2.asm", "asm-commons", "9.9.1", ASM_COMMONS_SHA256)
     _, _, tools, mappings, client = game_workspace(java, javac, asm, commons)
     if args.prepare:
         return

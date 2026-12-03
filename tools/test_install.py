@@ -41,7 +41,7 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual('{"id":"custom"}', version.read_text())
 
 class StandaloneInstallerTest(unittest.TestCase):
-    def loader(self, directory, version="0.2.0", minecraft="1.21.12", manifest_version=None):
+    def loader(self, directory, version="0.2.0", minecraft="1.21.12", manifest_version=None, java=21):
         import zipfile
         path = directory / "candidate.jar"
         with zipfile.ZipFile(path, "w") as archive:
@@ -49,7 +49,7 @@ class StandaloneInstallerTest(unittest.TestCase):
                              f"Implementation-Version: {manifest_version or version}\r\n\r\n")
             archive.writestr("dev/agility/loader/AgilityAgent.class", b"fixture")
             archive.writestr("dev/agility/capabilities.json", json.dumps({"version": version,
-                             "minecraft": {"versions": [minecraft], "environments": ["client"]}}))
+                             "minecraft": {"versions": [minecraft], "environments": ["client"], "java": java}}))
         return path
 
     def test_version_is_read_from_the_loader_not_the_installer(self):
@@ -59,8 +59,34 @@ class StandaloneInstallerTest(unittest.TestCase):
             identifier, version_json, mods = installer.install(root / "minecraft", root / "game", loader)
             profile = json.loads(version_json.read_text())
             self.assertEqual("agility-1.21.12-0.2.0", identifier)
-            self.assertEqual("dev.agility:agility-loader:0.2.0", profile["libraries"][0]["name"])
+            self.assertEqual("dev.agility:agility-loader:0.2.0:mc1.21.12", profile["libraries"][0]["name"])
             self.assertFalse(list(mods.glob("*.jar")))
+
+    def test_minecraft_variants_install_side_by_side_with_the_correct_java(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            first = self.loader(root, version="0.1.0", minecraft="1.21.11", java=21)
+            _, first_json, _ = installer.install(root / "minecraft", root / "game-21", first)
+            first_profile = json.loads(first_json.read_text())
+            first_library = root / "minecraft/libraries" / first_profile["libraries"][0]["downloads"]["artifact"]["path"]
+            first_payload = first_library.read_bytes()
+            second = self.loader(root, version="0.1.0", minecraft="26.3", java=25)
+            _, second_json, _ = installer.install(root / "minecraft", root / "game-26", second)
+            second_profile = json.loads(second_json.read_text())
+            second_library = root / "minecraft/libraries" / second_profile["libraries"][0]["downloads"]["artifact"]["path"]
+            self.assertNotEqual(first_library, second_library)
+            self.assertEqual(first_payload, first_library.read_bytes())
+            self.assertEqual(21, first_profile["javaVersion"]["majorVersion"])
+            self.assertEqual(25, second_profile["javaVersion"]["majorVersion"])
+            self.assertEqual("java-runtime-epsilon", second_profile["javaVersion"]["component"])
+
+    def test_invalid_java_requirement_is_rejected_before_writing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            loader = self.loader(root, java=True)
+            with self.assertRaisesRegex(ValueError, "Java requirement"):
+                installer.install(root / "minecraft", root / "game", loader)
+            self.assertFalse((root / "minecraft").exists())
 
     def test_inconsistent_manifest_and_capabilities_are_rejected_before_writing(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -101,7 +127,7 @@ class StandaloneInstallerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             loader = self.loader(root)
-            target = root / "minecraft/libraries/dev/agility/agility-loader/0.2.0/agility-loader-0.2.0.jar"
+            target = root / "minecraft/libraries/dev/agility/agility-loader/0.2.0/agility-loader-0.2.0-mc1.21.12.jar"
             target.parent.mkdir(parents=True)
             target.write_bytes(b"unmanaged")
             with self.assertRaisesRegex(ValueError, "unmanaged library"):
