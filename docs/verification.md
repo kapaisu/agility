@@ -1,7 +1,7 @@
 # Verification
 
 The base builder checks the public API and loader on Java 21
-The 26.3 bridge is compiled and linked using Java 25
+The 26.x bridges are compiled and linked using Java 25
 
 ```sh
 python3 tools/build.py --verify-minecraft

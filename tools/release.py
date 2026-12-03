@@ -50,7 +50,7 @@ def validate_jar(path, role):
             raise ValueError(f"Missing or outdated {legal} in {path}")
     for name in entries:
         if name.endswith(".class"):
-            prefixes = ("dev/agility/api/",) if role == "api" else (("dev/agility/gradle/",) if role == "plugin" else ("dev/agility/", "org/objectweb/asm/"))
+            prefixes = ("dev/agility/api/",) if role == "api" else (("dev/agility/gradle/",) if role == "plugin" else ("dev/agility/",))
             if not name.startswith(prefixes):
                 raise ValueError(f"Unexpected or bundled game class in {path}: {name}")
     required = {"api": "dev/agility/api/AgilityMod.class", "loader": "dev/agility/loader/AgilityAgent.class", "plugin": "dev/agility/gradle/AgilityPlugin.class"}
@@ -62,7 +62,7 @@ def validate_jar(path, role):
             raise ValueError("Loader metadata does not match the release version")
         if entries.get("META-INF/THIRD-PARTY-NOTICES.txt") != (ROOT / "THIRD-PARTY-NOTICES.txt").read_bytes():
             raise ValueError("Loader is missing its third-party notice")
-        for name in ("dev/agility/bridge/GameHooks.class", "org/objectweb/asm/ClassReader.class"):
+        for name in ("dev/agility/bridge/GameHooks.class", "dev/agility/internal/asm/ClassReader.class"):
             if name not in entries:
                 raise ValueError(f"Incomplete standalone loader: {name}")
     return entries

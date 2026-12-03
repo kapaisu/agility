@@ -5,27 +5,26 @@ The API contract is shared and its JAR uses Java 21 bytecode
 
 | Family | Target | Java | Tag |
 | :--- | :--- | :--- | :--- |
-| 1.21.x | 1.21.11 | 21 | `v0.1.0-mc1.21.11` |
-| 26.x | 26.3 | 25 | `v0.1.0-mc26.3` |
+| 1.21.x | 1.21, 1.21.1 to 1.21.11 | 21 | `v0.1.0-mc<exact-version>` |
+| 26.x | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 | `v0.1.0-mc<exact-version>` |
 
-These are exact targets and do not imply support for every patch in either family
-Additional versions require a pinned game definition, a compatible bridge and successful verification
+Every listed version is an exact target with its own loader artifact and compatibility adapter
 
 ## Build a target
 
 Install JDK 21 for the public API and base tests
-The 26.3 target also requires JDK 25
+The 26.x targets also require JDK 25
 Gradle 9.8 must be available to compile the development plugin
 
 ```sh
-python3 tools/release_target.py --minecraft 1.21.11 --java-home /path/to/jdk-21
+python3 tools/release_target.py --minecraft 1.21.8 --java-home /path/to/jdk-21
 ```
 
 ```sh
-python3 tools/release_target.py --minecraft 26.3 --java-home /path/to/jdk-25 --base-java-home /path/to/jdk-21
+python3 tools/release_target.py --minecraft 26.1 --java-home /path/to/jdk-25 --base-java-home /path/to/jdk-21
 ```
 
-The output directories are `build/releases/0.1.0-mc1.21.11` and `build/releases/0.1.0-mc26.3`
+The output directory is `build/releases/0.1.0-mc<exact-version>`
 Each contains the loader, API, sources, Javadocs, runtime installer, SDK, development plugin and Maven repository
 `release.json` records the exact Minecraft and Java requirements
 `SHA256SUMS` covers every download and the release manifest
@@ -38,7 +37,7 @@ Create and push a tag for each target
 ```sh
 git tag v0.1.0-mc1.21.11
 git tag v0.1.0-mc26.3
-git push origin main v0.1.0-mc1.21.11 v0.1.0-mc26.3
+git push origin main --tags
 ```
 
 The Publish release workflow builds and verifies each target, checks the development plugin and example project, then creates a GitHub prerelease with the downloads attached
@@ -60,7 +59,7 @@ python3 tools/publish_release.py --tag v0.1.0-mc1.21.11
 
 The publisher validates artifact checksums, Minecraft target and Java requirements before running GitHub CLI
 The source tree must be committed before publishing
-Use the matching 26.3 tag to publish that target
+Use the matching exact-version tag to publish a target
 
 ## Validation level
 

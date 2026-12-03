@@ -4,14 +4,14 @@ from publish_release import notes, validate_release
 from project import source_digest
 from unittest.mock import patch
 from release_target import release_tag, selected_target
-from targets import target
+from targets import TARGETS, target
 
 
 class ReleaseTargetTest(unittest.TestCase):
     def test_each_supported_target_has_a_version_specific_tag(self):
-        for minecraft in ("1.21.11", "26.3"):
+        for minecraft in TARGETS:
             self.assertEqual(minecraft, selected_target(release_tag(minecraft)))
-        for tag in ("v0.1.0", "v0.2.0-mc26.3", "v0.1.0-mc26.x", "v0.1.0-mc1.21.1", "v0.1.0-mc26.3\nextra"):
+        for tag in ("v0.1.0", "v0.2.0-mc26.3", "v0.1.0-mc26.x", "v0.1.0-mc1.21.12", "v0.1.0-mc26.3\nextra"):
             with self.assertRaises(ValueError):
                 selected_target(tag)
 

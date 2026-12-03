@@ -8,6 +8,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 /** Entry-only events avoid touching argument locals that the game's return frames mark dead. */
 final class EventAdapter {
@@ -55,6 +56,12 @@ final class EventAdapter {
                         } else if (world) {
                             super.visitVarInsn(Opcodes.ALOAD, 0); super.visitVarInsn(Opcodes.ALOAD, Integer.parseInt(symbols.getProperty(namespace + ".worldCameraSlot", "4")));
                             super.visitMethodInsn(Opcodes.INVOKESTATIC, MinecraftAdapter.HOOKS, "worldRender", "(Ljava/lang/Object;Ljava/lang/Object;)V", false);
+                        } else if ("legacy".equals(symbols.getProperty(namespace + ".entityRenderFormat", "state"))) {
+                            int[] legacy = legacyEntitySlots(descriptor);
+                            super.visitVarInsn(Opcodes.ALOAD, 1); super.visitInsn(Opcodes.ACONST_NULL);
+                            super.visitVarInsn(Opcodes.DLOAD, legacy[0]); super.visitVarInsn(Opcodes.DLOAD, legacy[1]); super.visitVarInsn(Opcodes.DLOAD, legacy[2]);
+                            super.visitVarInsn(Opcodes.ALOAD, legacy[3]); super.visitVarInsn(Opcodes.ALOAD, legacy[4]);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, MinecraftAdapter.HOOKS, "entityRender", "(Ljava/lang/Object;Ljava/lang/Object;DDDLjava/lang/Object;Ljava/lang/Object;)V", false);
                         } else {
                             super.visitVarInsn(Opcodes.ALOAD, 1); super.visitVarInsn(Opcodes.ALOAD, 2);
                             super.visitVarInsn(Opcodes.DLOAD, 3); super.visitVarInsn(Opcodes.DLOAD, 5); super.visitVarInsn(Opcodes.DLOAD, 7);
@@ -70,5 +77,26 @@ final class EventAdapter {
             if (found[i] != 1) { throw new IllegalArgumentException("Event hook mismatch in " + owner + ": " + hooks[i]); }
         }
         return writer.toByteArray();
+    }
+
+    private static int[] legacyEntitySlots(String descriptor) {
+        int[] doubles = new int[3];
+        int doubleCount = 0;
+        int pose = -1;
+        int buffer = -1;
+        int slot = 1;
+        for (Type argument : Type.getArgumentTypes(descriptor)) {
+            if (argument.getSort() == Type.DOUBLE && doubleCount < 3) {
+                doubles[doubleCount++] = slot;
+            } else if (doubleCount == 3 && argument.getSort() == Type.OBJECT) {
+                if (pose < 0) { pose = slot; }
+                else if (buffer < 0) { buffer = slot; break; }
+            }
+            slot += argument.getSize();
+        }
+        if (doubleCount != 3 || pose < 0 || buffer < 0) {
+            throw new IllegalArgumentException("Unsupported legacy entity render descriptor " + descriptor);
+        }
+        return new int[]{doubles[0], doubles[1], doubles[2], pose, buffer};
     }
 }

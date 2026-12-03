@@ -16,8 +16,8 @@ Agility consists of a standalone Java startup agent, public API, game bridge and
 
 `loader/src/main/resources/dev/agility/adapters/index.properties` lists supported adapters. Each adapter resource holds runtime class/method symbols. The transformation code reads these symbols instead of embedding obfuscated names throughout the loader. Branding and profile metadata use the selected adapter's version.
 
-The current transformer implements the 1.21.11 hook shapes, and its typed bridge is compiled/remapped against pinned official Minecraft mappings. Porting requires verified symbols, compatible transformation shapes and a bridge compiled for the new game's API. Merely adding a version to the index does not port Minecraft. The release targets are **1.21.11 official/client** and **26.3 official/client**, distributed as separate loader builds
-The 26.3 client is unobfuscated and uses its own bridge for the newer GUI, SDL input and render entry signatures
+The transformer uses version-pinned hook shapes and a typed bridge compiled against each target's client API. Every released Minecraft Java version from **1.21 through 1.21.11** and **26.1 through 26.3** has a separate verified client build
+The 26.x clients use readable game names and version-specific bridges for their GUI, SDL input and render entry signatures
 
 Inspect available adapters or validate a mod directory without starting Minecraft:
 

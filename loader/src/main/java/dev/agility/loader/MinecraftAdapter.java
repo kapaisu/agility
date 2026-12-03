@@ -114,7 +114,7 @@ final class MinecraftAdapter {
         if (!targets().contains(owner)) { throw new IllegalArgumentException("Unsupported Minecraft hook class: " + owner); }
         String graphics = symbol("graphics");
         String font = symbol("font");
-        String keyEvent = symbol("keyEvent");
+        String keyEvent = mappings.getProperty(namespace + ".keyEvent", "");
         String delta = symbol("delta");
         String bridge = "dev/agility/bridge/GameHooks";
         ClassWriter writer = new ClassWriter(reader, 0);
@@ -123,14 +123,20 @@ final class MinecraftAdapter {
             @Override public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
                 MethodVisitor delegate = super.visitMethod(access, name, desc, signature, exceptions);
                 if (owner.equals(symbol("keyboard"))
-                        && name.equals(symbol("keyPress")) && desc.equals("(JIL" + keyEvent + ";)V")) {
+                        && name.equals(symbol("keyPress")) && desc.equals(symbol("keyPressDescriptor"))) {
                     found[0]++;
                     return new MethodVisitor(Opcodes.ASM9, delegate) {
                         @Override public void visitCode() {
                             super.visitCode();
-                            super.visitVarInsn(Opcodes.ALOAD, 4);
-                            super.visitVarInsn(Opcodes.ILOAD, 3);
-                            super.visitMethodInsn(Opcodes.INVOKESTATIC, bridge, "key", "(L" + keyEvent + ";I)Z", false);
+                            if (symbol("keyPressFormat").equals("raw")) {
+                                super.visitVarInsn(Opcodes.LLOAD, 1);
+                                for (int slot = 3; slot <= 6; slot++) { super.visitVarInsn(Opcodes.ILOAD, slot); }
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, bridge, "key", "(JIIII)Z", false);
+                            } else {
+                                super.visitVarInsn(Opcodes.ALOAD, 4);
+                                super.visitVarInsn(Opcodes.ILOAD, 3);
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, bridge, "key", "(L" + keyEvent + ";I)Z", false);
+                            }
                             Label proceed = new Label();
                             super.visitJumpInsn(Opcodes.IFEQ, proceed);
                             super.visitInsn(Opcodes.RETURN);
@@ -141,7 +147,7 @@ final class MinecraftAdapter {
                     };
                 }
                 if (owner.equals(symbol("hud"))
-                        && name.equals(symbol("render")) && desc.equals("(L" + graphics + ";L" + delta + ";)V")) {
+                        && name.equals(symbol("hudRender")) && desc.equals(symbol("hudRenderDescriptor"))) {
                     found[0]++;
                     return new MethodVisitor(Opcodes.ASM9, delegate) {
                         @Override public void visitCode() {
@@ -160,10 +166,10 @@ final class MinecraftAdapter {
                     };
                 }
                 if (owner.equals(symbol("title"))
-                        && name.equals(symbol("render")) && desc.equals("(L" + graphics + ";IIF)V")) {
+                        && name.equals(symbol("titleRender")) && desc.equals(symbol("titleRenderDescriptor"))) {
                     return new MethodVisitor(Opcodes.ASM9, delegate) {
                         @Override public void visitMethodInsn(int opcode, String calledOwner, String method, String descriptor, boolean isInterface) {
-                            String drawDesc = "(L" + font + ";Ljava/lang/String;III)V";
+                            String drawDesc = symbol("drawStringDescriptor");
                             if (opcode == Opcodes.INVOKEVIRTUAL && calledOwner.equals(graphics)
                                     && method.equals(symbol("drawString")) && descriptor.equals(drawDesc)) {
                                 found[0]++;

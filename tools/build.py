@@ -137,7 +137,8 @@ def game_workspace(java, javac, asm, commons, game_jar=None, minecraft_version=M
     tool_classes.mkdir(parents=True, exist_ok=True)
     tools = os.pathsep.join(map(str, [tool_classes, asm, commons]))
     source = ROOT / "tools/java/dev/agility/tools/RemapTool.java"
-    run(javac, "--release", "21", "-Xlint:all", "-Werror", "-cp", os.pathsep.join(map(str, [asm, commons])), "-d", tool_classes, source)
+    run(javac, "--release", "21", "-Xlint:all", "-Werror", "-cp", os.pathsep.join(map(str, [asm, commons])), "-d", tool_classes,
+        source, ROOT / "tools/java/dev/agility/tools/RelocateTool.java")
     named = ROOT / f"build/minecraft/named-{minecraft_version}.jar"
     named.parent.mkdir(parents=True, exist_ok=True)
     marker = named.with_suffix(".key")
@@ -154,7 +155,7 @@ def game_workspace(java, javac, asm, commons, game_jar=None, minecraft_version=M
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--java-home", type=Path, default=os.environ.get("JAVA_HOME"))
-    parser.add_argument("--minecraft-jar", type=Path, help="Also verify genuine Minecraft 1.21.11 bytecode")
+    parser.add_argument("--minecraft-jar", type=Path, help="Also verify genuine Minecraft client bytecode")
     parser.add_argument("--verify-minecraft", action="store_true", help="Verify and link the pinned official client after building")
     parser.add_argument("--benchmark", action="store_true", help="Also run the scheduler microbenchmark")
     parser.add_argument("--prepare-game", action="store_true", help="Only prepare the named compile-time Minecraft workspace")
@@ -190,7 +191,9 @@ def main():
     if remapped_bridge.exists():
         shutil.rmtree(remapped_bridge)
     run(java, "-cp", game_tools, "dev.agility.tools.RemapTool", "official", mappings, client, bridge, remapped_bridge)
-    agent = package("loader", "agility-loader", loader, bundled=[api_jar, *loader_asm], agent=True, extra_dirs=[remapped_bridge])
+    relocated_loader = ROOT / "loader/build/classes/relocated"
+    run(java, "-cp", game_tools, "dev.agility.tools.RelocateTool", relocated_loader, loader, *loader_asm)
+    agent = package("loader", "agility-loader", relocated_loader, bundled=[api_jar], agent=True, extra_dirs=[remapped_bridge])
     example = compile_module(javac, "example-mod", classpath=[api])
     example_jar = package("example-mod", "agility-example", example)
     probe = compile_module(javac, "benchmark-agent", classpath=[asm])
@@ -222,7 +225,7 @@ def main():
         link_mods.mkdir(parents=True)
         shutil.copy2(example_jar, link_mods)
         # Actual client before the test fixture; verify bytecode and bridge links without game initialization.
-        link_classpath = os.pathsep.join(map(str, [client, *libraries, tests]))
+        link_classpath = os.pathsep.join(map(str, [*loader_asm, client, *libraries, tests]))
         run(java, "-Xverify:all", "-Dagility.verifyAdvancedHooks=true", f"-javaagent:{agent}", f"-Dagility.gameDir={link_run}",
             "-cp", link_classpath, "dev.agility.loader.RealClientLinkCheck")
     run(sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_*.py")

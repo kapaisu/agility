@@ -14,18 +14,18 @@ Agility is an independent Minecraft mod loader and API focused on deliberate sch
 
 This repository contains the loader, public API, launcher integration tools, development plugin and example mods
 
-**Minecraft 1.21.11 and 26.3** &nbsp; **Client only** &nbsp; **Release candidate**
+**Minecraft Java 1.21.x and 26.x** &nbsp; **Client only** &nbsp; **Release candidate**
 
 ## Releases
 
 | Minecraft | Java | Release tag |
 | :--- | :--- | :--- |
-| 1.21.11 | 21 or newer | `v0.1.0-mc1.21.11` |
-| 26.3 | 25 or newer | `v0.1.0-mc26.3` |
+| 1.21, 1.21.1 to 1.21.11 | 21 or newer | `v0.1.0-mc<exact-version>` |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 or newer | `v0.1.0-mc<exact-version>` |
 
 Each target has its own loader build, runtime installer, SDK and checksums
 The public API uses Java 21 bytecode for both targets
-Other patches need their own verified adapters
+Each listed patch has its own verified adapter and loader artifact
 
 [Release downloads](https://github.com/kapaisu/agility/releases) and [release instructions](docs/releases.md)
 

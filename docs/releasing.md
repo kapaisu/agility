@@ -1,6 +1,6 @@
 # Agility release candidate
 
-Agility 0.1.0 has separate client release targets for Minecraft 1.21.11 with Java 21 and Minecraft 26.3 with Java 25
+Agility 0.1.0 has a separate client release target for every released Minecraft Java 1.21.x and 26.x patch, using Java 21 and Java 25 respectively
 It is a candidate for an initial public release. It is not a claim that every
 launcher, operating system or gameplay path has been validated.
 
@@ -55,7 +55,7 @@ No signing key, hosting account or Maven namespace ownership is configured here.
 
 ## Install the runtime
 
-Extract the runtime ZIP. Launch vanilla Minecraft 1.21.11 once in the official
+Extract the runtime ZIP. Launch the matching vanilla Minecraft version once in the official
 launcher, then use Python 3.11 or later:
 
 ```sh

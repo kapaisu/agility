@@ -1,7 +1,7 @@
 # Mod development
 
 Agility API-only mods can use Java 21 bytecode
-Mods that compile against Minecraft 26.3 classes need a Java 25 development toolchain
+Mods that compile against Minecraft 26.x classes need a Java 25 development toolchain
 
 Agility mods are client JARs with an entrypoint and a root descriptor
 The public namespace is `dev.agility.api`
