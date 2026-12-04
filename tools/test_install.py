@@ -5,6 +5,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from project import VERSION
+
 spec = importlib.util.spec_from_file_location("agility_install", Path(__file__).with_name("install.py"))
 installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
@@ -13,11 +15,11 @@ spec.loader.exec_module(installer)
 class InstallerTest(unittest.TestCase):
     def test_profile_paths_checksums_and_idempotence(self):
         root = Path(__file__).resolve().parents[1]
-        loader = root / "loader/build/libs/agility-loader-0.1.0.jar"
+        loader = root / f"loader/build/libs/agility-loader-{VERSION}.jar"
         with tempfile.TemporaryDirectory(prefix="agility launcher ") as temporary:
             directory = Path(temporary)
             game = directory / "separate instance"
-            identifier, version_json, mods = installer.install(directory, game, loader)
+            identifier, version_json, mods = installer.install(directory, game, loader, minecraft_version="1.21.11")
             profile = json.loads(version_json.read_text())
             self.assertEqual("1.21.11", profile["inheritsFrom"])
             self.assertEqual(identifier, profile["id"])
@@ -26,18 +28,18 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual(hashlib.sha1(installed.read_bytes()).hexdigest(), artifact["sha1"])
             self.assertEqual(f"-javaagent:{installed}", profile["arguments"]["jvm"][0])
             self.assertTrue(mods.is_dir())
-            installer.install(directory, game, loader)
+            installer.install(directory, game, loader, minecraft_version="1.21.11")
             self.assertFalse((directory / "launcher_profiles.json").exists())
 
     def test_existing_unmanaged_version_is_preserved(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            version = directory / "versions/agility-1.21.11-0.1.0/agility-1.21.11-0.1.0.json"
+            version = directory / f"versions/agility-1.21.11-{VERSION}/agility-1.21.11-{VERSION}.json"
             version.parent.mkdir(parents=True)
             version.write_text('{"id":"custom"}')
             with self.assertRaisesRegex(ValueError, "unmanaged"):
-                installer.install(directory, directory, root / "loader/build/libs/agility-loader-0.1.0.jar")
+                installer.install(directory, directory, root / f"loader/build/libs/agility-loader-{VERSION}.jar", minecraft_version="1.21.11")
             self.assertEqual('{"id":"custom"}', version.read_text())
 
 class StandaloneInstallerTest(unittest.TestCase):
