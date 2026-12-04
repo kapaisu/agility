@@ -41,4 +41,5 @@ tasks.register('pluginSmoke', JavaExec) {
     jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED'
     args projectDir.parentFile.absolutePath
 }
+tasks.named('test') { failOnNoDiscoveredTests = false }
 tasks.named('check') { dependsOn pluginSmoke }
