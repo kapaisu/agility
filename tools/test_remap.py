@@ -1,17 +1,33 @@
 """Execute remapped bytecode against a miniature obfuscated game, including inherited symbols."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = Path('/usr/lib/jvm/java-21-openjdk/bin/java')
-JAVAC = JAVA.with_name('javac')
+
+def jdk_tool(name):
+    executable = f"{name}.exe" if os.name == "nt" else name
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        candidate = Path(java_home) / "bin" / executable
+        if candidate.is_file():
+            return candidate
+    located = shutil.which(name)
+    return Path(located) if located else None
 
 
-@unittest.skipUnless(JAVA.is_file() and (ROOT/'build/game-tools/dev/agility/tools/RemapTool.class').is_file(), 'Build the mapping tool with JDK 21 first')
+JAVA = jdk_tool("java")
+JAVAC = jdk_tool("javac")
+
+@unittest.skipUnless(
+    JAVA is not None and JAVAC is not None
+    and (ROOT / "build/game-tools/dev/agility/tools/RemapTool.class").is_file(),
+    "Install a JDK and build the mapping tool first",
+)
 class RemapTest(unittest.TestCase):
     def test_jar_resources_inherited_members_aliases_and_descriptor_remapping(self):
         from build import dependency, ASM_VERSION, ASM_SHA256, ASM_COMMONS_SHA256

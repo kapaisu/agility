@@ -108,6 +108,7 @@ class ServerTest {
         var server = new Engine(0, new FakeServer(), directory, List.of()).context("tools");
         assertThrows(UnsupportedOperationException.class, server::client);
         assertThrows(UnsupportedOperationException.class, server::clientScheduler);
+        assertThrows(UnsupportedOperationException.class, () -> server.afterFrame("frame", () -> {}));
         assertThrows(UnsupportedOperationException.class, () -> server.onHud("hud", canvas -> {}));
         assertThrows(UnsupportedOperationException.class, () -> server.onWorldChange("world", present -> {}));
         var client = new Engine(0).context("tools");

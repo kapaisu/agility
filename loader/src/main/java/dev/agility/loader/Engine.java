@@ -126,6 +126,7 @@ final class Engine {
             }
 
             @Override public Subscription afterFrame(String name, Runnable callback) {
+                requireClient("Frame callbacks");
                 return registerFrame(modId, name, callback);
             }
 
