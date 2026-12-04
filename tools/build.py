@@ -282,7 +282,7 @@ def main():
     def bridge(game):
         overlays, release = GAME_VERSIONS[game.version]["bridge"], GAME_VERSIONS[game.version]["java"]
         sides = [("minecraft-bridge", "client", [game.named_client, annotations, *game.libraries], game.mappings, game.client),
-                 ("server-bridge", "server", [game.named_server, *game.server_libraries], game.server_mappings, game.server)]
+                 ("server-bridge", "server", [game.named_server, annotations, *game.server_libraries], game.server_mappings, game.server)]
         directories = []
         for module, side, classpath, side_mappings, jar in sides:
             classes = compile_module(javac, module, classpath=[api, loader, *classpath], release=release, output=game.version, overlays=overlays)

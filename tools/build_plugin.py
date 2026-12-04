@@ -12,24 +12,31 @@ from build import ROOT, compile_module, package, run
 from project import VERSION, source_digest
 
 
+def gradle_home(explicit):
+    candidates = [explicit] if explicit else []
+    if not explicit:
+        if os.environ.get('GRADLE_HOME'):
+            candidates.append(Path(os.environ['GRADLE_HOME']))
+        if shutil.which('gradle'):
+            candidates.append(Path(shutil.which('gradle')).resolve().parents[1])
+        candidates += sorted((Path.home()/'.gradle/wrapper/dists').glob('gradle-9.8*-bin/*/gradle-9.8*'), reverse=True)
+    for candidate in candidates:
+        if any((candidate/'lib').glob('gradle-core-api-9.8*.jar')):
+            return candidate
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--gradle-home', type=Path, default=os.environ.get('GRADLE_HOME'))
+    parser.add_argument('--gradle-home', type=Path)
     parser.add_argument('--java-home', type=Path, default=os.environ.get('JAVA_HOME'))
     parser.add_argument('--smoke', action='store_true', help='Also apply/configure the plugin using Gradle ProjectBuilder')
     args = parser.parse_args()
     verification = ROOT / 'build/plugin-verification.json'
     verification.unlink(missing_ok=True)
-    distribution = args.gradle_home
-    if distribution is None and shutil.which('gradle'):
-        distribution = Path(shutil.which('gradle')).resolve().parents[1]
-        if not (distribution/'lib/gradle-core-api-9.8.0.jar').is_file():
-            distribution = None
+    distribution = gradle_home(args.gradle_home)
     if distribution is None:
-        candidates = sorted((Path.home()/'.gradle/wrapper/dists/gradle-9.8.0-bin').glob('*/gradle-9.8.0'))
-        distribution = candidates[0] if candidates else None
-    if distribution is None or not (distribution/'lib/gradle-core-api-9.8.0.jar').is_file():
-        parser.error('Pass --gradle-home pointing to an installed Gradle 9.8.0 distribution')
+        parser.error('Pass --gradle-home pointing to an installed Gradle 9.8 distribution')
     suffix = '.exe' if os.name == 'nt' else ''
     java = args.java_home/f'bin/java{suffix}' if args.java_home else f'java{suffix}'
     javac = args.java_home/f'bin/javac{suffix}' if args.java_home else f'javac{suffix}'
