@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 
-/** A startup snapshot, not a promise that every combination of mod behavior is compatible. */
 final class CompatibilityReport {
     private CompatibilityReport() {}
     static void write(Path path, List<ModDescriptor> mods, HookRegistry hooks) throws IOException {

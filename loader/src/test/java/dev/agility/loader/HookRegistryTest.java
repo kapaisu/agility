@@ -25,7 +25,7 @@ class HookRegistryTest {
         assertEquals(List.of("high", "first", "second", "low"), calls);
         assertTrue(hooks.diagnostics().contains("\"priority\":2147483647"));
     }
-    private static byte[] fixture() {
+    static byte[] fixture() {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
         writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "hookfixture/Target", null, "java/lang/Object", null);
         var integer = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "integer", "(Z)I", null, null);
@@ -43,7 +43,7 @@ class HookRegistryTest {
         writer.visitEnd(); return writer.toByteArray();
     }
 
-    private static Class<?> define(byte[] bytes) {
+    static Class<?> define(byte[] bytes) {
         return new ClassLoader(HookRegistryTest.class.getClassLoader()) {
             Class<?> define() { return defineClass("hookfixture.Target", bytes, 0, bytes.length); }
         }.define();

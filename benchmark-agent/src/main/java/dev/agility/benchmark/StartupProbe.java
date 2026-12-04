@@ -11,7 +11,6 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/** Independent observer agent usable with either loader. Never installs Agility or loads mods. */
 public final class StartupProbe {
     private static final AtomicBoolean READY = new AtomicBoolean();
     private static final int SAMPLES = bounded("agility.benchmark.frames", 0);

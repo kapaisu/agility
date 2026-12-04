@@ -1,22 +1,23 @@
 # Launcher integration
 
 Agility runs as a Java startup agent on the vanilla Minecraft client
+Dedicated servers use `agility-server-0.2.0.jar` instead; see [dedicated servers](server.md)
 A launcher supplies the normal game installation, Java runtime, assets and account session
 
 ## Requirements
 
 | Item | Required value |
 | :--- | :--- |
-| Minecraft | The exact version named by the selected loader artifact |
+| Minecraft | 1.21 to 1.21.11 or 26.1 to 26.3 |
 | Java | 21 for 1.21.x, 25 for 26.x |
 | Runtime namespace | Official |
-| Agility artifact | `agility-loader-0.1.0-mc<exact-version>.jar` |
+| Agility artifact | `agility-loader-0.2.0.jar` |
 | Mod directory | `<game directory>/agility/mods` |
 
-Each supported patch has a separate artifact
-Read their embedded capabilities before choosing a Java runtime
+One loader JAR serves every supported version and detects the game version at startup
+Read its embedded capabilities before choosing a Java runtime
 
-The loader JAR includes the public API, ASM and remapped Minecraft bridge
+The loader JAR includes the public API, a relocated copy of ASM and a remapped Minecraft bridge for each version
 It does not contain Minecraft classes, assets or an account login implementation
 A separate API JAR is needed for mod compilation and should not be added to the game classpath alongside the loader
 
@@ -26,10 +27,13 @@ Start from a working vanilla command
 For the selected Minecraft version, insert these JVM arguments before the main class or `-jar` argument
 
 ```text
--javaagent:/absolute/path/agility-loader-0.1.0-mc<exact-version>.jar
+-javaagent:/absolute/path/agility-loader-0.2.0.jar
 -Dagility.gameDir=/absolute/path/to/instance
 -Dagility.minecraft=<exact-version>
 ```
+
+`agility.minecraft` is optional because the loader reads the version from the game
+When it is set and disagrees with the game on the class path, startup stops with a diagnostic
 
 Run Java 21 or newer for 1.21.x and Java 25 or newer for 26.x
 
@@ -76,17 +80,17 @@ Keep access tokens out of command previews and logs
 ## Validate before launch
 
 ```sh
-java -jar agility-loader-0.1.0-mc1.21.11.jar --version
-java -jar agility-loader-0.1.0-mc1.21.11.jar adapters
-java -jar agility-loader-0.1.0-mc1.21.11.jar capabilities
-java -jar agility-loader-0.1.0-mc1.21.11.jar inspect /path/to/instance/agility/mods
+java -jar agility-loader-0.2.0.jar --version
+java -jar agility-loader-0.2.0.jar adapters
+java -jar agility-loader-0.2.0.jar capabilities
+java -Dagility.minecraft=1.21.11 -jar agility-loader-0.2.0.jar inspect /path/to/instance/agility/mods
 ```
 
 `inspect` validates mod metadata, dependencies and class visibility without running mod entrypoints
 A failed command returns a nonzero exit status and a diagnostic
 Actual transformation targets are checked by the agent using the game classpath during startup
 
-Read capabilities from the selected loader version rather than assuming every release supports the same game versions
+Read capabilities from the loader rather than assuming every release supports the same game versions
 The embedded `dev/agility/capabilities.json` lists supported Minecraft versions, environments and implemented features
 
 ## Install mods
@@ -105,11 +109,11 @@ See [mod development](mod-development.md) for descriptors and dependencies
 Launch the selected vanilla Minecraft version once, then run the included installer
 
 ```sh
-python3 tools/install.py --minecraft-dir /path/to/.minecraft --game-dir /path/to/instance
+python3 tools/install.py --minecraft-dir /path/to/.minecraft --game-dir /path/to/instance --minecraft-version 1.21.11
 ```
 
 The installer reads the Minecraft and Java requirements from the loader, copies it to the local library directory and creates an inherited version
-The installed profile name includes the selected Minecraft version, for example `agility-1.21.11-0.1.0`
+The installed profile name includes the selected Minecraft version, for example `agility-1.21.11-0.2.0`
 Create a launcher installation using that version and set its game directory to the supplied instance
 The installer leaves account files and existing installation profiles untouched
 It installs no mods unless `--with-example` is explicitly selected

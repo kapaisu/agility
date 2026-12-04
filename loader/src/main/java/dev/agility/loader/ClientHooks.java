@@ -2,7 +2,6 @@ package dev.agility.loader;
 
 import dev.agility.api.ui.Canvas;
 
-/** Internal bytecode bridge. Mods should use ModContext instead. */
 public final class ClientHooks {
     private static volatile LoaderRuntime runtime;
 

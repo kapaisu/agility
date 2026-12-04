@@ -16,7 +16,7 @@ from tools.game_runtime import (Cancelled, Downloader, Installation, LaunchError
                            external_library_path, offline_uuid, process_identity, process_options, safe_path, read_mod)
 
 
-class GameRuntimeTest(unittest.TestCase):
+class LauncherCoreTest(unittest.TestCase):
     def test_version_ranges_reach_authoritative_java_validation(self):
         with tempfile.TemporaryDirectory() as temporary:
             jar = Path(temporary) / "range-mod.jar"
@@ -82,7 +82,6 @@ class GameRuntimeTest(unittest.TestCase):
                 downloader.fetch(spec, destination)
             self.assertTrue(matches(destination, spec))
             self.assertEqual(1, downloader.reused)
-            # Replacing an invalid local file cannot modify the installed source's hard link.
             destination.unlink()
             destination.write_bytes(b"broken")
             downloader.fetch(spec, destination, [source])
@@ -137,10 +136,10 @@ class GameRuntimeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             installation = Installation(root / "state", sources=[])
-            jar = root / "managed.jar"
+            jar = root / "hud.jar"
             def write(version):
                 with zipfile.ZipFile(jar, "w") as archive:
-                    archive.writestr("agility.mod.properties", f"id=managed_mod\nversion={version}\napi=1\nminecraft=1.21.11\nenvironment=client\nentrypoint=example.Mod\n")
+                    archive.writestr("agility.mod.properties", f"id=agility_hud\nversion={version}\napi=1\nminecraft=1.21.11\nenvironment=client\nentrypoint=example.Mod\n")
             write("1.0")
             installed = installation.install_bundled_mod(jar)
             installation.toggle_mod(installed)
@@ -174,10 +173,49 @@ class GameRuntimeTest(unittest.TestCase):
             self.assertEqual(str(installation.game), modded.arguments[modded.arguments.index("--gameDir") + 1])
             self.assertNotIn("--demo", baseline.arguments)
             with patch("tools.game_runtime.LOADER_JAR", client), patch("tools.game_runtime.subprocess.run") as inspect:
+                installation.plan(replace(settings, agility=True), manifest, validate_java=False)
+                inspect.assert_not_called()
+            with zipfile.ZipFile(installation.mods / "test-mod.jar", "w") as archive:
+                archive.writestr("agility.mod.properties", "id=test_mod\nversion=1.0\napi=1\nminecraft=>=1.21.11\n"
+                                 "environment=client\nentrypoint=example.Mod\ndepends=base@^1.0.0\n")
+            with patch("tools.game_runtime.LOADER_JAR", client), patch("tools.game_runtime.subprocess.run") as inspect:
                 inspect.return_value.returncode = 1
                 inspect.return_value.stderr = "test_mod requires base@^1.0.0, installed 2.0.0"
                 with self.assertRaisesRegex(LaunchError, "installed 2.0.0"):
                     installation.plan(replace(settings, agility=True), manifest, validate_java=False)
+                inspect.assert_called_once()
+
+    def test_unsigned_client_enables_a_class_archive_per_mode(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = Installation(temporary, sources=[])
+            installation.initialize()
+            client = installation.cache / "versions/1.21.11/client.jar"
+            client.parent.mkdir(parents=True)
+            with zipfile.ZipFile(client, "w") as archive:
+                archive.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nMain-Class: example.Main\r\n\r\nName: a.class\r\nSHA-256-Digest: x\r\n\r\n")
+                archive.writestr("META-INF/MOJANGCS.SF", "signature")
+                archive.writestr("META-INF/MOJANGCS.RSA", "signature")
+                archive.writestr("a.class", b"class")
+            manifest = {"libraries": [], "assetIndex": {"id": "29"}, "mainClass": "example.Main",
+                        "arguments": {"jvm": ["-cp", "${classpath}"], "game": []}}
+            settings = Settings(java="java", agility=False)
+            self.assertFalse(any("SharedArchive" in argument for argument in installation.plan(settings, manifest, validate_java=False).arguments))
+            installation.strip_signature()
+            with zipfile.ZipFile(installation.unsigned_client) as archive:
+                self.assertEqual(["META-INF/MANIFEST.MF", "a.class"], archive.namelist())
+                self.assertEqual(b"Manifest-Version: 1.0\r\nMain-Class: example.Main\r\n\r\n", archive.read("META-INF/MANIFEST.MF"))
+            stamp = installation.unsigned_client.stat().st_mtime_ns
+            installation.strip_signature()
+            self.assertEqual(stamp, installation.unsigned_client.stat().st_mtime_ns)
+            vanilla = installation.plan(settings, manifest, validate_java=False).arguments
+            self.assertIn(str(installation.unsigned_client), vanilla[vanilla.index("-cp") + 1])
+            self.assertIn(f"-XX:SharedArchiveFile={installation.cache / 'cds/1.21.11-vanilla.jsa'}", vanilla)
+            self.assertNotIn("-XX:+AllowArchivingWithJavaAgent", vanilla)
+            with patch("tools.game_runtime.LOADER_JAR", client), patch("tools.game_runtime.subprocess.run") as inspect:
+                inspect.return_value.returncode = 0
+                modded = installation.plan(replace(settings, agility=True), manifest, validate_java=False).arguments
+            self.assertIn(f"-XX:SharedArchiveFile={installation.cache / 'cds/1.21.11-agility.jsa'}", modded)
+            self.assertLess(modded.index("-XX:+UnlockDiagnosticVMOptions"), modded.index("-XX:+AllowArchivingWithJavaAgent"))
 
     def test_running_instance_cannot_be_launched_twice(self):
         from tools.game_runtime import LaunchPlan
@@ -245,3 +283,91 @@ class GameRuntimeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GameVersionTest(unittest.TestCase):
+    def test_each_version_has_its_own_instance_pinned_metadata_and_java_requirement(self):
+        from tools.game_runtime import GAME_VERSIONS
+        with tempfile.TemporaryDirectory() as temporary:
+            older = Installation(temporary, sources=[], version="1.21.11")
+            current = Installation(temporary, sources=[], version="26.3")
+            self.assertEqual(Path(temporary).resolve() / "instance", older.game)
+            self.assertEqual(Path(temporary).resolve() / "instance-26.3", current.game)
+            self.assertNotEqual(older.mods, current.mods)
+            self.assertEqual(GAME_VERSIONS["26.3"]["manifest"], current.manifest_spec["sha1"])
+            self.assertTrue(current.manifest_spec["url"].endswith("/26.3.json"))
+            self.assertEqual(25, GAME_VERSIONS["26.3"]["java"])
+            with self.assertRaises(LaunchError):
+                current.version = "1.20.1"
+            settings = Settings(java="java", minecraft="26.3")
+            settings.validate()
+            with self.assertRaises(LaunchError):
+                replace(settings, minecraft="1.20.1").validate()
+
+
+class BundledModUpdateTest(unittest.TestCase):
+    def jar(self, path, version, body=b""):
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("agility.mod.properties", f"id=agility_hud\nversion={version}\napi=1\nminecraft=>=1.21.11\n"
+                             f"environment=client\nentrypoint=example.Hud\n")
+            archive.writestr("body.bin", body)
+        return path
+
+    def test_older_bundled_mod_is_replaced_by_id_and_keeps_its_disabled_state(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = Installation(temporary, sources=[], version="26.3")
+            installation.initialize()
+            old = self.jar(installation.mods / "agility-example-0.1.0.jar.disabled", "0.1.0")
+            new = self.jar(Path(temporary) / "agility-example-0.2.0.jar", "0.2.0", b"new")
+            self.assertEqual(["agility-example-0.2.0.jar"], installation.refresh_bundled_mods([new]))
+            self.assertEqual(["agility-example-0.2.0.jar.disabled"], sorted(path.name for path in installation.mods.iterdir()))
+            self.assertFalse(old.exists())
+            self.assertEqual([], installation.refresh_bundled_mods([new]))
+            unrelated = self.jar(Path(temporary) / "other.jar", "1.0")
+            (installation.mods / "agility-example-0.2.0.jar.disabled").unlink()
+            self.assertEqual([], installation.refresh_bundled_mods([unrelated]))
+
+    def test_launch_picks_an_installed_java_new_enough_for_the_version(self):
+        from tools import game_runtime as core
+        majors = {"/old/java": 21, "/jvm/25/java": 25, "/jvm/27/java": 27}
+        with patch.object(core, "java_major", lambda java: majors.get(str(java))), \
+             patch.object(core, "java_candidates", lambda: [Path("/jvm/27/java"), Path("/jvm/25/java")]):
+            self.assertEqual("/old/java", core.java_for("1.21.11", "/old/java"))
+            self.assertEqual("/jvm/25/java", core.java_for("26.3", "/old/java"))
+        with patch.object(core, "java_major", lambda java: 21), patch.object(core, "java_candidates", lambda: []):
+            with self.assertRaisesRegex(LaunchError, "Java 25"):
+                core.java_for("26.3", "/old/java")
+
+
+class VerifiedFilesTest(unittest.TestCase):
+    def test_unchanged_files_are_not_hashed_again_and_changes_are_rechecked(self):
+        from tools import game_runtime as core
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            data = directory / "asset.bin"
+            data.write_bytes(b"agility")
+            spec = {"sha1": hashlib.sha1(b"agility").hexdigest(), "size": 7}
+            verified = core.VerifiedFiles(directory / "verified.json")
+            self.assertTrue(verified.matches(data, spec))
+            verified.save()
+            reloaded = core.VerifiedFiles(directory / "verified.json")
+            with patch.object(core, "matches", side_effect=AssertionError("hashed again")):
+                self.assertTrue(reloaded.matches(data, spec))
+            data.write_bytes(b"agilitx")
+            self.assertFalse(reloaded.matches(data, spec))
+            data.write_bytes(b"agility")
+            os.utime(data, ns=(1, 1))
+            self.assertTrue(reloaded.matches(data, spec))
+            self.assertFalse(reloaded.matches(data, {"sha1": spec["sha1"], "size": 8}))
+
+    def test_java_version_comes_from_the_release_file(self):
+        from tools import game_runtime as core
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            (home / "bin").mkdir()
+            java = home / "bin/java"
+            java.write_text("")
+            (home / "release").write_text('IMPLEMENTOR="Test"\nJAVA_VERSION="25.0.1"\n')
+            self.assertEqual(25, core.release_major(str(java)))
+            (home / "release").write_text('JAVA_VERSION="1.8.0_402"\n')
+            self.assertEqual(8, core.release_major(str(java)))

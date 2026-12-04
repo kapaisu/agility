@@ -6,7 +6,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "interface",
     "declaration": "public interface AgilityMod",
-    "description": "An Agility mod. Initialization runs on the client thread after its first completed tick.",
+    "description": "An Agility mod. Initialization runs on the game thread before game callbacks: after the first client tick, or at the first server tick.",
     "members": [
       {
         "id": "onInitialize(dev.agility.api.ModContext)",
@@ -141,6 +141,105 @@ const AGILITY_REFERENCE = [
     "reference": "../../build/docs/api/dev/agility/api/ClientAccess.html"
   },
   {
+    "name": "CommandCallback",
+    "qualified": "dev.agility.api.CommandCallback",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface CommandCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "run(dev.agility.api.CommandSource,java.lang.String)",
+        "name": "run",
+        "signature": "void run(CommandSource source, String arguments) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/CommandCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/CommandCallback.html"
+  },
+  {
+    "name": "CommandSource",
+    "qualified": "dev.agility.api.CommandSource",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "public interface CommandSource",
+    "description": "",
+    "members": [
+      {
+        "id": "name()",
+        "name": "name",
+        "signature": "String name()",
+        "description": ""
+      },
+      {
+        "id": "player()",
+        "name": "player",
+        "signature": "Optional<UUID> player()",
+        "description": ""
+      },
+      {
+        "id": "hasPermission(int)",
+        "name": "hasPermission",
+        "signature": "boolean hasPermission(int level)",
+        "description": ""
+      },
+      {
+        "id": "reply(java.lang.String)",
+        "name": "reply",
+        "signature": "void reply(String message)",
+        "description": ""
+      },
+      {
+        "id": "fail(java.lang.String)",
+        "name": "fail",
+        "signature": "void fail(String message)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/CommandSource.java",
+    "reference": "../../build/docs/api/dev/agility/api/CommandSource.html"
+  },
+  {
+    "name": "Environment",
+    "qualified": "dev.agility.api.Environment",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "enum",
+    "declaration": "public enum Environment extends Enum<Environment>",
+    "description": "",
+    "members": [
+      {
+        "id": "CLIENT",
+        "name": "CLIENT",
+        "signature": "public static final Environment CLIENT",
+        "description": ""
+      },
+      {
+        "id": "SERVER",
+        "name": "SERVER",
+        "signature": "public static final Environment SERVER",
+        "description": ""
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static Environment[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static Environment valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/Environment.java",
+    "reference": "../../build/docs/api/dev/agility/api/Environment.html"
+  },
+  {
     "name": "ItemView",
     "qualified": "dev.agility.api.ItemView",
     "package": "dev.agility.api",
@@ -195,7 +294,7 @@ const AGILITY_REFERENCE = [
         "id": "equals(java.lang.Object)",
         "name": "equals",
         "signature": "public final boolean equals(Object o)",
-        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
       },
       {
         "id": "id()",
@@ -366,7 +465,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "interface",
     "declaration": "public interface ModContext",
-    "description": "Register callbacks on the client thread; execution affinity is annotated per callback. Callback names must be unique within a mod. Register work only as frequently as necessary; gameplay work is never automatically throttled.",
+    "description": "Register callbacks on the game thread: the client thread, or the server thread on a dedicated server. Execution affinity is annotated per callback. Callback names must be unique within a mod. Register work only as frequently as necessary; gameplay work is never automatically throttled.",
     "members": [
       {
         "id": "modId()",
@@ -375,10 +474,16 @@ const AGILITY_REFERENCE = [
         "description": ""
       },
       {
+        "id": "environment()",
+        "name": "environment",
+        "signature": "default Environment environment()",
+        "description": ""
+      },
+      {
         "id": "everyTicks(java.lang.String,int,dev.agility.api.TickCallback)",
         "name": "everyTicks",
         "signature": "Subscription everyTicks(String name, int intervalTicks, TickCallback callback)",
-        "description": "First runs after intervalTicks ticks, then once per interval. No catch-up bursts."
+        "description": "First runs after intervalTicks game ticks, then once per interval. No catch-up bursts."
       },
       {
         "id": "afterFrame(java.lang.String,java.lang.Runnable)",
@@ -445,6 +550,48 @@ const AGILITY_REFERENCE = [
         "name": "onEntityRender",
         "signature": "default Subscription onEntityRender(String name, EventCallback<EntityRenderEvent> callback)",
         "description": ""
+      },
+      {
+        "id": "server()",
+        "name": "server",
+        "signature": "default ServerAccess server()",
+        "description": ""
+      },
+      {
+        "id": "serverScheduler()",
+        "name": "serverScheduler",
+        "signature": "default ServerScheduler serverScheduler()",
+        "description": ""
+      },
+      {
+        "id": "onPlayerJoin(java.lang.String,dev.agility.api.PlayerCallback)",
+        "name": "onPlayerJoin",
+        "signature": "default Subscription onPlayerJoin(String name, PlayerCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "onPlayerLeave(java.lang.String,dev.agility.api.PlayerCallback)",
+        "name": "onPlayerLeave",
+        "signature": "default Subscription onPlayerLeave(String name, PlayerCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "onServerStopping(java.lang.String,java.lang.Runnable)",
+        "name": "onServerStopping",
+        "signature": "default Subscription onServerStopping(String name, Runnable callback)",
+        "description": ""
+      },
+      {
+        "id": "registerCommand(java.lang.String,int,dev.agility.api.CommandCallback)",
+        "name": "registerCommand",
+        "signature": "default Subscription registerCommand(String name, int permissionLevel, CommandCallback callback)",
+        "description": ""
+      },
+      {
+        "id": "registerCommand(java.lang.String,dev.agility.api.CommandCallback)",
+        "name": "registerCommand",
+        "signature": "default Subscription registerCommand(String name, CommandCallback callback)",
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/ModContext.java",
@@ -500,6 +647,25 @@ const AGILITY_REFERENCE = [
     "reference": "../../build/docs/api/dev/agility/api/ModInfo.html"
   },
   {
+    "name": "PlayerCallback",
+    "qualified": "dev.agility.api.PlayerCallback",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface PlayerCallback",
+    "description": "",
+    "members": [
+      {
+        "id": "onPlayer(dev.agility.api.PlayerView)",
+        "name": "onPlayer",
+        "signature": "void onPlayer(PlayerView player) throws Exception",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/PlayerCallback.java",
+    "reference": "../../build/docs/api/dev/agility/api/PlayerCallback.html"
+  },
+  {
     "name": "PlayerSnapshot",
     "qualified": "dev.agility.api.PlayerSnapshot",
     "package": "dev.agility.api",
@@ -536,7 +702,7 @@ const AGILITY_REFERENCE = [
         "id": "equals(java.lang.Object)",
         "name": "equals",
         "signature": "public final boolean equals(Object o)",
-        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with '=='."
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with the compare method from their corresponding wrapper classes."
       },
       {
         "id": "available()",
@@ -585,6 +751,170 @@ const AGILITY_REFERENCE = [
     "reference": "../../build/docs/api/dev/agility/api/PlayerSnapshot.html"
   },
   {
+    "name": "PlayerView",
+    "qualified": "dev.agility.api.PlayerView",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "record",
+    "declaration": "public record PlayerView(UUID id, String name, String dimension, double x, double y, double z, int latencyMillis) extends Record",
+    "description": "",
+    "members": [
+      {
+        "id": "<init>(java.util.UUID,java.lang.String,java.lang.String,double,double,double,int)",
+        "name": "PlayerView",
+        "signature": "public PlayerView(UUID id, String name, String dimension, double x, double y, double z, int latencyMillis)",
+        "description": "Creates an instance of a PlayerView record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
+      },
+      {
+        "id": "id()",
+        "name": "id",
+        "signature": "public UUID id()",
+        "description": "Returns the value of the id record component."
+      },
+      {
+        "id": "name()",
+        "name": "name",
+        "signature": "public String name()",
+        "description": "Returns the value of the name record component."
+      },
+      {
+        "id": "dimension()",
+        "name": "dimension",
+        "signature": "public String dimension()",
+        "description": "Returns the value of the dimension record component."
+      },
+      {
+        "id": "x()",
+        "name": "x",
+        "signature": "public double x()",
+        "description": "Returns the value of the x record component."
+      },
+      {
+        "id": "y()",
+        "name": "y",
+        "signature": "public double y()",
+        "description": "Returns the value of the y record component."
+      },
+      {
+        "id": "z()",
+        "name": "z",
+        "signature": "public double z()",
+        "description": "Returns the value of the z record component."
+      },
+      {
+        "id": "latencyMillis()",
+        "name": "latencyMillis",
+        "signature": "public int latencyMillis()",
+        "description": "Returns the value of the latencyMillis record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/PlayerView.java",
+    "reference": "../../build/docs/api/dev/agility/api/PlayerView.html"
+  },
+  {
+    "name": "ServerAccess",
+    "qualified": "dev.agility.api.ServerAccess",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "interface",
+    "declaration": "public interface ServerAccess",
+    "description": "",
+    "members": [
+      {
+        "id": "tickCount()",
+        "name": "tickCount",
+        "signature": "long tickCount()",
+        "description": ""
+      },
+      {
+        "id": "averageTickMillis()",
+        "name": "averageTickMillis",
+        "signature": "double averageTickMillis()",
+        "description": ""
+      },
+      {
+        "id": "playerCount()",
+        "name": "playerCount",
+        "signature": "int playerCount()",
+        "description": ""
+      },
+      {
+        "id": "maxPlayers()",
+        "name": "maxPlayers",
+        "signature": "int maxPlayers()",
+        "description": ""
+      },
+      {
+        "id": "motd()",
+        "name": "motd",
+        "signature": "String motd()",
+        "description": ""
+      },
+      {
+        "id": "players()",
+        "name": "players",
+        "signature": "List<PlayerView> players()",
+        "description": ""
+      },
+      {
+        "id": "player(java.util.UUID)",
+        "name": "player",
+        "signature": "Optional<PlayerView> player(UUID id)",
+        "description": ""
+      },
+      {
+        "id": "player(java.lang.String)",
+        "name": "player",
+        "signature": "Optional<PlayerView> player(String name)",
+        "description": ""
+      },
+      {
+        "id": "broadcast(java.lang.String)",
+        "name": "broadcast",
+        "signature": "void broadcast(String message)",
+        "description": ""
+      },
+      {
+        "id": "message(java.util.UUID,java.lang.String)",
+        "name": "message",
+        "signature": "boolean message(UUID player, String message)",
+        "description": ""
+      },
+      {
+        "id": "kick(java.util.UUID,java.lang.String)",
+        "name": "kick",
+        "signature": "boolean kick(UUID player, String reason)",
+        "description": ""
+      },
+      {
+        "id": "runCommand(java.lang.String)",
+        "name": "runCommand",
+        "signature": "void runCommand(String command)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ServerAccess.java",
+    "reference": "../../build/docs/api/dev/agility/api/ServerAccess.html"
+  },
+  {
     "name": "Subscription",
     "qualified": "dev.agility.api.Subscription",
     "package": "dev.agility.api",
@@ -622,7 +952,7 @@ const AGILITY_REFERENCE = [
         "id": "run(long)",
         "name": "run",
         "signature": "void run(long tick) throws Exception",
-        "description": "Monotonic client tick number, including ticks when no world is open."
+        "description": "Monotonic game tick number. On the client this includes ticks when no world is open."
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/TickCallback.java",
@@ -678,7 +1008,7 @@ const AGILITY_REFERENCE = [
         "id": "equals(java.lang.Object)",
         "name": "equals",
         "signature": "public final boolean equals(Object o)",
-        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
       },
       {
         "id": "renderState()",
@@ -788,7 +1118,7 @@ const AGILITY_REFERENCE = [
         "id": "equals(java.lang.Object)",
         "name": "equals",
         "signature": "public final boolean equals(Object o)",
-        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
       },
       {
         "id": "connection()",
@@ -920,6 +1250,12 @@ const AGILITY_REFERENCE = [
         "description": ""
       },
       {
+        "id": "SERVER",
+        "name": "SERVER",
+        "signature": "public static final CallbackThread.Domain SERVER",
+        "description": ""
+      },
+      {
         "id": "values()",
         "name": "values",
         "signature": "public static CallbackThread.Domain[] values()",
@@ -965,6 +1301,37 @@ const AGILITY_REFERENCE = [
     ],
     "source": "../../api/src/main/java/dev/agility/api/thread/ClientScheduler.java",
     "reference": "../../build/docs/api/dev/agility/api/thread/ClientScheduler.html"
+  },
+  {
+    "name": "ServerScheduler",
+    "qualified": "dev.agility.api.thread.ServerScheduler",
+    "package": "dev.agility.api.thread",
+    "group": "Threads",
+    "kind": "interface",
+    "declaration": "public interface ServerScheduler",
+    "description": "",
+    "members": [
+      {
+        "id": "isServerThread()",
+        "name": "isServerThread",
+        "signature": "boolean isServerThread()",
+        "description": ""
+      },
+      {
+        "id": "execute(java.lang.Runnable)",
+        "name": "execute",
+        "signature": "CompletableFuture<Void> execute(Runnable work)",
+        "description": ""
+      },
+      {
+        "id": "submit(java.util.concurrent.Callable)",
+        "name": "submit",
+        "signature": "<T> CompletableFuture<T> submit(Callable<T> work)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/thread/ServerScheduler.java",
+    "reference": "../../build/docs/api/dev/agility/api/thread/ServerScheduler.html"
   },
   {
     "name": "ThreadConfined",
@@ -1321,7 +1688,7 @@ const AGILITY_REFERENCE = [
         "id": "equals(java.lang.Object)",
         "name": "equals",
         "signature": "public final boolean equals(Object o)",
-        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with '=='."
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with the compare method from their corresponding wrapper classes."
       },
       {
         "id": "priority()",
@@ -1541,7 +1908,7 @@ const AGILITY_REFERENCE = [
         "id": "equals(java.lang.Object)",
         "name": "equals",
         "signature": "public final boolean equals(Object o)",
-        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
       },
       {
         "id": "kind()",
@@ -1841,7 +2208,7 @@ const AGILITY_REFERENCE = [
         "id": "equals(java.lang.Object)",
         "name": "equals",
         "signature": "public final boolean equals(Object o)",
-        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with '=='."
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
       },
       {
         "id": "slot()",

@@ -5,9 +5,9 @@ dependencies {
     compileOnly 'org.jetbrains:annotations:26.0.2'
     compileOnly files(project(':loader').layout.buildDirectory.dir('classes/java/main'))
     compileOnly files(rootProject.layout.buildDirectory.file('minecraft/named-1.21.11.jar'))
-    compileOnly fileTree(rootProject.file('.deps/game/cache/compile-libraries/1.21.11')) { include '**/*.jar' }
-    remappingTools 'org.ow2.asm:asm:9.9.1'
-    remappingTools 'org.ow2.asm:asm-commons:9.9.1'
+    compileOnly fileTree(rootProject.file('.deps/game/cache/libraries')) { include '**/*.jar' }
+    remappingTools 'org.ow2.asm:asm:9.11'
+    remappingTools 'org.ow2.asm:asm-commons:9.11'
 }
 
 tasks.register('prepareGame', Exec) {
@@ -17,7 +17,6 @@ tasks.register('prepareGame', Exec) {
     inputs.file rootProject.file('tools/build.py')
     outputs.file rootProject.layout.buildDirectory.file('minecraft/named-1.21.11.jar')
     outputs.dir rootProject.layout.buildDirectory.dir('game-tools')
-    outputs.dir rootProject.file('.deps/game/cache/compile-libraries/1.21.11')
 }
 tasks.named('compileJava') { dependsOn 'prepareGame', ':loader:classes' }
 tasks.register('reobfuscate', JavaExec) {
@@ -34,6 +33,5 @@ tasks.register('reobfuscate', JavaExec) {
     doFirst { delete layout.buildDirectory.dir('classes/official') }
 }
 tasks.named('jar') {
-    // The remapped bridge is packaged only inside agility-loader, never as named runtime classes.
     enabled = false
 }

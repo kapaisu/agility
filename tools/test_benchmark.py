@@ -15,7 +15,7 @@ class BenchmarkTest(unittest.TestCase):
     @unittest.skipUnless(Path('/usr/lib/jvm/java-21-openjdk/bin/java').is_file(), 'JDK 21 required')
     def test_packaged_java_probe_emits_one_readiness_marker_and_preserves_return_value(self):
         root = Path(__file__).resolve().parents[1]
-        probe = root/'benchmark-agent/build/libs/agility-benchmark-agent-0.1.0.jar'
+        probe = root/f'benchmark-agent/build/libs/agility-benchmark-agent-{benchmark.VERSION}.jar'
         if not probe.exists(): self.skipTest('Build the benchmark agent first')
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
@@ -33,7 +33,6 @@ class BenchmarkTest(unittest.TestCase):
 
     def test_measurement_requires_real_readiness_and_collects_memory(self):
         with tempfile.TemporaryDirectory() as temporary:
-            # Explicit fixture output tests the harness, not Minecraft/Fabric performance.
             code = 'import time; print(\'[AGILITY_BENCH_READY] {"uptimeMillis":1,"heapUsed":42}\',flush=True); time.sleep(10)'
             plan = {'program':sys.executable,'arguments':['-c',code],'workingDirectory':temporary}
             result = benchmark.measure(plan, Path(temporary)/'client.log', timeout=2, settle=0.05)
@@ -54,7 +53,7 @@ class BenchmarkTest(unittest.TestCase):
     @unittest.skipUnless(Path('/usr/lib/jvm/java-21-openjdk/bin/java').is_file(), 'JDK 21 required')
     def test_packaged_probe_collects_bounded_frame_intervals_after_warmup(self):
         root = Path(__file__).resolve().parents[1]
-        probe = root/'benchmark-agent/build/libs/agility-benchmark-agent-0.1.0.jar'
+        probe = root/f'benchmark-agent/build/libs/agility-benchmark-agent-{benchmark.VERSION}.jar'
         if not probe.exists(): self.skipTest('Build the benchmark agent first')
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

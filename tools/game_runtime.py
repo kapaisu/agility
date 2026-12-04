@@ -18,19 +18,16 @@ import urllib.request
 from urllib.parse import urlparse
 import uuid
 import zipfile
-from tools.project import MINECRAFT, DEFAULT_MINECRAFT, JAVA_VERSION, VERSION as AGILITY_VERSION
-from tools.targets import target
+from tools.project import GAME_VERSIONS, MINECRAFT, MINECRAFT_VERSIONS, VERSION as AGILITY_VERSION
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 VERSION = MINECRAFT
 LOADER_VERSION = AGILITY_VERSION
-MANIFEST_SHA1 = target(VERSION)["metadataSha1"]
-MANIFEST_URL = target(VERSION)["metadataUrl"]
+MANIFEST_SHA1 = GAME_VERSIONS[VERSION]["manifest"]
+MANIFEST_URL = f"https://piston-meta.mojang.com/v1/packages/{MANIFEST_SHA1}/{VERSION}.json"
 LOADER_JAR = ROOT / (f"lib/agility-loader-{LOADER_VERSION}.jar" if getattr(sys, "frozen", False)
                      else f"loader/build/libs/agility-loader-{LOADER_VERSION}.jar")
-
-if MINECRAFT != DEFAULT_MINECRAFT:
-    LOADER_JAR = ROOT / f"build/targets/{MINECRAFT}/agility-loader-{LOADER_VERSION}.jar"
+EXAMPLE_JAR = ROOT / f"example-mod/build/libs/agility-example-{LOADER_VERSION}.jar"
 
 
 def default_state_dir():
@@ -101,14 +98,73 @@ def default_java():
     if os.environ.get("JAVA_HOME"):
         candidates.append(Path(os.environ["JAVA_HOME"]) / "bin" / executable)
     candidates.append(Path(shutil.which(executable) or "/nonexistent"))
-    candidates.extend(Path("/usr/lib/jvm").glob(f"*{JAVA_VERSION}*/bin/java"))
+    for release in ("25", "21"):
+        candidates.extend(sorted(Path("/usr/lib/jvm").glob(f"*{release}*/bin/java"), reverse=True))
     if platform_name() == "windows":
         for vendor in ("Eclipse Adoptium", "Microsoft", "Java", "Zulu", "BellSoft"):
-            candidates.extend(sorted((Path(os.environ.get("ProgramFiles", "C:/Program Files")) / vendor).glob(f"*{JAVA_VERSION}*/bin/java.exe"), reverse=True))
+            for release in ("25", "21"):
+                candidates.extend(sorted((Path(os.environ.get("ProgramFiles", "C:/Program Files")) / vendor).glob(f"*{release}*/bin/java.exe"), reverse=True))
     for candidate in candidates:
         if candidate.is_file():
             return str(candidate)
     return "java"
+
+
+JAVA_MAJORS = {}
+
+
+def release_major(java):
+    try:
+        release = Path(shutil.which(java) or java).resolve().parent.parent / "release"
+        text = release.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    match = re.search(r'^JAVA_VERSION="(?:1\.)?(\d+)', text, re.M)
+    return int(match[1]) if match else None
+
+
+def java_major(java):
+    if java not in JAVA_MAJORS and (major := release_major(java)) is not None:
+        JAVA_MAJORS[java] = major
+    if java not in JAVA_MAJORS:
+        try:
+            result = run_external([java, "-version"], capture_output=True, text=True, timeout=10)
+            match = re.search(r'version "(\d+)', result.stdout + result.stderr)
+            JAVA_MAJORS[java] = int(match[1]) if result.returncode == 0 and match else None
+        except (OSError, subprocess.TimeoutExpired):
+            JAVA_MAJORS[java] = None
+    return JAVA_MAJORS[java]
+
+
+def java_candidates():
+    executable = "java.exe" if platform_name() == "windows" else "java"
+    candidates = []
+    if os.environ.get("JAVA_HOME"):
+        candidates.append(Path(os.environ["JAVA_HOME"]) / "bin" / executable)
+    if shutil.which(executable):
+        candidates.append(Path(shutil.which(executable)))
+    candidates.extend(sorted(Path("/usr/lib/jvm").glob(f"*/bin/{executable}")))
+    candidates.extend(sorted(Path("/Library/Java/JavaVirtualMachines").glob(f"*/Contents/Home/bin/{executable}")))
+    if platform_name() == "windows":
+        for vendor in ("Eclipse Adoptium", "Microsoft", "Java", "Zulu", "BellSoft"):
+            candidates.extend(sorted((Path(os.environ.get("ProgramFiles", "C:/Program Files")) / vendor).glob(f"*/bin/{executable}")))
+    unique = []
+    for candidate in candidates:
+        if candidate.is_file() and str(candidate.resolve()) not in {str(item.resolve()) for item in unique}:
+            unique.append(candidate)
+    return unique
+
+
+def java_for(version, configured):
+    required = GAME_VERSIONS[version]["java"]
+    configured_major = java_major(configured)
+    if configured_major is not None and configured_major >= required:
+        return configured
+    suitable = [(major, str(candidate)) for candidate in java_candidates()
+                if (major := java_major(str(candidate))) is not None and major >= required]
+    if not suitable:
+        raise LaunchError(f"Minecraft {version} needs Java {required} or newer. Install it or choose it in Settings.")
+    return min(suitable)[1]
 
 
 @dataclass
@@ -124,6 +180,7 @@ class Settings:
     background: str = ""
     background_dim: int = 45
     account_mode: str = "local"
+    minecraft: str = MINECRAFT_VERSIONS[-1]
 
     @classmethod
     def load(cls, state):
@@ -141,20 +198,22 @@ class Settings:
 
     def validate(self):
         if not isinstance(self.username, str) or not re.fullmatch(r"[A-Za-z0-9_]{1,16}", self.username):
-            raise LaunchError("Test name must contain 1–16 letters, numbers or underscores.")
+            raise LaunchError("Test name must contain 1 to 16 letters, numbers or underscores.")
         for name, minimum, maximum in (("memory_mb", 1024, 32768), ("width", 640, 7680),
                                        ("height", 480, 4320), ("profile_every", 0, 100000)):
             value = getattr(self, name)
             if type(value) is not int or not minimum <= value <= maximum:
                 raise LaunchError(f"{name} must be between {minimum} and {maximum}.")
         if not isinstance(self.java, str) or not self.java.strip():
-            raise LaunchError("Choose a Java 21 executable in Settings.")
+            raise LaunchError("Choose a Java executable in Settings.")
         if type(self.agility) is not bool or type(self.demo) is not bool:
             raise LaunchError("Invalid launch mode in settings.")
         if not isinstance(self.background, str) or type(self.background_dim) is not int or not 0 <= self.background_dim <= 90:
             raise LaunchError("Invalid background settings.")
         if self.account_mode not in ("local", "microsoft"):
             raise LaunchError("Invalid account mode.")
+        if self.minecraft not in GAME_VERSIONS:
+            raise LaunchError(f"Unsupported Minecraft version {self.minecraft}.")
 
     def save(self, state):
         self.validate()
@@ -207,6 +266,63 @@ def matches(path, spec):
     return digest == spec["sha1"]
 
 
+class VerifiedFiles:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.lock = threading.Lock()
+        self.changed = False
+        try:
+            entries = json.loads(self.path.read_text(encoding="utf-8"))
+            self.entries = entries if isinstance(entries, dict) else {}
+        except (OSError, ValueError):
+            self.entries = {}
+
+    def matches(self, path, spec):
+        path = Path(path)
+        try:
+            stat = path.stat()
+        except OSError:
+            return False
+        if "size" in spec and stat.st_size != spec["size"]:
+            return False
+        if self.known(path, spec, stat):
+            return True
+        if not matches(path, spec):
+            return False
+        self.record(path, spec)
+        return True
+
+    def known(self, path, spec, stat=None):
+        try:
+            stat = stat or os.stat(path)
+        except OSError:
+            return False
+        if "size" in spec and stat.st_size != spec["size"]:
+            return False
+        with self.lock:
+            return self.entries.get(os.fspath(path)) == [stat.st_size, stat.st_mtime_ns, spec["sha1"]]
+
+    def record(self, path, spec):
+        try:
+            stat = Path(path).stat()
+        except OSError:
+            return
+        with self.lock:
+            self.entries[os.fspath(path)] = [stat.st_size, stat.st_mtime_ns, spec["sha1"]]
+            self.changed = True
+
+    def save(self):
+        with self.lock:
+            if not self.changed:
+                return
+            payload = json.dumps(self.entries, separators=(",", ":"))
+            self.changed = False
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.path.with_suffix(".tmp")
+        temporary.write_text(payload, encoding="utf-8")
+        temporary.replace(self.path)
+
+
 def cache_roots():
     home = Path.home()
     candidates = [home / ".minecraft", home / ".local/share/PrismLauncher",
@@ -219,8 +335,9 @@ def cache_roots():
 
 
 class Downloader:
-    def __init__(self, cancel=None):
+    def __init__(self, cancel=None, verified=None):
         self.cancel = cancel or threading.Event()
+        self.verified = verified
         self.reused = 0
         self.downloaded = 0
         self._lock = threading.Lock()
@@ -232,7 +349,7 @@ class Downloader:
     def fetch(self, spec, destination, candidates=()):
         self.check_cancelled()
         destination = Path(destination)
-        if matches(destination, spec):
+        if self.verified.matches(destination, spec) if self.verified else matches(destination, spec):
             return destination
         destination.parent.mkdir(parents=True, exist_ok=True)
         handle, filename = tempfile.mkstemp(prefix=destination.name + "-", suffix=".part", dir=destination.parent)
@@ -248,6 +365,8 @@ class Downloader:
                     except OSError:
                         shutil.copyfile(candidate, temporary)
                     temporary.replace(destination)
+                    if self.verified:
+                        self.verified.record(destination, spec)
                     with self._lock:
                         self.reused += 1
                     return destination
@@ -255,13 +374,12 @@ class Downloader:
             if urlparse(url).scheme != "https":
                 raise LaunchError("Minecraft downloads must use HTTPS.")
             try:
-                request = urllib.request.Request(url, headers={"User-Agent": "AgilityDevelopment/0.1.0"})
+                request = urllib.request.Request(url, headers={"User-Agent": f"AgilityDevelopment/{LOADER_VERSION}"})
                 with urllib.request.urlopen(request, timeout=20) as response, temporary.open("wb") as output:
                     while chunk := response.read(1024 * 256):
                         self.check_cancelled()
                         output.write(chunk)
             except OSError as error:
-                # curl can also use the host's proxy/certificate configuration, if urllib cannot.
                 if not shutil.which("curl"):
                     raise LaunchError(f"Download failed: {url}: {error}") from error
                 process = spawn_external(["curl", "--fail", "--location", "--silent", "--show-error",
@@ -284,6 +402,8 @@ class Downloader:
             if not matches(temporary, spec):
                 raise LaunchError(f"Downloaded file failed its checksum: {destination.name}. Please prepare again.")
             temporary.replace(destination)
+            if self.verified:
+                self.verified.record(destination, spec)
             with self._lock:
                 self.downloaded += 1
             return destination
@@ -359,11 +479,30 @@ class LaunchPlan:
 
 
 class Installation:
-    def __init__(self, state, sources=None):
+    def __init__(self, state, sources=None, version=VERSION):
         self.state = Path(state).expanduser().resolve()
         self.cache = self.state / "cache"
-        self.game = self.state / "instance"
         self.sources = cache_roots() if sources is None else list(map(Path, sources))
+        self.version = version
+
+    @property
+    def version(self):
+        return self._version
+
+    @version.setter
+    def version(self, value):
+        if value not in GAME_VERSIONS:
+            raise LaunchError(f"Unsupported Minecraft version {value}.")
+        self._version = value
+
+    @property
+    def game(self):
+        return self.state / ("instance" if self.version == MINECRAFT else f"instance-{self.version}")
+
+    @property
+    def manifest_spec(self):
+        sha1 = GAME_VERSIONS[self.version]["manifest"]
+        return {"url": f"https://piston-meta.mojang.com/v1/packages/{sha1}/{self.version}.json", "sha1": sha1}
 
     @property
     def mods(self):
@@ -436,21 +575,27 @@ class Installation:
 
     def prepare(self, progress=lambda done, total, message: None, cancel=None):
         self.initialize()
-        downloader = Downloader(cancel)
-        progress(0, 1, "Checking Minecraft version metadata…")
-        manifest_path = self.cache / f"versions/{VERSION}/{VERSION}.json"
-        downloader.fetch({"url": MANIFEST_URL, "sha1": MANIFEST_SHA1}, manifest_path,
-                         [source / f"versions/{VERSION}/{VERSION}.json" for source in self.sources])
+        verified = VerifiedFiles(self.cache / "verified.json")
+        try:
+            return self.download(progress, Downloader(cancel, verified))
+        finally:
+            verified.save()
+
+    def download(self, progress, downloader):
+        progress(0, 1, "Checking Minecraft version metadata")
+        manifest_path = self.cache / f"versions/{self.version}/{self.version}.json"
+        downloader.fetch(self.manifest_spec, manifest_path,
+                         [source / f"versions/{self.version}/{self.version}.json" for source in self.sources])
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("id") != VERSION:
+        if manifest.get("id") != self.version:
             raise LaunchError("Unexpected Minecraft version metadata.")
         artifacts = []
         client = manifest["downloads"]["client"]
-        artifacts.append((client, self.cache / f"versions/{VERSION}/client.jar",
+        artifacts.append((client, self.cache / f"versions/{self.version}/client.jar",
                           [candidate for source in self.sources for candidate in (
-                              source / f"versions/{VERSION}/{VERSION}.jar",
-                              source / f"versions/{VERSION}/client.jar",
-                              source / f"libraries/com/mojang/minecraft/{VERSION}/minecraft-{VERSION}-client.jar")]))
+                              source / f"versions/{self.version}/{self.version}.jar",
+                              source / f"versions/{self.version}/client.jar",
+                              source / f"libraries/com/mojang/minecraft/{self.version}/minecraft-{self.version}-client.jar")]))
         for library in manifest["libraries"]:
             if allowed(library.get("rules")):
                 spec = library["downloads"]["artifact"]
@@ -462,7 +607,7 @@ class Installation:
                               [safe_path(source / "assets/log_configs", logging["id"]) for source in self.sources]))
         index = manifest["assetIndex"]
         index_path = safe_path(self.cache / "assets/indexes", index["id"] + ".json")
-        progress(0, 1, "Checking asset index…")
+        progress(0, 1, "Checking asset index")
         downloader.fetch(index, index_path, [source / f"assets/indexes/{index['id']}.json" for source in self.sources])
         asset_index = json.loads(index_path.read_text(encoding="utf-8"))
         unique = {}
@@ -471,13 +616,19 @@ class Installation:
             if not re.fullmatch(r"[0-9a-f]{40}", digest):
                 raise LaunchError("Invalid Minecraft asset hash.")
             unique[digest] = asset["size"]
+        if downloader.verified:
+            artifacts = [artifact for artifact in artifacts if not downloader.verified.known(artifact[1], artifact[0])]
+        objects = os.path.join(self.cache, "assets", "objects")
         for digest, size in unique.items():
+            spec = {"sha1": digest, "size": size}
+            destination = os.path.join(objects, digest[:2], digest)
+            if downloader.verified and downloader.verified.known(destination, spec):
+                continue
             relative = f"objects/{digest[:2]}/{digest}"
-            spec = {"sha1": digest, "size": size, "url": f"https://resources.download.minecraft.net/{digest[:2]}/{digest}"}
-            artifacts.append((spec, self.cache / "assets" / relative,
-                              [source / "assets" / relative for source in self.sources]))
+            spec["url"] = f"https://resources.download.minecraft.net/{digest[:2]}/{digest}"
+            artifacts.append((spec, Path(destination), [source / "assets" / relative for source in self.sources]))
         total = len(artifacts)
-        progress(0, total, f"Verifying {total:,} game files…")
+        progress(0, total, f"Verifying {total:,} game files")
         pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="agility-download")
         futures = []
         last_progress = 0.0
@@ -487,7 +638,7 @@ class Installation:
                 future.result()
                 now = time.monotonic()
                 if now - last_progress > 0.08 or done == total:
-                    progress(done, total, f"Game files {done:,} of {total:,}, reused {downloader.reused:,}, downloaded {downloader.downloaded:,}")
+                    progress(done, total, f"Game files {done:,} / {total:,}  |  reused {downloader.reused:,}  |  downloaded {downloader.downloaded:,}")
                     last_progress = now
         except BaseException:
             downloader.cancel.set()
@@ -496,12 +647,35 @@ class Installation:
             raise
         finally:
             pool.shutdown(wait=True, cancel_futures=True)
+        progress(total, total, "Preparing the class cache")
+        self.strip_signature()
         progress(total, total, "Minecraft is ready.")
         return manifest
 
+    @property
+    def unsigned_client(self):
+        return self.cache / f"versions/{self.version}/client-unsigned.jar"
+
+    def strip_signature(self):
+        source = self.cache / f"versions/{self.version}/client.jar"
+        target = self.unsigned_client
+        if target.is_file() and target.stat().st_mtime_ns >= source.stat().st_mtime_ns:
+            return
+        temporary = target.with_suffix(".part")
+        with zipfile.ZipFile(source) as signed, zipfile.ZipFile(temporary, "w", zipfile.ZIP_STORED) as unsigned:
+            for entry in signed.infolist():
+                name = entry.filename
+                if name.startswith("META-INF/") and name.rsplit(".", 1)[-1] in ("SF", "RSA", "DSA", "EC"):
+                    continue
+                data = signed.read(entry)
+                if name == "META-INF/MANIFEST.MF":
+                    data = re.split(rb"\r?\n\r?\n", data, maxsplit=1)[0] + b"\r\n\r\n"
+                unsigned.writestr(entry, data, compress_type=zipfile.ZIP_STORED)
+        temporary.replace(target)
+
     def manifest(self):
-        path = self.cache / f"versions/{VERSION}/{VERSION}.json"
-        if not matches(path, {"sha1": MANIFEST_SHA1}):
+        path = self.cache / f"versions/{self.version}/{self.version}.json"
+        if not matches(path, {"sha1": self.manifest_spec["sha1"]}):
             raise LaunchError("Prepare the Minecraft game files first.")
         return json.loads(path.read_text(encoding="utf-8"))
 
@@ -511,21 +685,15 @@ class Installation:
             if session is None:
                 raise LaunchError("Sign in to Microsoft before launching.")
             session.validate()
-        if validate_java:
-            try:
-                result = run_external([settings.java, "-version"], capture_output=True, text=True, timeout=10)
-            except (OSError, subprocess.TimeoutExpired) as error:
-                raise LaunchError(f"Cannot run Java: {error}") from error
-            version = re.search(r'version "(\d+)', result.stdout + result.stderr)
-            if result.returncode or not version or int(version[1]) < JAVA_VERSION:
-                raise LaunchError(f"Minecraft {VERSION} requires Java {JAVA_VERSION} or newer")
+        java = java_for(self.version, settings.java) if validate_java else settings.java
         manifest = manifest or self.manifest()
         self.initialize()
-        native_dir = self.cache / "natives"
+        native_dir = self.cache / "natives" / self.version
         native_dir.mkdir(parents=True, exist_ok=True)
         libraries = [safe_path(self.cache / "libraries", library["downloads"]["artifact"]["path"])
                      for library in manifest["libraries"] if allowed(library.get("rules"))]
-        libraries.append(self.cache / f"versions/{VERSION}/client.jar")
+        cached = self.unsigned_client.is_file()
+        libraries.append(self.unsigned_client if cached else self.cache / f"versions/{self.version}/client.jar")
         missing = [str(path) for path in libraries if not path.is_file()]
         if missing:
             raise LaunchError("Missing game files; prepare again: " + ", ".join(missing[:3]))
@@ -533,7 +701,7 @@ class Installation:
             "natives_directory": str(native_dir), "launcher_name": "Agility", "launcher_version": LOADER_VERSION,
             "classpath": os.pathsep.join(map(str, libraries)), "classpath_separator": os.pathsep,
             "library_directory": str(self.cache / "libraries"), "auth_player_name": settings.username,
-            "version_name": f"agility-{VERSION}" if settings.agility else VERSION,
+            "version_name": f"agility-{self.version}" if settings.agility else self.version,
             "game_directory": str(self.game), "assets_root": str(self.cache / "assets"),
             "assets_index_name": manifest["assetIndex"]["id"], "auth_uuid": offline_uuid(settings.username),
             "auth_access_token": "0", "clientid": "", "auth_xuid": "", "user_type": "legacy",
@@ -545,8 +713,13 @@ class Installation:
                           clientid=session.client_id, user_type="msa", version_type="release")
         features = {"is_demo_user": settings.demo, "has_custom_resolution": True}
         jvm = [f"-Xms512M", f"-Xmx{settings.memory_mb}M"]
+        if cached:
+            archive = self.cache / "cds" / f"{self.version}-{'agility' if settings.agility else 'vanilla'}.jsa"
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            if settings.agility:
+                jvm += ["-XX:+UnlockDiagnosticVMOptions", "-XX:+AllowArchivingWithJavaAgent"]
+            jvm += ["-XX:+AutoCreateSharedArchive", f"-XX:SharedArchiveFile={archive}", "-Xlog:cds=off"]
         jvm += expand_arguments(manifest["arguments"]["jvm"], values, features)
-        # Mojang's launcher config emits XML events for its own console. Use plain text here.
         config = ROOT / "tools/log4j2.xml"
         jvm += [f"-Dlog4j.configurationFile={config}", f"-Dagility.launcher.gameDir={self.game}"]
         if settings.agility:
@@ -555,14 +728,25 @@ class Installation:
             invalid = [mod["error"] for mod in self.list_mods() if mod["enabled"] and mod["error"]]
             if invalid:
                 raise LaunchError("Fix or disable invalid mods before launching: " + "; ".join(invalid))
-            result = run_external([settings.java, "-jar", str(LOADER_JAR), "inspect", str(self.mods)],
-                                  capture_output=True, text=True, timeout=15)
-            if result.returncode:
-                raise LaunchError("Mod validation failed:\n" + (result.stderr or result.stdout).strip())
+            stamp = self.game / "agility/inspected"
+            key = self.inspection_key()
+            if not stamp.is_file() or stamp.read_text(encoding="utf-8") != key:
+                result = run_external([java, f"-Dagility.minecraft={self.version}", "-jar", str(LOADER_JAR), "inspect", str(self.mods)],
+                                      capture_output=True, text=True, timeout=15)
+                if result.returncode:
+                    raise LaunchError("Mod validation failed:\n" + (result.stderr or result.stdout).strip())
+                stamp.write_text(key, encoding="utf-8")
             jvm += [f"-javaagent:{LOADER_JAR}", f"-Dagility.gameDir={self.game}",
-                    f"-Dagility.minecraft={VERSION}", f"-Dagility.profileEvery={settings.profile_every}"]
+                    f"-Dagility.minecraft={self.version}", f"-Dagility.profileEvery={settings.profile_every}"]
         arguments = jvm + [manifest["mainClass"]] + expand_arguments(manifest["arguments"]["game"], values, features)
-        return LaunchPlan(settings.java, arguments, self.game)
+        return LaunchPlan(java, arguments, self.game)
+
+    def inspection_key(self):
+        digest = hashlib.sha256(f"{self.version}\0{LOADER_VERSION}".encode())
+        for path in [LOADER_JAR, *sorted(path for path in self.mods.iterdir() if path.is_file() and path.name.endswith(".jar"))]:
+            stat = path.stat()
+            digest.update(f"\0{path.name}\0{stat.st_size}\0{stat.st_mtime_ns}".encode())
+        return digest.hexdigest()
 
     def list_mods(self):
         if not self.mods.exists():
@@ -602,11 +786,16 @@ class Installation:
         disabled = destination.with_name(destination.name + ".disabled")
         if disabled.exists():
             destination = disabled
-        if destination.exists():
-            if read_mod(destination)["id"] != descriptor["id"]:
-                raise LaunchError("A different mod uses the bundled mod's filename.")
-            if destination.read_bytes() == source.read_bytes():
-                return destination
+        if destination.exists() and read_mod(destination)["id"] != descriptor["id"]:
+            raise LaunchError("A different mod uses the bundled mod's filename.")
+        previous = [path for path in self.mods.iterdir() if path not in (destination, disabled) and path.is_file()
+                    and (path.name.endswith(".jar") or path.name.endswith(".jar.disabled")) and self.mod_id(path) == descriptor["id"]]
+        if any(path.name.endswith(".disabled") for path in previous) and not destination.exists():
+            destination = disabled
+        if destination.exists() and destination.read_bytes() == source.read_bytes():
+            for path in previous:
+                path.unlink()
+            return destination
         handle, name = tempfile.mkstemp(prefix="bundled-", suffix=".part", dir=self.mods)
         os.close(handle)
         temporary = Path(name)
@@ -615,7 +804,34 @@ class Installation:
             temporary.replace(destination)
         finally:
             temporary.unlink(missing_ok=True)
+        for path in previous:
+            path.unlink()
         return destination
+
+    def refresh_bundled_mods(self, bundled):
+        if not self.mods.exists():
+            return []
+        updated = []
+        for source in map(Path, bundled):
+            if not source.is_file():
+                continue
+            identifier = read_mod(source)["id"]
+            current = [path for path in self.mods.iterdir() if path.is_file() and self.mod_id(path) == identifier]
+            if not current:
+                continue
+            if (len(current) == 1 and current[0].name in (source.name, source.name + ".disabled")
+                    and current[0].read_bytes() == source.read_bytes()):
+                continue
+            self.install_bundled_mod(source)
+            updated.append(source.name)
+        return updated
+
+    @staticmethod
+    def mod_id(path):
+        try:
+            return read_mod(path)["id"]
+        except (LaunchError, OSError, zipfile.BadZipFile):
+            return None
 
     def toggle_mod(self, path):
         path = Path(path).resolve()
@@ -645,8 +861,10 @@ def read_mod(path):
             properties[match[1]] = match[2].strip()
     if not re.fullmatch(r"[a-z][a-z0-9_-]{1,63}", properties.get("id", "")):
         raise LaunchError("Missing or invalid Agility mod ID.")
-    if properties.get("api") != "1" or not properties.get("minecraft") or properties.get("environment") != "client":
-        raise LaunchError(f"{properties['id']} must target Agility API 1 / Minecraft {VERSION} client.")
+    if properties.get("environment") == "server":
+        raise LaunchError(f"{properties['id']} is a server mod; install it on an Agility dedicated server.")
+    if properties.get("api") != "1" or not properties.get("minecraft") or properties.get("environment") not in ("client", "*"):
+        raise LaunchError(f"{properties['id']} must target Agility API 1 and the client.")
     if not properties.get("version") or not properties.get("entrypoint"):
         raise LaunchError(f"{properties['id']} has an incomplete mod descriptor.")
     if properties.get("namespace", "official") != "official":

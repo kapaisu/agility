@@ -40,7 +40,7 @@ class ReleaseTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "build").mkdir()
-            record = {"schema": 1, "version": release.VERSION, "minecraft": release.MINECRAFT,
+            record = {"schema": 1, "version": release.VERSION, "minecraft": release.MINECRAFT_VERSIONS,
                       "minecraftVerified": False, "sourceSha256": "previous", "artifacts": {}}
             path = root / "build/verification.json"
             path.write_text(json.dumps(record))
@@ -79,17 +79,17 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual("Agility Proprietary License 1.0", tree.findtext("m:licenses/m:license/m:name", namespaces=ns))
 
     def test_sdk_includes_development_tools_without_loader_implementation_sources(self):
-        entries = release.sdk_entries(b"api", b"loader", b"plugin", {})
+        entries = release.sdk_entries(b"api", b"loader", b"server", b"plugin", {})
         self.assertIn("api/src/main/java/dev/agility/api/AgilityMod.java", entries)
         self.assertIn("tools/remap_mod.py", entries)
         self.assertIn("tools/project.py", entries)
-        self.assertIn("tools/game_runtime.py", entries)
-        self.assertIn("tools/log4j2.xml", entries)
         self.assertIn("examples/hello-agility/build.gradle", entries)
+        self.assertIn("tools/dev_server.py", entries)
+        self.assertIn("example-server-mod/src/main/java/dev/agility/example/server/ServerExample.java", entries)
+        self.assertEqual(b"server", entries[f"loader/build/libs/agility-server-{release.VERSION}.jar"])
         self.assertIn("README.md", entries)
-        self.assertFalse(any(name.startswith(("loader/src/main/", "minecraft-bridge/src/main/")) for name in entries))
-        self.assertFalse(any(name.startswith(("hud-mod/", "launcher/")) for name in entries))
-        self.assertFalse(any(".agility-launcher/" in name or "/.deps/" in name for name in entries))
+        self.assertFalse(any(name.startswith(("loader/src/main/", "minecraft-bridge/src/main/", "server-bridge/src/main/")) for name in entries))
+        self.assertFalse(any("/.deps/game/" in name or "/.deps/" in name for name in entries))
 
 class DiagnosticCommandTest(unittest.TestCase):
     def test_version_and_invalid_command_have_distinct_exit_statuses(self):

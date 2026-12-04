@@ -1,5 +1,6 @@
 package dev.agility.loader;
 
+import dev.agility.api.Environment;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -8,13 +9,18 @@ import java.util.jar.JarFile;
 
 record ModDescriptor(String id, String version, String entrypoint, List<String> depends, Path jar,
                      List<Dependency> required, List<Dependency> optional, List<Dependency> conflicts,
-                     String bootstrap) {
+                     String bootstrap, String environment, String mappings) {
     static final String RESOURCE = "agility.mod.properties";
+    static final List<String> ENVIRONMENTS = List.of("client", "server", "*");
 
     ModDescriptor(String id, String version, String entrypoint, List<String> depends, Path jar) {
         this(id, version, entrypoint, List.copyOf(depends), jar,
                 depends.stream().map(name -> new Dependency(name, "*", VersionRange.parse("*"))).toList(),
-                List.of(), List.of(), "");
+                List.of(), List.of(), "", "client", "");
+    }
+
+    boolean runsOn(Environment side) {
+        return environment.equals("*") || environment.equals(side.name().toLowerCase(java.util.Locale.ROOT));
     }
 
     static ModDescriptor read(Path jar) throws IOException {
@@ -50,8 +56,16 @@ record ModDescriptor(String id, String version, String entrypoint, List<String> 
                 throw new IOException(id + " requires Minecraft " + gameRange + ", installed " + minecraft);
             }
         } catch (IllegalArgumentException exception) { throw new IOException(id + ": invalid Minecraft constraint", exception); }
-        if (!required(properties, "environment", jar).equals("client")) {
-            throw new IOException(id + ": this loader supports client mods only");
+        String environment = required(properties, "environment", jar);
+        if (!ENVIRONMENTS.contains(environment)) {
+            throw new IOException(id + ": environment must be client, server or *");
+        }
+        String mappings = properties.getProperty("mappings", "").trim();
+        if (!mappings.isEmpty() && !mappings.equals("client") && !mappings.equals("server")) {
+            throw new IOException(id + ": mappings must be client or server");
+        }
+        if (!mappings.isEmpty() && !environment.equals("*") && !environment.equals(mappings)) {
+            throw new IOException(id + ": a " + environment + " mod was remapped with " + mappings + " mappings");
         }
         List<Dependency> required = Dependency.parse(properties.getProperty("depends", ""));
         List<Dependency> optional = Dependency.parse(properties.getProperty("optional", ""));
@@ -64,7 +78,7 @@ record ModDescriptor(String id, String version, String entrypoint, List<String> 
         String bootstrap = properties.getProperty("bootstrap", "").trim();
         if (!bootstrap.isEmpty()) { checkEntrypoint(bootstrap, id); }
         return new ModDescriptor(id, version, entrypoint, required.stream().map(Dependency::id).toList(),
-                jar.toAbsolutePath(), required, optional, conflicts, bootstrap);
+                jar.toAbsolutePath(), required, optional, conflicts, bootstrap, environment, mappings);
     }
 
     private static String required(Properties properties, String key, Path jar) throws IOException {

@@ -4,7 +4,6 @@ import dev.agility.api.transform.InjectionContext;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 
-/** Bytecode entrypoints. Dispatch tables are installed once before target class loading. */
 public final class MethodHooks {
     record Dispatch(Runnable observer, UnaryOperator<Object> modifier,
                     BiFunction<Object, Object[], InjectionContext> injection,

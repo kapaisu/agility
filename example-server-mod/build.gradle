@@ -1,0 +1,2 @@
+base { archivesName = 'agility-example-server' }
+dependencies { compileOnly project(':api') }

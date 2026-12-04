@@ -5,7 +5,7 @@ This is a complete local Gradle mod project. The included plugin is referenced r
 Build Agility first with Java 21:
 
 ```sh
-python3 tools/build.py --java-home /usr/lib/jvm/java-21-openjdk
+python3 tools/build.py --java-home /usr/lib/jvm/java-25-openjdk
 cd examples/hello-agility
 # Use a locally installed Gradle 9.8 distribution:
 gradle build
@@ -18,4 +18,4 @@ The runtime mod is `build/libs/hello-agility-1.0.0.jar`. The `-dev.jar` is for r
 
 The example reads optional `run/instance/agility/config/hello_agility/message.txt` on a short-lived background virtual thread, then queues the resulting message onto the client thread. It prints a status every 200 ticks. Work queued to the client never runs immediately and must not be waited on by blocking that client thread. No game classes or state are accessed from its worker.
 
-The direct root build compiles this source and verifies the remapper separately. Full Gradle task execution and interactive game debugging still need end-to-end validation.
+The direct root build compiles this source and verifies the remapper separately. Full Gradle task execution and interactive game debugging still need end-to-end validation. Agility HUD demonstrates custom screens, keyboard input and HUD editing.

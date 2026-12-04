@@ -15,7 +15,6 @@ def surface(jar, javap):
         names = sorted(name[:-6].replace('/', '.') for name in archive.namelist()
                        if name.startswith('dev/agility/api/') and name.endswith('.class') and not name.endswith('package-info.class'))
     result = {}
-    # One javap invocation keeps this check practical as the API grows.
     output = subprocess.run([str(javap), '-classpath', str(jar), '-public', '-constants', '-s', *names],
                             check=True, capture_output=True, text=True).stdout
     current = None

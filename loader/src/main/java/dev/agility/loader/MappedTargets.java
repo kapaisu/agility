@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.util.Properties;
 import java.util.jar.JarFile;
 
-/** Per-mod named aliases, remapped at build time. No full Mojang mapping file is shipped. */
 final class MappedTargets {
     private final Properties properties = new Properties();
     MappedTargets(ModDescriptor mod) throws IOException {

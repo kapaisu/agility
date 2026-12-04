@@ -4,7 +4,6 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** SemVer precedence, accepting legacy one/two-component releases as shorthand. */
 record Version(BigInteger major, BigInteger minor, BigInteger patch, List<String> prerelease)
         implements Comparable<Version> {
     private static final Pattern FORMAT = Pattern.compile(

@@ -6,7 +6,7 @@
 
 <br/>
 
-<img src="https://img.shields.io/badge/Release-0.1.0-FFFFFF?style=flat-square&labelColor=101010"/>
+<img src="https://img.shields.io/badge/Release-0.2.0-FFFFFF?style=flat-square&labelColor=101010"/>
 <img src="https://img.shields.io/badge/Java-21%2B-FFFFFF?style=flat-square&labelColor=101010"/>
 <img src="https://img.shields.io/badge/Minecraft-1.21.x%20%7C%2026.x-FFFFFF?style=flat-square&labelColor=101010"/>
 <img src="https://img.shields.io/badge/Environment-Client-FFFFFF?style=flat-square&labelColor=101010"/>
@@ -34,7 +34,7 @@
 
 Designed around deterministic execution, dependency-aware mod loading and direct access to Minecraft internals.
 
-This repository contains the loader, public API, launcher integration tools, Gradle development plugin and example mods.
+This repository contains the loader, dedicated server launcher, public API, launcher integration tools, Gradle development plugin and example mods.
 
 <table>
 <tr>
@@ -55,7 +55,7 @@ This repository contains the loader, public API, launcher integration tools, Gra
 </tr>
 <tr>
 <td><b>Environment</b></td>
-<td>Minecraft Java Edition, client-side</td>
+<td>Minecraft Java Edition, client and dedicated server</td>
 </tr>
 <tr>
 <td><b>Development</b></td>
@@ -65,16 +65,12 @@ This repository contains the loader, public API, launcher integration tools, Gra
 
 ## Compatibility
 
-| Minecraft | Java | Release |
-|:--|:--|:--|
-| 1.21 through 1.21.11 | 21+ | `v0.1.0-mc<exact-version>` |
-| 26.1 | 25+ | `v0.1.0-mc26.1` |
-| 26.1.1 | 25+ | `v0.1.0-mc26.1.1` |
-| 26.1.2 | 25+ | `v0.1.0-mc26.1.2` |
-| 26.2 | 25+ | `v0.1.0-mc26.2` |
-| 26.3 | 25+ | `v0.1.0-mc26.3` |
+| Minecraft | Java |
+|:--|:--|
+| 1.21 through 1.21.11 | 21+ |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25+ |
 
-Each supported Minecraft patch has its own verified adapter, loader artifact, runtime installer, SDK and checksums.
+One loader artifact serves every listed version on the client and the dedicated server. It detects the game version at startup and loads that version's verified adapter and bridge.
 
 The public API uses Java 21 bytecode across both target generations.
 
@@ -140,11 +136,12 @@ Ordinary callback exceptions disable the affected callback individually.
 | Interface | HUD rendering |
 | Input | Input callbacks |
 | Networking | Packet callbacks |
+| Server | Player join and leave, server stopping and commands with permission levels |
 
 ### Runtime
 
 - Deadline-based interval scheduling
-- Bounded client-thread handoff queue
+- Bounded client and server thread handoff queues
 - Deterministic callback priorities
 - Dependency-aware execution order
 - Individual callback failure handling
@@ -173,10 +170,10 @@ Ordinary callback exceptions disable the affected callback individually.
 
 Agility can be integrated into an existing Minecraft launcher without replacing its authentication, asset management or launch infrastructure.
 
-Select the loader artifact matching the exact Minecraft version and attach it to the vanilla Java startup command.
+Attach the loader to the vanilla Java startup command. The same artifact works for every supported version.
 
 ```text
--javaagent:/absolute/path/agility-loader-0.1.0-mc1.21.11.jar
+-javaagent:/absolute/path/agility-loader-0.2.0.jar
 -Dagility.gameDir=/absolute/path/to/instance
 -Dagility.minecraft=1.21.11
 ```
@@ -202,16 +199,30 @@ Example mods are not installed automatically.
 Inspect installed mods before launching Minecraft.
 
 ```bash
-java -jar agility-loader-0.1.0-mc1.21.11.jar inspect /path/to/instance/agility/mods
+java -Dagility.minecraft=1.21.11 -jar agility-loader-0.2.0.jar inspect /path/to/instance/agility/mods
 ```
 
 Inspect loader capabilities.
 
 ```bash
-java -jar agility-loader-0.1.0-mc1.21.11.jar capabilities
+java -jar agility-loader-0.2.0.jar capabilities
 ```
 
 The [launcher integration guide](docs/launcher-integration.md) covers installation, argument handling, version validation, diagnostics and packaging.
+
+## Dedicated Servers
+
+Place `agility-server-0.2.0.jar` next to an official Minecraft `server.jar` and start it instead.
+
+```bash
+java -Xmx4G -jar agility-server-0.2.0.jar nogui
+```
+
+The server launcher reads the version from the server bundle, unpacks it with SHA-256 checks and starts Minecraft with Agility in the same JVM.
+
+Server mods belong inside `agility/mods`. Mods marked `environment=client` are skipped, so one mod folder can serve both sides.
+
+The [dedicated server guide](docs/server.md) covers server mods, player events, commands and server hooks.
 
 ## Mod Development
 
@@ -246,7 +257,7 @@ Add an `agility.mod.properties` file to the root of the compiled JAR.
 id=frame_monitor
 version=1.0.0
 api=1
-minecraft=1.21.11
+minecraft=>=1.21 <26.4
 environment=client
 entrypoint=example.FrameMonitor
 ```
@@ -257,6 +268,7 @@ entrypoint=example.FrameMonitor
 |:--|:--|
 | [Hello Agility](examples/hello-agility) | Complete Gradle project with worker handoff, interval callbacks, remapping and run configuration |
 | [Hook Example](example-mod/src/main/java/dev/agility/example/ExampleMod.java) | Bootstrap registration, frame observation and scheduled updates |
+| [Server Example](example-server-mod) | Player events, commands and a server tick hook |
 | [Instruction Tests](loader/src/test/java/dev/agility/loader/InstructionTest.java) | Executable selectors, local capture, redirects and failure paths |
 
 <div align="center">
@@ -277,17 +289,19 @@ entrypoint=example.FrameMonitor
 
 | Dependency | Version |
 |:--|:--|
-| JDK | 21 or newer |
+| JDK | 25 or newer |
 | Python | 3.11 or newer |
 | Gradle | 9.8 for release packaging |
 
 Run the following command from the repository root.
 
 ```bash
-python3 tools/build.py --verify-minecraft
+python3 tools/build.py --verify-minecraft --verify-server
 ```
 
-The build system compiles the public API and loader, executes automated tests, validates the API contract and verifies transformed bytecode against the pinned Minecraft client.
+The build system compiles the public API, loader and every version's bridge, executes automated tests and validates the API contract. It verifies transformed bytecode against every pinned client and server, then starts a real dedicated server for each version and joins it with a headless client.
+
+The loader and 1.21.x bridges target Java 21, and the 26.x bridges need JDK 25 to compile.
 
 Dependencies use checksum-verified downloads and local caches.
 
@@ -297,9 +311,11 @@ Minecraft code, mappings and assets are excluded from the repository and distrib
 
 | Artifact | Output |
 |:--|:--|
-| Loader | `loader/build/libs/agility-loader-0.1.0.jar` |
-| Public API | `api/build/libs/agility-api-0.1.0.jar` |
-| Hook Example | `example-mod/build/libs/agility-example-0.1.0.jar` |
+| Loader | `loader/build/libs/agility-loader-0.2.0.jar` |
+| Server Launcher | `loader/build/libs/agility-server-0.2.0.jar` |
+| Public API | `api/build/libs/agility-api-0.2.0.jar` |
+| Hook Example | `example-mod/build/libs/agility-example-0.2.0.jar` |
+| Server Example | `example-server-mod/build/libs/agility-example-server-0.2.0.jar` |
 | Java Reference | `build/docs/api/index.html` |
 
 ### Release packaging
@@ -320,6 +336,7 @@ See [release packaging](docs/releasing.md) for installation procedures, artifact
 |:--|:--|
 | [Launcher Integration](docs/launcher-integration.md) | Embed Agility into an existing Minecraft launcher |
 | [Mod Development](docs/mod-development.md) | API dependencies, mod descriptors and development workflow |
+| [Dedicated Servers](docs/server.md) | Server mods, player events, commands and server hooks |
 | [API Reference](docs/api-site) | Searchable documentation and public API reference |
 | [Transformations](docs/developer-hooks.md) | Selectors, priorities, local capture, redirects and private members |
 | [Events and Threads](docs/events.md) | Callback timing, rendering phases and client scheduling |
@@ -344,6 +361,7 @@ Agility is currently a release candidate.
 | Version-specific adapters | Implemented |
 | Automated tests | Covered |
 | Bytecode verification | Covered |
+| Dedicated servers | Covered by live runs on every supported version |
 | Full desktop gameplay | Pending end-to-end validation |
 | Complete Gradle execution | Pending end-to-end validation |
 | Debugger attachment | Pending end-to-end validation |
@@ -351,9 +369,9 @@ Agility is currently a release candidate.
 
 ### Current scope
 
-- Each loader artifact supports its explicitly designated Minecraft version
+- The loader supports every version in the compatibility table, on the client and the dedicated server
 - Mods written for other loaders require a port
-- Dedicated servers are outside the current support scope
+- Singleplayer's integrated server does not run server mods yet
 - Block and item registration are outside the current support scope
 - Class-loader isolation controls namespace visibility and does not sandbox Java code
 - No measured FPS or power advantage over Fabric has been published

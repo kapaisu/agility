@@ -1,6 +1,6 @@
 # API contract and version policy
 
-Agility is a 0.x client-loader release candidate. The public API is `dev.agility.api`, distributed in the separate API JAR and bundled in the loader. `dev.agility.loader`, bridge implementations, bundled ASM classes, report internals and build-tool internals are not mod APIs.
+Agility is a 0.x client and dedicated server loader release candidate. The public API is `dev.agility.api`, distributed in the separate API JAR and bundled in the loader. `dev.agility.loader`, bridge implementations, bundled ASM classes, report internals and build-tool internals are not mod APIs.
 
 `api=1` in a mod descriptor identifies the public entrypoint contract. It does not promise support for another Minecraft version, another runtime namespace or another loader. A mod compiled with a new optional feature needs a host that implements that feature; the `capabilities` command describes the installed host. Default interface methods report an unsupported feature on older hosts instead of adding abstract obligations to older implementations.
 

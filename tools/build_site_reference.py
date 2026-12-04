@@ -20,7 +20,7 @@ class Text(HTMLParser):
 def plain(fragment):
     parser = Text()
     parser.feed(fragment)
-    return re.sub(r"\s+", " ", "".join(parser.parts)).strip().replace("—", ", ")
+    return re.sub(r"\s+", " ", "".join(parser.parts)).strip().replace("\u2014", ", ")
 
 
 def build(output):

@@ -6,7 +6,6 @@ import dev.agility.api.transform.AgilityBootstrap;
 import dev.agility.api.transform.BootstrapContext;
 import dev.agility.api.transform.HookPoint;
 
-/** A native Agility mod: no polling every frame for work that only needs to happen once a second. */
 public final class ExampleMod implements AgilityMod, AgilityBootstrap {
     private long periodicUpdates;
     private static long completedFrames;
@@ -21,8 +20,8 @@ public final class ExampleMod implements AgilityMod, AgilityBootstrap {
                             new dev.agility.api.transform.LocalCapture(1, "Z")), call -> {});
             context.hook("verify-tail", context.resolveMethod("client.frame"), dev.agility.api.transform.InjectionSite.tail(), () -> {});
             context.redirect("verify-instruction-redirect", context.resolveMethod("client.frame"),
-                    dev.agility.api.transform.InjectionSite.invoke(new dev.agility.api.transform.MethodTarget("java.lang.Thread", "yield", "()V")),
-                    call -> null);
+                    dev.agility.api.transform.InjectionSite.invoke(new dev.agility.api.transform.MethodTarget("java.lang.Math", "min", "(II)I")),
+                    call -> Math.min(call.argument(0, Integer.class), call.argument(1, Integer.class)));
         }
         context.hook("observe-frame", context.resolveMethod("client.frame"), HookPoint.RETURN, () -> completedFrames++);
     }

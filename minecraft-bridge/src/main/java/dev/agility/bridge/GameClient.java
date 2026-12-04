@@ -31,13 +31,13 @@ public final class GameClient implements ClientAccess {
     @Override public boolean keyDown(int key) {
         checkThread();
         return key >= 32 && key <= GLFW.GLFW_KEY_LAST
-                && GLFW.glfwGetKey(minecraft.getWindow().handle(), key) == GLFW.GLFW_PRESS;
+                && GLFW.glfwGetKey(GameCompat.window(), key) == GLFW.GLFW_PRESS;
     }
 
     @Override public boolean mouseDown(int button) {
         checkThread();
         return button >= 0 && button <= GLFW.GLFW_MOUSE_BUTTON_LAST
-                && GLFW.glfwGetMouseButton(minecraft.getWindow().handle(), button) == GLFW.GLFW_PRESS;
+                && GLFW.glfwGetMouseButton(GameCompat.window(), button) == GLFW.GLFW_PRESS;
     }
 
     @Override public void openScreen(ClientScreen screen) {

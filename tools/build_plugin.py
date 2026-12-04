@@ -34,8 +34,6 @@ def main():
     java = args.java_home/f'bin/java{suffix}' if args.java_home else f'java{suffix}'
     javac = args.java_home/f'bin/javac{suffix}' if args.java_home else f'javac{suffix}'
     jars = [*sorted((distribution/'lib').glob('*.jar')), *sorted((distribution/'lib/plugins').glob('*.jar'))]
-    # Kotlin DSL implementation jars are unnecessary for this Java API compilation; their
-    # manifests can reference optional Kotlin distribution artifacts absent from the install.
     compile_classpath = [jar for jar in jars if 'kotlin' not in jar.name]
     classes = compile_module(javac,'gradle-plugin',classpath=compile_classpath)
     metadata = ROOT/'gradle-plugin/build/plugin-metadata/META-INF/gradle-plugins'

@@ -1,0 +1,26 @@
+base { archivesName = 'agility-server-bridge' }
+configurations { remappingTools }
+dependencies {
+    compileOnly project(':api')
+    compileOnly files(project(':loader').layout.buildDirectory.dir('classes/java/main'))
+    compileOnly files(rootProject.layout.buildDirectory.file('minecraft/named-server-1.21.11.jar'))
+    compileOnly fileTree(rootProject.layout.buildDirectory.dir('minecraft/server-1.21.11/libraries')) { include '**/*.jar' }
+    remappingTools 'org.ow2.asm:asm:9.11'
+    remappingTools 'org.ow2.asm:asm-commons:9.11'
+}
+
+tasks.named('compileJava') { dependsOn ':minecraft-bridge:prepareGame', ':loader:classes' }
+tasks.register('reobfuscate', JavaExec) {
+    dependsOn 'classes', ':minecraft-bridge:prepareGame'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    classpath = files(rootProject.layout.buildDirectory.dir('game-tools')) + configurations.remappingTools
+    mainClass = 'dev.agility.tools.RemapTool'
+    args 'official', rootProject.file('.deps/minecraft-1.21.11-server-mappings.txt'),
+         rootProject.file('build/minecraft/server-1.21.11/versions/1.21.11/server-1.21.11.jar'),
+         layout.buildDirectory.dir('classes/java/main').get().asFile,
+         layout.buildDirectory.dir('classes/official').get().asFile, 'server'
+    inputs.files sourceSets.main.output.classesDirs
+    outputs.dir layout.buildDirectory.dir('classes/official')
+    doFirst { delete layout.buildDirectory.dir('classes/official') }
+}
+tasks.named('jar') { enabled = false }

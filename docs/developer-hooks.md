@@ -2,7 +2,7 @@
 
 Agility has its own small transformation API. It does not depend on Mixin or another loader. Register hooks in an optional **bootstrap entrypoint**, before Minecraft loads. Normal `AgilityMod.onInitialize` remains the place for client access and the UI API.
 
-Compile against `api/build/libs/agility-api-0.1.0.jar`; no ASM dependency is required for mods. Add this to `agility.mod.properties`:
+Compile against `api/build/libs/agility-api-0.2.0.jar`; no ASM dependency is required for mods. Add this to `agility.mod.properties`:
 
 ```properties
 bootstrap=example.MyBootstrap
@@ -30,7 +30,7 @@ The bundled example mod implements both bootstrap and normal entrypoints, and de
 
 ## Targeting and ordering
 
-- `client.tick` and `client.frame` resolve through the selected version adapter.
+- `client.tick` and `client.frame` resolve through the selected client adapter. On a dedicated server, `server.tick` resolves to `MinecraftServer.tickServer`. See [dedicated servers](server.md).
 - Other methods can use `new MethodTarget("runtime.binary.Class", "method", "(I)V")`. For readable Minecraft names, use the build-time remapper or Gradle plugin described below. The runtime consumes already-remapped bytecode/target aliases.
 - `HEAD` calls a `Runnable` before the method body. `RETURN` calls it before each normal return and preserves the existing return value. A return hook does not run when the method throws.
 - Developer hooks at each site execute by descending priority (default 1000). Equal priorities preserve resolved mod dependency order, then registration order. Priorities do not reorder mod initialization. Built-in hooks keep their adapter-defined placement and do not participate in the developer priority space.
@@ -40,11 +40,11 @@ The bundled example mod implements both bootstrap and normal entrypoints, and de
 
 ## Failure and performance behavior
 
-Startup validates all target bytes before Minecraft's main method runs. It rejects missing classes/methods, malformed descriptors and targets loaded during bootstrap. A `client.tick` HEAD callback can run before normal mod initialization; it must not assume `onInitialize` has completed. A mod bootstrap must not load or access Minecraft classes; the loader guards its core targets during this phase. Bootstrap has no `client()` API.
+Startup validates all target bytes before Minecraft's main method runs. It rejects missing classes/methods, malformed descriptors and targets loaded during bootstrap. A `client.tick` HEAD callback can run before normal mod initialization; it must not assume `onInitialize` has completed. A mod bootstrap must not load or access Minecraft classes; the loader guards its core targets during this phase. Bootstrap has no `client()` or `server()` API.
 
 An ordinary callback exception disables that hook and logs the failure. Later hooks still run. JVM errors are fatal. Hook callbacks run on the target method's thread and must handle any concurrency that method permits. The mod's thread context class loader is restored after each call.
 
-Observer dispatch uses a fixed callback array indexed directly by injected bytecode and creates no per-call event object. Cancellable injections allocate a context and boxed argument array; primitive argument/return modifications can allocate boxed values. Use them only where needed. Custom method hooks currently do **not** appear in `profile.json`; that report covers `ModContext` callbacks. Prefer the normal tick/frame/HUD/input/world API when it is sufficient. Method hooks can still create expensive work; the loader cannot automatically optimize arbitrary mod code.
+Observer dispatch uses a fixed callback array indexed directly by injected bytecode and creates no per-call event object. Cancellable injections allocate a context and boxed argument array; primitive argument/return modifications can allocate boxed values. Use them only where needed. Method hooks appear in `profile.json` under `hooks`, with the owning mod, target method, injection point, calls, sampled mean and maximum, p95 and p99, estimated total time and failures. Every call is counted; one call in `agility.hookProfileEvery` (default: `agility.profileEvery`, 64) is timed. Percentiles come from a log-scale histogram with buckets at most 25% wide. Sampling uses a thread-local random draw, so hooks on network or worker threads do not contend on shared state. On a desktop JVM an empty observer hook adds about 4 ns per call without timing and about 8 ns at the default sampling rate; `-Dagility.hookProfileEvery=0` keeps counting but disables timing. Prefer the normal tick/frame/HUD/input/world API when it is sufficient. Method hooks can still create expensive work; the loader cannot automatically optimize arbitrary mod code.
 
 ## Priorities and typed helpers
 
@@ -120,7 +120,7 @@ Startup still rejects missing/malformed targets and already-loaded classes befor
 
 ## Adapter coverage
 
-Only the official Minecraft **1.21.11 client** bridge is shipped. Named targets are available internally for bytecode tooling, but a named runtime bridge is not shipped and is explicitly rejected at launch. Listing an adapter or resolving an alias does not imply another game version has been ported.
+Bridges are shipped for Minecraft **1.21 to 1.21.11** and **26.1 to 26.3**, client and dedicated server. On 1.21.x, targets use obfuscated runtime names produced by the remapper, and those names differ between every 1.21.x release, so remap a mod once per version; on 26.3 the game ships readable names, so `agility.targets.properties` can name classes and methods directly. `client.tick`, `client.frame` and `server.tick` resolve on every supported version. Listing an adapter or resolving an alias does not imply another game version has been ported.
 
 ## Instruction sites, ordinals and local capture
 

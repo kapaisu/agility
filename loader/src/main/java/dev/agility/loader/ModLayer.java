@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.jar.JarFile;
 
-/** Namespace isolation, not a security sandbox. Each mod sees only its own and declared dependency classes. */
 final class ModLayer implements AutoCloseable {
     private final Map<String, IsolatedLoader> loaders = new LinkedHashMap<>();
 
@@ -95,7 +94,6 @@ final class ModLayer implements AutoCloseable {
         private final Map<String, IsolatedLoader> visible;
 
         IsolatedLoader(String id, Path jar, Set<String> own, List<IsolatedLoader> dependencies) throws IOException {
-            // Validate before opening a loader, so construction failures cannot leak its JAR handle.
             this(id, jar, own, dependencies, visibility(id, own, dependencies));
         }
 

@@ -10,5 +10,5 @@ import java.lang.annotation.Target;
 @Target({ElementType.METHOD, ElementType.TYPE})
 public @interface CallbackThread {
     Domain value();
-    enum Domain { CLIENT, RENDER, PACKET_METHOD, TARGET_METHOD, STARTUP }
+    enum Domain { CLIENT, RENDER, PACKET_METHOD, TARGET_METHOD, STARTUP, SERVER }
 }

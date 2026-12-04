@@ -28,7 +28,6 @@ import org.objectweb.asm.tree.analysis.BasicInterpreter;
 import org.objectweb.asm.tree.analysis.BasicValue;
 import org.objectweb.asm.tree.analysis.Frame;
 
-/** Instruction selection always uses original instructions. Analysis never loads target classes. */
 final class InstructionTransformer {
     record Spec(int id, String name, MethodTarget target, InjectionSite site, List<LocalCapture> locals,
                 boolean redirect, boolean capture, int priority) {}
@@ -289,13 +288,15 @@ final class InstructionTransformer {
                 (enclosing.access & Opcodes.ACC_INTERFACE) != 0);
     }
 
-    /** A protected operation across packages requires the original caller's receiver type. */
     private static boolean protectedReceiver(String enclosing, String owner, AbstractInsnNode instruction, java.util.Set<String> visited) {
         if (enclosing.equals(owner) || !visited.add(owner)) { return false; }
-        try (var resource = InstructionTransformer.class.getClassLoader().getResourceAsStream(owner + ".class")) {
+        Class<?> platform = platformClass(owner);
+        if (platform != null) { return protectedPlatformMember(enclosing, platform, instruction, new java.util.HashSet<>()); }
+        try {
+            byte[] resource = GameResources.read(InstructionTransformer.class.getClassLoader(), owner + ".class");
             if (resource == null) { return false; }
             ClassNode type = new ClassNode(Opcodes.ASM9);
-            new ClassReader(resource.readAllBytes()).accept(type, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            new ClassReader(resource).accept(type, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
             Integer access = null;
             if (instruction instanceof MethodInsnNode call) {
                 for (MethodNode method : type.methods) { if (method.name.equals(call.name) && method.desc.equals(call.desc)) { access = method.access; break; } }
@@ -311,6 +312,35 @@ final class InstructionTransformer {
             for (String parent : type.interfaces) { if (protectedReceiver(enclosing,parent,instruction,visited)) { return true; } }
             return false;
         } catch (java.io.IOException failure) { throw new IllegalArgumentException("Cannot inspect redirect member " + owner, failure); }
+    }
+
+    private static Class<?> platformClass(String owner) {
+        try { return Class.forName(owner.replace('/', '.'), false, ClassLoader.getPlatformClassLoader()); }
+        catch (ClassNotFoundException | LinkageError missing) { return null; }
+    }
+
+    private static boolean protectedPlatformMember(String enclosing, Class<?> type, AbstractInsnNode instruction,
+                                                   java.util.Set<Class<?>> visited) {
+        if (type == null || !visited.add(type)) { return false; }
+        Integer access = null;
+        if (instruction instanceof MethodInsnNode call) {
+            for (var method : type.getDeclaredMethods()) {
+                if (method.getName().equals(call.name) && Type.getMethodDescriptor(method).equals(call.desc)) { access = method.getModifiers(); break; }
+            }
+        } else {
+            FieldInsnNode field = (FieldInsnNode) instruction;
+            for (var member : type.getDeclaredFields()) {
+                if (member.getName().equals(field.name) && Type.getDescriptor(member.getType()).equals(field.desc)) { access = member.getModifiers(); break; }
+            }
+        }
+        if (access != null) {
+            String owner = type.getName().replace('.', '/');
+            return java.lang.reflect.Modifier.isProtected(access)
+                    && !enclosing.substring(0, Math.max(0, enclosing.lastIndexOf('/'))).equals(owner.substring(0, Math.max(0, owner.lastIndexOf('/'))));
+        }
+        if (protectedPlatformMember(enclosing, type.getSuperclass(), instruction, visited)) { return true; }
+        for (Class<?> parent : type.getInterfaces()) { if (protectedPlatformMember(enclosing, parent, instruction, visited)) { return true; } }
+        return false;
     }
 
     private static final class Uninitialized extends BasicValue {
@@ -372,7 +402,6 @@ final class InstructionTransformer {
         @Override protected Frame<BasicValue> newFrame(int locals, int stack) { return new CaptureFrame(locals, stack); }
         @Override protected Frame<BasicValue> newFrame(Frame<? extends BasicValue> source) { return new CaptureFrame(source); }
     }
-    /** Reference analysis with constructor initialization and conservative merges; no hierarchy loading. */
     private static final class CaptureInterpreter extends BasicInterpreter {
         CaptureInterpreter() { super(Opcodes.ASM9); }
         @Override public BasicValue newValue(Type type) {

@@ -2,26 +2,42 @@ base { archivesName = 'agility-loader' }
 
 dependencies {
     api project(':api')
-    implementation 'org.ow2.asm:asm:9.9.1'
-    implementation 'org.ow2.asm:asm-tree:9.9.1'
-    implementation 'org.ow2.asm:asm-analysis:9.9.1'
+    implementation 'org.ow2.asm:asm:9.11'
+    implementation 'org.ow2.asm:asm-tree:9.11'
+    implementation 'org.ow2.asm:asm-analysis:9.11'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.named('jar') {
-    dependsOn ':minecraft-bridge:reobfuscate'
+    dependsOn ':minecraft-bridge:reobfuscate', ':server-bridge:reobfuscate'
     manifest {
         attributes 'Premain-Class': 'dev.agility.loader.AgilityAgent',
+                   'Launcher-Agent-Class': 'dev.agility.loader.ServerLauncher',
                    'Main-Class': 'dev.agility.loader.Diagnostics',
                    'Implementation-Version': project.version
     }
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
     from project(':minecraft-bridge').layout.buildDirectory.dir('classes/official')
+    from project(':server-bridge').layout.buildDirectory.dir('classes/official')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class'
     from(rootProject.file('THIRD-PARTY-NOTICES.txt')) { into 'META-INF' }
 }
+
+tasks.register('serverJar', Jar) {
+    archiveBaseName = 'agility-server'
+    dependsOn 'jar'
+    from zipTree(tasks.named('jar').flatMap { it.archiveFile })
+    exclude 'META-INF/MANIFEST.MF'
+    manifest {
+        attributes 'Premain-Class': 'dev.agility.loader.AgilityAgent',
+                   'Launcher-Agent-Class': 'dev.agility.loader.ServerLauncher',
+                   'Main-Class': 'dev.agility.loader.ServerLauncher',
+                   'Implementation-Version': project.version
+    }
+}
+tasks.named('assemble') { dependsOn 'serverJar' }
 
 tasks.named('test') { useJUnitPlatform() }
 
@@ -47,7 +63,6 @@ tasks.register('smokeTest', JavaExec) {
 
 tasks.named('check') { dependsOn 'smokeTest' }
 
-// Optional: verifies the hook adapter against a locally supplied, unmodified client JAR.
 tasks.register('verifyMinecraft', JavaExec) {
     dependsOn 'testClasses'
     classpath = sourceSets.test.runtimeClasspath

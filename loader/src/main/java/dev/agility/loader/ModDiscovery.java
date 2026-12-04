@@ -1,5 +1,6 @@
 package dev.agility.loader;
 
+import dev.agility.api.Environment;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,13 +20,19 @@ final class ModDiscovery {
     }
 
     static List<ModDescriptor> discover(Path directory, String minecraft) throws IOException {
+        return discover(directory, minecraft, Environment.CLIENT);
+    }
+
+    static List<ModDescriptor> discover(Path directory, String minecraft, Environment side) throws IOException {
         Files.createDirectories(directory);
         List<ModDescriptor> mods = new ArrayList<>();
         try (var files = Files.list(directory)) {
             for (Path file : files.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".jar"))
                     .sorted().toList()) {
-                mods.add(ModDescriptor.read(file, minecraft));
+                ModDescriptor mod = ModDescriptor.read(file, minecraft);
+                if (mod.runsOn(side)) { mods.add(mod); }
+                else { System.out.println("[Agility] Skipping " + mod.environment() + " mod " + mod.id() + " on the " + side.name().toLowerCase(java.util.Locale.ROOT)); }
             }
         }
         return resolve(mods);

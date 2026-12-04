@@ -6,11 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-/** The only drawing backend; all widgets/layouts live in the independent Agility API. */
 public final class GameCanvas implements Canvas {
     private static final int[][] CORNERS = corners();
     private GuiGraphics graphics;
@@ -50,8 +47,7 @@ public final class GameCanvas implements Canvas {
         if (item.empty()) { return; }
         ItemStack stack = items.get(item);
         if (stack == null) {
-            var type = BuiltInRegistries.ITEM.getValue(Identifier.parse(item.id()));
-            stack = new ItemStack(type, item.count());
+            stack = new ItemStack(GameCompat.item(item.id()), item.count());
             stack.setDamageValue(item.damage());
             if (items.size() >= 16) { items.remove(items.keySet().iterator().next()); }
             items.put(item, stack);

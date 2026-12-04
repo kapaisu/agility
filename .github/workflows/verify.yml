@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -32,9 +32,9 @@ jobs:
       - name: Build standalone mod using Gradle
         run: gradle --no-daemon -p examples/hello-agility build
       - name: Verify release checksums
-        run: python3 tools/release.py --verify build/releases/0.1.0
+        run: python3 tools/release.py --verify build/releases/0.2.0
       - uses: actions/upload-artifact@v7
         with:
           name: agility-release-candidate
-          path: build/releases/0.1.0/
+          path: build/releases/0.2.0/
           if-no-files-found: error

@@ -1,17 +1,15 @@
 # Agility release candidate
 
-Agility 0.1.0 has a separate client release target for every released Minecraft Java 1.21.x and 26.x patch, using Java 21 and Java 25 respectively
+Agility 0.2.0 targets Minecraft 1.21 to 1.21.11 (Java 21) and 26.1 to 26.3 (Java 25), on the client and the dedicated server.
 It is a candidate for an initial public release. It is not a claim that every
 launcher, operating system or gameplay path has been validated.
 
-See [release targets and GitHub publication](releases.md) for version-specific builds
-
 ## Build the distribution
 
-With Java 21, Python 3.11+ and an installed Gradle 9.8.0 distribution:
+With Java 25, Python 3.11+ and an installed Gradle 9.8.0 distribution:
 
 ```sh
-python3 tools/release.py --java-home /usr/lib/jvm/java-21-openjdk
+python3 tools/release.py --java-home /usr/lib/jvm/java-25-openjdk
 ```
 
 Use your own JDK path. Add `--gradle-home /path/to/gradle-9.8.0` if Gradle is not
@@ -21,7 +19,7 @@ test and verifies transformed classes against the pinned official Minecraft
 client with `-Xverify:all`. It then compiles the Gradle plugin and packages the
 release. It does not open a game window or use Microsoft account credentials.
 
-The normal output directory is `build/releases/0.1.0`. Existing release
+The normal output directory is `build/releases/0.2.0`. Existing release
 directories are not overwritten. Use `--output` to select another location.
 
 `--skip-build` requires an unchanged verification record from
@@ -30,16 +28,16 @@ A normal build without real-client verification cannot pass this gate.
 
 ## Artifacts
 
-- `agility-0.1.0-runtime.zip`: the standalone loader, Python installer and notices.
+- `agility-0.2.0-runtime.zip`: the standalone loader, Python installer, dedicated server launcher and notices.
   This package installs no example or HUD mods and requires no checkout.
-- `agility-0.1.0-sdk.zip`: API sources, local development tooling, the Gradle
+- `agility-0.2.0-sdk.zip`: API sources, local development tooling, the Gradle
   plugin, documentation and the standalone mod project. The SDK prepares its
   own verified named-game workspace on first use. Loader and Minecraft bridge
-  implementation sources are excluded. Development tooling and API sources
-  remain covered by the proprietary license.
-- `agility-0.1.0-maven.zip`: a static Maven repository containing the API,
+  implementation sources are excluded; they are in the main repository under the
+  Agility Proprietary License 1.0.
+- `agility-0.2.0-maven.zip`: a static Maven repository containing the API,
   API sources, Javadocs, loader, plugin implementation and plugin marker POM.
-- Separate API, API sources, API Javadocs, loader and plugin JARs.
+- Separate API, API sources, API Javadocs, loader, server launcher and plugin JARs.
 - `release.json`: supported versions, license, verification provenance,
   SHA-256 artifact hashes and outstanding validation.
 - `SHA256SUMS`: checksums for every artifact and the release manifest.
@@ -47,7 +45,7 @@ A normal build without real-client verification cannot pass this gate.
 Verify an extracted release directory with:
 
 ```sh
-python3 tools/release.py --verify build/releases/0.1.0
+python3 tools/release.py --verify build/releases/0.2.0
 ```
 
 Checksums detect file changes. They are not a publisher identity signature.
@@ -55,7 +53,7 @@ No signing key, hosting account or Maven namespace ownership is configured here.
 
 ## Install the runtime
 
-Extract the runtime ZIP. Launch the matching vanilla Minecraft version once in the official
+Extract the runtime ZIP. Launch the vanilla version once in the official
 launcher, then use Python 3.11 or later:
 
 ```sh
@@ -82,7 +80,7 @@ repositories {
     maven { url = uri('/absolute/path/to/extracted/maven-repository') }
 }
 dependencies {
-    compileOnly 'dev.agility:agility-api:0.1.0'
+    compileOnly 'dev.agility:agility-api:0.2.0'
 }
 ```
 
@@ -111,7 +109,7 @@ The license requests the same credit for independent inspiration, without
 claiming ownership of ideas or functional behavior. See `LICENSE` for the exact
 terms and `THIRD-PARTY-NOTICES.txt` for bundled components.
 
-## Validation before a stable release
+## Validation still required before a stable release
 
 Bytecode verification does not establish gameplay stability. Complete these
 desktop checks before describing the candidate as stable:

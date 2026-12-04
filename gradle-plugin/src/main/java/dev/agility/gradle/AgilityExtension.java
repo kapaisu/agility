@@ -15,4 +15,7 @@ public abstract class AgilityExtension {
     public abstract DirectoryProperty getRunDirectory();
     public abstract Property<Integer> getDebugPort();
     public abstract Property<Boolean> getDebugSuspend();
+    public abstract Property<String> getEnvironment();
+    public abstract Property<Boolean> getAcceptEula();
+    public abstract DirectoryProperty getServerDirectory();
 }

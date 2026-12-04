@@ -23,7 +23,6 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 
-/** Build-time only: official Mojang mappings, named compilation, then bridge-only reobfuscation. */
 public final class RemapTool {
     private final Map<String, String> classes = new HashMap<>();
     private final Map<String, String> inverseClasses = new HashMap<>();
@@ -180,9 +179,11 @@ public final class RemapTool {
     }
 
     public static void main(String[] arguments) throws IOException {
-        if (arguments.length != 5 || (!arguments[0].equals("named") && !arguments[0].equals("official"))) {
-            throw new IllegalArgumentException("named|official mappings.txt client.jar input output");
+        if (arguments.length < 5 || arguments.length > 6 || (!arguments[0].equals("named") && !arguments[0].equals("official"))
+                || (arguments.length == 6 && !arguments[5].equals("client") && !arguments[5].equals("server"))) {
+            throw new IllegalArgumentException("named|official mappings.txt game.jar input output [client|server]");
         }
+        String side = arguments.length == 6 ? arguments[5] : "client";
         boolean toOfficial = arguments[0].equals("official");
         RemapTool tool = new RemapTool(Path.of(arguments[1]), toOfficial);
         try (JarFile game = new JarFile(arguments[2])) {
@@ -219,7 +220,7 @@ public final class RemapTool {
                     } else if (name.equals("agility.targets.properties")) { bytes = tool.targets(bytes); }
                     else if (name.equals("agility.mod.properties")) {
                         Properties descriptor = new Properties(); descriptor.load(new ByteArrayInputStream(bytes));
-                        descriptor.setProperty("namespace", "official"); bytes = properties(descriptor);
+                        descriptor.setProperty("namespace", "official"); descriptor.setProperty("mappings", side); bytes = properties(descriptor);
                     }
                     if (remapped.putIfAbsent(name, bytes) != null) { throw new IOException("Remap output collision: " + name); }
                 }

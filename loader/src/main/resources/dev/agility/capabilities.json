@@ -1,14 +1,49 @@
 {
   "schema": 1,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minecraft": {
     "versions": [
-      "1.21.11"
+      "1.21",
+      "1.21.1",
+      "1.21.2",
+      "1.21.3",
+      "1.21.4",
+      "1.21.5",
+      "1.21.6",
+      "1.21.7",
+      "1.21.8",
+      "1.21.9",
+      "1.21.10",
+      "1.21.11",
+      "26.1",
+      "26.1.1",
+      "26.1.2",
+      "26.2",
+      "26.3"
     ],
     "environments": [
-      "client"
+      "client",
+      "server"
     ],
-    "java": 21
+    "java": {
+      "1.21": 21,
+      "1.21.1": 21,
+      "1.21.2": 21,
+      "1.21.3": 21,
+      "1.21.4": 21,
+      "1.21.5": 21,
+      "1.21.6": 21,
+      "1.21.7": 21,
+      "1.21.8": 21,
+      "1.21.9": 21,
+      "1.21.10": 21,
+      "1.21.11": 21,
+      "26.1": 25,
+      "26.1.1": 25,
+      "26.1.2": 25,
+      "26.2": 25,
+      "26.3": 25
+    }
   },
   "runtime": {
     "independentLoader": true,
@@ -41,7 +76,7 @@
       "instructionRedirects": true,
       "localCaptureMode": "explicit JVM slots with type-checked writeback; validated against data flow and existing stack maps",
       "siteSemantics": "selected against original class bytes before built-in adapter transformations",
-      "runtimeCostDiagnostics": "compatibility.json reports per-hook estimated allocation/dispatch costs; method hooks are not included in profile.json",
+      "runtimeCostDiagnostics": "compatibility.json reports per-hook estimated costs; profile.json reports per-hook calls, sampled mean, max, p95, p99, estimated total and failures",
       "redirectKinds": [
         "INVOKESTATIC",
         "INVOKEVIRTUAL",
@@ -61,20 +96,39 @@
       "world-presence",
       "packet",
       "world-render-entry",
-      "entity-submit-entry"
+      "entity-submit-entry",
+      "server-tick",
+      "player-join",
+      "player-leave",
+      "server-stopping",
+      "command"
     ],
     "threading": {
       "clientAccess": "checked",
       "renderDispatch": "checked",
       "packetCallbacks": "packet method's caller; may be concurrent",
-      "clientScheduler": "bounded FIFO; futures; next tick entry; mod class-loader scope"
+      "clientScheduler": "bounded FIFO; futures; cooperative 2 ms per-tick budget (agility.clientTaskBudgetMillis); at least one task per tick; mod class-loader scope",
+      "serverAccess": "checked",
+      "serverScheduler": "bounded FIFO; futures; cooperative 5 ms per-tick budget (agility.serverTaskBudgetMillis); at least one task per tick; mod class-loader scope"
+    },
+    "server": {
+      "launcher": "java -jar agility-server-<version>.jar nogui",
+      "bundle": "unpacks the official server.jar into versions/ and libraries/ with SHA-256 checks, like the vanilla bundler",
+      "modEnvironments": [
+        "server",
+        "*"
+      ],
+      "commands": "literal with optional greedy string arguments; permission levels 0-4; failures reported to the sender",
+      "methodAliases": [
+        "server.tick"
+      ]
     }
   },
   "externalDevelopmentTools": {
     "remapping": {
       "path": "tools/remap_mod.py",
       "input": "Mojang named",
-      "output": "official runtime",
+      "output": "official runtime, client or server mappings",
       "includesTargetAliases": true
     },
     "gradlePlugin": {
@@ -85,14 +139,17 @@
         "generateAgilityDescriptor",
         "remapAgilityJar",
         "runClient",
-        "debugClient"
+        "debugClient",
+        "runServer",
+        "debugServer"
       ],
       "status": "release candidate; SDK and Maven packaging available; full Gradle execution requires desktop validation"
     },
     "apiReference": "build/docs/api/index.html",
     "standaloneExample": "examples/hello-agility",
     "apiCompatibilityBaseline": "api/compatibility/api-1.json",
-    "launcherIntegration": "docs/launcher-integration.md"
+    "developmentServer": "tools/dev_server.py",
+    "serverExample": "example-server-mod"
   },
   "benchmarking": {
     "comparisonHarness": "tools/compare_loaders.py",

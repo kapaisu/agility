@@ -1,6 +1,5 @@
 package dev.agility.loader;
 
-/** Runs in a separate JVM with the packaged agent and the packaged example mod. */
 public final class AgentSmoke {
     private AgentSmoke() {}
 

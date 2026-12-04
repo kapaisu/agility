@@ -9,7 +9,6 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.jar.JarFile;
 
-/** Repeated transformation cost for one real class, not gameplay or a cross-loader comparison. */
 public final class TransformationBenchmark {
     private TransformationBenchmark() {}
     public static void main(String[] arguments) throws Exception {
@@ -25,7 +24,6 @@ public final class TransformationBenchmark {
         StringBuilder report = new StringBuilder("{\"schema\":1,\"workload\":\"transform original Minecraft 1.21.11 gfj once per sample\",\"originalBytes\":")
                 .append(original.length).append(",\"warmup\":100,\"samples\":200,\"cases\":{");
         HookRegistry[] cases = {observer, instruction}; String[] names = {"method-return-observer", "instruction-tail-observer"};
-        // Interleave cases to reduce simple run-order/JIT bias, without treating this as a JMH result.
         for (int index = 0; index < 100; index++) { for (HookRegistry hooks : cases) { hooks.transform(original); } }
         long[][] elapsed = new long[cases.length][200]; int[] sizes = new int[cases.length];
         for (int sample = 0; sample < 200; sample++) {

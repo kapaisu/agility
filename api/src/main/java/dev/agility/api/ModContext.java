@@ -10,13 +10,16 @@ import dev.agility.api.event.WorldRenderEvent;
 import dev.agility.api.event.EntityRenderEvent;
 
 /**
- * Register callbacks on the client thread; execution affinity is annotated per callback. Callback names must be unique within a mod.
+ * Register callbacks on the game thread: the client thread, or the server thread on a dedicated server.
+ * Execution affinity is annotated per callback. Callback names must be unique within a mod.
  * Register work only as frequently as necessary; gameplay work is never automatically throttled.
  */
 public interface ModContext {
     String modId();
 
-    /** First runs after intervalTicks ticks, then once per interval. No catch-up bursts. */
+    default Environment environment() { return Environment.CLIENT; }
+
+    /** First runs after intervalTicks game ticks, then once per interval. No catch-up bursts. */
     @CallbackThread(CallbackThread.Domain.CLIENT)
     Subscription everyTicks(String name, int intervalTicks, TickCallback callback);
 
@@ -55,5 +58,32 @@ public interface ModContext {
     @CallbackThread(CallbackThread.Domain.RENDER)
     default Subscription onEntityRender(String name, EventCallback<EntityRenderEvent> callback) {
         throw new UnsupportedOperationException("Entity rendering events are unavailable in this host");
+    }
+
+    default ServerAccess server() {
+        throw new UnsupportedOperationException("Server access is only available on a dedicated server");
+    }
+    default dev.agility.api.thread.ServerScheduler serverScheduler() {
+        throw new UnsupportedOperationException("Server scheduling is only available on a dedicated server");
+    }
+    @CallbackThread(CallbackThread.Domain.SERVER)
+    default Subscription onPlayerJoin(String name, PlayerCallback callback) {
+        throw new UnsupportedOperationException("Player events are only available on a dedicated server");
+    }
+    @CallbackThread(CallbackThread.Domain.SERVER)
+    default Subscription onPlayerLeave(String name, PlayerCallback callback) {
+        throw new UnsupportedOperationException("Player events are only available on a dedicated server");
+    }
+    @CallbackThread(CallbackThread.Domain.SERVER)
+    default Subscription onServerStopping(String name, Runnable callback) {
+        throw new UnsupportedOperationException("Server lifecycle events are only available on a dedicated server");
+    }
+    @CallbackThread(CallbackThread.Domain.SERVER)
+    default Subscription registerCommand(String name, int permissionLevel, CommandCallback callback) {
+        throw new UnsupportedOperationException("Commands are only available on a dedicated server");
+    }
+    @CallbackThread(CallbackThread.Domain.SERVER)
+    default Subscription registerCommand(String name, CommandCallback callback) {
+        return registerCommand(name, 0, callback);
     }
 }

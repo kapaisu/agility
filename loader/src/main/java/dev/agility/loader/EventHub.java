@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Snapshot listener dispatch. Packet methods may execute concurrently with the client thread. */
 final class EventHub {
     @FunctionalInterface interface Handler<T> { boolean handle(T event) throws Exception; }
     final Channel<PacketEvent> packets = new Channel<>("packet");
@@ -67,8 +66,8 @@ final class EventHub {
         private final Channel<T> channel;
         private final String mod;
         private final String name;
-        private final ClassLoader scope;
-        private final Handler<T> callback;
+        private volatile ClassLoader scope;
+        private volatile Handler<T> callback;
         private final AtomicBoolean active = new AtomicBoolean(true);
         private final AtomicLong calls = new AtomicLong(), failures = new AtomicLong(), samples = new AtomicLong();
         private final AtomicLong nanos = new AtomicLong(), maximum = new AtomicLong();
@@ -76,17 +75,19 @@ final class EventHub {
             this.channel = channel; this.mod = mod; this.name = name; this.scope = scope; this.callback = callback;
         }
         boolean invoke(T event) {
-            if (!active.get()) { return false; }
+            Handler<T> handler = callback;
+            ClassLoader context = scope;
+            if (handler == null || !active.get()) { return false; }
             long call = calls.getAndIncrement();
             boolean sampled = sampleEvery > 0 && call % sampleEvery == 0;
             long started = sampled ? System.nanoTime() : 0;
             Thread thread = Thread.currentThread(); ClassLoader previous = thread.getContextClassLoader();
-            if (scope != null && scope != previous) { thread.setContextClassLoader(scope); }
-            try { return callback.handle(event); }
+            if (context != null && context != previous) { thread.setContextClassLoader(context); }
+            try { return handler.handle(event); }
             catch (Exception exception) {
                 failures.incrementAndGet();
                 if (active.compareAndSet(true, false)) {
-                    channel.remove(this);
+                    release();
                     System.err.println("[Agility] Disabled failing event callback " + mod + "/" + name);
                     exception.printStackTrace(System.err);
                 }
@@ -106,6 +107,12 @@ final class EventHub {
             return result;
         }
         @Override public boolean isActive() { return active.get(); }
-        @Override public void close() { if (active.compareAndSet(true, false)) { channel.remove(this); } }
+        @Override public void close() { if (active.compareAndSet(true, false)) { release(); } }
+
+        private void release() {
+            channel.remove(this);
+            callback = null;
+            scope = null;
+        }
     }
 }

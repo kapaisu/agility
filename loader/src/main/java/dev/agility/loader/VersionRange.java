@@ -4,7 +4,6 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Comparators separated by spaces are AND; || separates alternatives. */
 final class VersionRange {
     private record Bound(String operator, Version version) {
         boolean matches(Version candidate) {
@@ -63,7 +62,6 @@ final class VersionRange {
 
     boolean matches(Version version) {
         for (List<Bound> clause : alternatives) {
-            // A prerelease is opt-in for its release tuple, including in an otherwise broad range.
             if (!version.prerelease().isEmpty() && clause.stream().noneMatch(bound ->
                     !bound.version.prerelease().isEmpty() && bound.version.sameRelease(version))) { continue; }
             if (clause.stream().allMatch(bound -> bound.matches(version))) { return true; }

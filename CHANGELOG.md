@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.2.0
+
+- Cancelled packet and render listeners and disabled commands release their callbacks. Only their
+  counters stay, for `profile.json`, so a mod's cancelled code and data can be garbage collected.
+- Minecraft 1.21 to 1.21.10 and 26.1 to 26.2 support, client and dedicated server, alongside 1.21.11 and 26.3.
+  Adapters are generated from the official mappings by `tools/adapters.py`. Before 1.21.5 the
+  entity render event carries the `Entity` itself, and before 1.21.9 its camera state is null and
+  its collector is a `MultiBufferSource`.
+- The loader's bundled ASM is relocated to `dev.agility.asm`, because Minecraft 1.21.2 to 1.21.10
+  put an older ASM on the game class path that would otherwise shadow it.
+- Minecraft 26.3 support alongside 1.21.11, on the client and the dedicated server. One loader JAR
+  detects the game version and loads the matching adapter and bridge. Key codes, actions and
+  modifiers on 26.3 are translated back to the GLFW values in `Keys`.
+- ASM 9.11, so the loader can read Java 25 class files.
+- Dedicated server support: `agility-server.jar` unpacks and verifies the official
+  server bundle and starts it with Agility in the same JVM.
+- Server API: `ServerAccess`, player join and leave events, server stopping, commands with permission
+  levels and a server-thread scheduler. Packet events and method hooks work on the server.
+- Mod descriptors accept `environment=server` and `environment=*`. Mods for the other side are skipped.
+- Server remapping with `remap_mod.py --server`, `runServer` and `debugServer` Gradle tasks and
+  `tools/dev_server.py`.
+- Example server mod and a live verification that starts a real server, joins it with a headless
+  client and checks events, commands, reload and shutdown.
+- Method hooks are profiled: calls, sampled mean, maximum, p95 and p99, estimated total time,
+  failures, owning mod, target and injection point in `profile.json`.
+- Client and server task queues run under a cooperative per-tick time budget (2 ms client, 5 ms
+  server, configurable) and report depth, deferrals, overruns and execution time.
+- Faster launches: the agent no longer re-verifies Minecraft's signed JAR to read its version and hook
+  targets, and reuses validated bytecode when the class loads (agent startup about 350 ms to 120 ms).
+- Fixed redirect hooks failing on Java 25 and newer, where ASM could not read the JDK's class files.
+- One loader JAR now serves every supported version, replacing the separate per-version builds.
+
 ## 0.1.0 release candidate
 
 - Independent Minecraft 1.21.11 client loader with dependency-aware mod loading.

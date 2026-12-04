@@ -15,7 +15,6 @@ import java.util.HashSet;
 import java.util.Set;
 import org.objectweb.asm.Type;
 
-/** Lazy handles: creating an accessor/invoker during bootstrap never loads its target. */
 final class MemberAccess {
     private MemberAccess() {}
 

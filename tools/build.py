@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Build, test and verify the Agility loader and public API with a JDK."""
+"""Build and test with a JDK directly, for environments where Gradle cannot open sockets."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -11,11 +13,12 @@ import sys
 import urllib.request
 import zipfile
 
-from project import ROOT, VERSION, MINECRAFT, source_digest
-ASM_SHA256 = "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd"
-ASM_COMMONS_SHA256 = "c2319e014ce7199f2b7f7d56d6bb991863168c3f4b6cd6c9f542a4937ef7ef88"
-ASM_TREE_SHA256 = "0f3555096b720b820bbacab0b515589bee0200bee099bda14c561738ae837ba1"
-ASM_ANALYSIS_SHA256 = "6260bffc8ec008dd1b713702c7994e2c94d188a3da5bef9e87278a16df6a7522"
+from project import ROOT, VERSION, MINECRAFT, MINECRAFT_VERSIONS, GAME_VERSIONS, source_digest
+ASM_VERSION = "9.11"
+ASM_SHA256 = "5fe3b469b8646e5bc53a897840952d63b712d4923d2a7a26aebc585f1fec7676"
+ASM_COMMONS_SHA256 = "fcff37e6a0227a9f5ee81a7c07f51249307fa15889b56a359ae6f773c164c22b"
+ASM_TREE_SHA256 = "da8ad24d0bf7efb0674a906f59a7d441692b641718371f3bce6762b191a169fd"
+ASM_ANALYSIS_SHA256 = "a1421c20978ca0a330f241b17923a751a23fb1c9423fda1aba7591bb086b01d8"
 ANNOTATIONS_SHA256 = "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297"
 JUNIT_SHA256 = "b016ef6b1c3454d6d7c2c88ce081dabf289699686af6622d6e4e2e1b54b4a2fc"
 
@@ -47,13 +50,17 @@ def dependency(group, name, version, digest=None):
     return local
 
 
-def compile_module(javac, module, source_set="main", classpath=()):
-    destination = ROOT / module / "build/classes/java" / source_set
+def compile_module(javac, module, source_set="main", classpath=(), release=21, output=None, overlays=()):
+    destination = ROOT / module / "build/classes/java" / (output or source_set)
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
-    sources = sorted((ROOT / module / f"src/{source_set}/java").rglob("*.java"))
-    command = [javac, "--release", "21", "-encoding", "UTF-8", "-proc:none", "-Xlint:all", "-Werror", "-d", destination]
+    base = ROOT / module / f"src/{source_set}/java"
+    files = {path.relative_to(base): path for path in base.rglob("*.java")}
+    for replacement in (ROOT / module / f"src/{name}/java" for name in overlays):
+        files |= {path.relative_to(replacement): path for path in replacement.rglob("*.java")}
+    sources = [files[name] for name in sorted(files)]
+    command = [javac, "--release", str(release), "-encoding", "UTF-8", "-proc:none", "-Xlint:all", "-Werror", "-d", destination]
     if classpath:
         command.extend(["-cp", os.pathsep.join(map(str, classpath))])
     run(*command, *sources)
@@ -63,7 +70,7 @@ def compile_module(javac, module, source_set="main", classpath=()):
     return destination
 
 
-def package(module, name, classes, bundled=(), agent=False, extra_dirs=(), premain=None):
+def package(module, name, classes, bundled=(), agent=False, extra_dirs=(), premain=None, main_class="dev.agility.loader.Diagnostics"):
     destination = ROOT / module / "build/libs" / f"{name}-{VERSION}.jar"
     destination.parent.mkdir(parents=True, exist_ok=True)
     entries = {}
@@ -71,7 +78,8 @@ def package(module, name, classes, bundled=(), agent=False, extra_dirs=(), prema
     if agent:
         manifest += f"Premain-Class: {premain or 'dev.agility.loader.AgilityAgent'}\r\n"
         if premain is None:
-            manifest += "Main-Class: dev.agility.loader.Diagnostics\r\n"
+            manifest += "Launcher-Agent-Class: dev.agility.loader.ServerLauncher\r\n"
+            manifest += f"Main-Class: {main_class}\r\n"
     for notice in ("LICENSE", "ATTRIBUTION.txt"):
         entries[f"META-INF/{notice}"] = (ROOT / notice).read_bytes()
     entries["META-INF/MANIFEST.MF"] = (manifest + "\r\n").encode()
@@ -98,65 +106,145 @@ def package(module, name, classes, bundled=(), agent=False, extra_dirs=(), prema
     return destination
 
 
-def game_workspace(java, javac, asm, commons, game_jar=None, minecraft_version=MINECRAFT):
-    sys.path.insert(0, str(ROOT))
-    from tools.game_runtime import Downloader, Installation, allowed, matches, safe_path
-    from targets import target
-    selected = target(minecraft_version)
-    installation = Installation(ROOT / ".deps/game")
-    downloader = Downloader()
-    manifest = installation.cache / f"versions/{minecraft_version}/{minecraft_version}.json"
-    downloader.fetch({"url": selected["metadataUrl"], "sha1": selected["metadataSha1"]}, manifest,
-                     [source / f"versions/{minecraft_version}/{minecraft_version}.json" for source in installation.sources])
-    metadata = json.loads(manifest.read_text())
-    if metadata["id"] != minecraft_version or metadata["javaVersion"]["majorVersion"] != selected["java"]:
-        raise RuntimeError("Minecraft metadata disagrees with the pinned target")
-    client_spec = metadata["downloads"]["client"]
-    client = ROOT / f".deps/minecraft-{minecraft_version}-client.jar"
-    candidates = [installation.cache / f"versions/{minecraft_version}/client.jar"]
-    candidates += [source / f"versions/{minecraft_version}/{minecraft_version}.jar" for source in installation.sources]
-    candidates += [source / f"libraries/com/mojang/minecraft/{minecraft_version}/minecraft-{minecraft_version}-client.jar" for source in installation.sources]
-    if game_jar:
-        if not matches(game_jar, client_spec):
-            raise RuntimeError(f"The supplied Minecraft JAR must be an unmodified {minecraft_version} client")
-        candidates.insert(0, game_jar)
-    downloader.fetch(client_spec, client, candidates)
-    mappings = ROOT / f".deps/minecraft-{minecraft_version}-mappings.txt"
-    if "client_mappings" in metadata["downloads"]:
-        downloader.fetch(metadata["downloads"]["client_mappings"], mappings)
-    else:
-        mappings.write_text("", encoding="utf-8")
-    libraries = []
-    for library in metadata["libraries"]:
-        spec = library.get("downloads", {}).get("artifact")
-        if allowed(library.get("rules")) and spec:
-            destination = safe_path(installation.cache / "compile-libraries" / minecraft_version, spec["path"])
-            downloader.fetch(spec, destination, [installation.cache / "libraries" / spec["path"], *[source / "libraries" / spec["path"] for source in installation.sources]])
-            libraries.append(destination)
+@dataclass
+class Game:
+    version: str
+    client: Path
+    libraries: list
+    server: Path
+    server_libraries: list
+    bundle: Path
+    mappings: Path | None = None
+    server_mappings: Path | None = None
+    named_client: Path | None = None
+    named_server: Path | None = None
+
+
+def remap_tools(javac, asm, commons):
     tool_classes = ROOT / "build/game-tools"
     tool_classes.mkdir(parents=True, exist_ok=True)
-    tools = os.pathsep.join(map(str, [tool_classes, asm, commons]))
-    source = ROOT / "tools/java/dev/agility/tools/RemapTool.java"
-    run(javac, "--release", "21", "-Xlint:all", "-Werror", "-cp", os.pathsep.join(map(str, [asm, commons])), "-d", tool_classes,
-        source, ROOT / "tools/java/dev/agility/tools/RelocateTool.java")
-    named = ROOT / f"build/minecraft/named-{minecraft_version}.jar"
-    named.parent.mkdir(parents=True, exist_ok=True)
-    marker = named.with_suffix(".key")
-    key = hashlib.sha256(source.read_bytes() + client_spec["sha1"].encode()).hexdigest()
-    if not named.is_file() or not marker.exists() or marker.read_text() != key:
-        if "client_mappings" in metadata["downloads"]:
-            run(java, "-cp", tools, "dev.agility.tools.RemapTool", "named", mappings, client, client, named)
-        else:
-            shutil.copyfile(client, named)
+    sources = [ROOT / f"tools/java/dev/agility/tools/{name}.java" for name in ("RemapTool", "Relocate")]
+    run(javac, "--release", "21", "-Xlint:all", "-Werror", "-cp", os.pathsep.join(map(str, [asm, commons])), "-d", tool_classes, *sources)
+    return os.pathsep.join(map(str, [tool_classes, asm, commons]))
+
+
+def unpack_server(bundle, destination):
+    with zipfile.ZipFile(bundle) as archive:
+        rows = {}
+        for listing in ("versions", "libraries"):
+            rows[listing] = [line.split("\t") for line in archive.read(f"META-INF/{listing}.list").decode().splitlines() if line.strip()]
+        outputs = {}
+        for listing, entries in rows.items():
+            for digest, _, path in entries:
+                target = (destination / listing / path).resolve()
+                if not target.is_relative_to(destination.resolve()):
+                    raise RuntimeError(f"Unsafe server bundle path: {path}")
+                if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+                    data = archive.read(f"META-INF/{listing}/{path}")
+                    if hashlib.sha256(data).hexdigest() != digest:
+                        raise RuntimeError(f"Checksum mismatch in server bundle: {path}")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+                outputs.setdefault(listing, []).append(target)
+    return outputs["versions"][0], outputs["libraries"]
+
+
+def write_classpath(version, side, jars):
+    target = ROOT / f"build/minecraft/{version}-{side}.classpath"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("".join(f"{Path(jar).resolve()}\n" for jar in jars), encoding="utf-8")
+
+
+def named(java, tools, version, side, mappings, jar):
+    target = ROOT / f"build/minecraft/named-{'server-' if side == 'server' else ''}{version}.jar"
+    marker = target.with_suffix(".key")
+    key = hashlib.sha256((ROOT / "tools/java/dev/agility/tools/RemapTool.java").read_bytes()).hexdigest()
+    if not target.is_file() or not marker.exists() or marker.read_text() != key:
+        run(java, "-cp", tools, "dev.agility.tools.RemapTool", "named", mappings, jar, jar, target)
         marker.write_text(key)
-    return named, libraries, tools, mappings, client
+    return target
+
+
+def workspace(version, java, tools, game_jar=None):
+    sys.path.insert(0, str(ROOT))
+    from tools.game_runtime import Downloader, Installation, allowed, matches
+    installation = Installation(ROOT / ".deps/game")
+    downloader = Downloader()
+    sha1 = GAME_VERSIONS[version]["manifest"]
+    manifest = installation.cache / f"versions/{version}/{version}.json"
+    downloader.fetch({"sha1": sha1, "url": f"https://piston-meta.mojang.com/v1/packages/{sha1}/{version}.json"}, manifest,
+                     [source / f"versions/{version}/{version}.json" for source in installation.sources])
+    metadata = json.loads(manifest.read_text())
+    downloads = metadata["downloads"]
+    client = ROOT / f".deps/minecraft-{version}-client.jar"
+    candidates = [installation.cache / f"versions/{version}/client.jar"]
+    candidates += [source / f"versions/{version}/{version}.jar" for source in installation.sources]
+    if game_jar:
+        if not matches(game_jar, downloads["client"]):
+            raise RuntimeError(f"The supplied Minecraft JAR must be an unmodified {version} client")
+        candidates.insert(0, game_jar)
+    downloader.fetch(downloads["client"], client, candidates)
+    libraries = []
+    for library in metadata["libraries"]:
+        if allowed(library.get("rules")) and not library["name"].split(":")[-1].startswith("natives"):
+            spec = library["downloads"]["artifact"]
+            target = installation.cache / "libraries" / spec["path"]
+            downloader.fetch(spec, target, [source / "libraries" / spec["path"] for source in installation.sources])
+            libraries.append(target)
+    bundle = ROOT / f".deps/minecraft-{version}-server.jar"
+    downloader.fetch(downloads["server"], bundle)
+    server, server_libraries = unpack_server(bundle, ROOT / f"build/minecraft/server-{version}")
+    game = Game(version, client, libraries, server, server_libraries, bundle, named_client=client, named_server=server)
+    if "client_mappings" in downloads:
+        game.mappings = ROOT / f".deps/minecraft-{version}-mappings.txt"
+        downloader.fetch(downloads["client_mappings"], game.mappings)
+        game.server_mappings = ROOT / f".deps/minecraft-{version}-server-mappings.txt"
+        downloader.fetch(downloads["server_mappings"], game.server_mappings)
+        game.named_client = named(java, tools, version, "client", game.mappings, client)
+        game.named_server = named(java, tools, version, "server", game.server_mappings, server)
+    write_classpath(version, "client", [game.named_client, *libraries])
+    write_classpath(version, "server", [game.named_server, *server_libraries])
+    return game
+
+
+BRIDGES_RESOURCE = "META-INF/agility/bridges"
+ASM_PACKAGE = "dev/agility/asm/"
+
+
+def relocate(java, tools, module, inputs):
+    destination = ROOT / module / "build/classes/relocated"
+    if destination.exists():
+        shutil.rmtree(destination)
+    run(java, "-cp", tools, "dev.agility.tools.Relocate", "org/objectweb/asm/", ASM_PACKAGE, destination, *inputs)
+    return destination
+
+
+def bridge_jar(version, directories):
+    destination = ROOT / "loader/build/bridges" / BRIDGES_RESOURCE / f"{version}.jar"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    entries = {}
+    for directory in directories:
+        for path in sorted(directory.rglob("*.class")):
+            name = path.relative_to(directory).as_posix()
+            if name in entries:
+                raise RuntimeError(f"Duplicate bridge class {name} for Minecraft {version}")
+            entries[name] = path.read_bytes()
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, data in sorted(entries.items()):
+            entry = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.external_attr = 0o644 << 16
+            archive.writestr(entry, data)
+    return destination
+
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--java-home", type=Path, default=os.environ.get("JAVA_HOME"))
-    parser.add_argument("--minecraft-jar", type=Path, help="Also verify genuine Minecraft client bytecode")
+    parser.add_argument("--minecraft-jar", type=Path, help=f"Also verify genuine Minecraft {MINECRAFT} bytecode")
     parser.add_argument("--verify-minecraft", action="store_true", help="Verify and link the pinned official client after building")
+    parser.add_argument("--verify-server", action="store_true", help="Also start a real dedicated server with the example server mod")
     parser.add_argument("--benchmark", action="store_true", help="Also run the scheduler microbenchmark")
     parser.add_argument("--prepare-game", action="store_true", help="Only prepare the named compile-time Minecraft workspace")
     args = parser.parse_args()
@@ -166,9 +254,10 @@ def main():
     suffix = ".exe" if os.name == "nt" else ""
     java = args.java_home / "bin" / f"java{suffix}" if args.java_home else f"java{suffix}"
     javac = args.java_home / "bin" / f"javac{suffix}" if args.java_home else f"javac{suffix}"
-    asm = dependency("org.ow2.asm", "asm", "9.9.1", ASM_SHA256)
-    commons = dependency("org.ow2.asm", "asm-commons", "9.9.1", ASM_COMMONS_SHA256)
-    named_game, libraries, game_tools, mappings, client = game_workspace(java, javac, asm, commons, args.minecraft_jar)
+    asm = dependency("org.ow2.asm", "asm", ASM_VERSION, ASM_SHA256)
+    commons = dependency("org.ow2.asm", "asm-commons", ASM_VERSION, ASM_COMMONS_SHA256)
+    game_tools = remap_tools(javac, asm, commons)
+    games = [workspace(version, java, game_tools, args.minecraft_jar if version == MINECRAFT else None) for version in MINECRAFT_VERSIONS]
     if args.prepare_game:
         return
     junit = dependency("org.junit.platform", "junit-platform-console-standalone", "1.11.4", JUNIT_SHA256)
@@ -181,23 +270,44 @@ def main():
     run(Path(javac).with_name(f"javadoc{suffix}"), "-quiet", "-Werror", "-notimestamp", "-Xdoclint:all,-missing",
         "-d", ROOT / "build/docs/api", "-sourcepath", ROOT / "api/src/main/java", "-subpackages", "dev.agility.api")
     run(sys.executable, ROOT / "tools/build_site_reference.py")
-    tree = dependency("org.ow2.asm", "asm-tree", "9.9.1", ASM_TREE_SHA256)
-    analysis = dependency("org.ow2.asm", "asm-analysis", "9.9.1", ASM_ANALYSIS_SHA256)
+    tree = dependency("org.ow2.asm", "asm-tree", ASM_VERSION, ASM_TREE_SHA256)
+    analysis = dependency("org.ow2.asm", "asm-analysis", ASM_VERSION, ASM_ANALYSIS_SHA256)
     loader_asm = [asm, tree, analysis]
     loader = compile_module(javac, "loader", classpath=[api, *loader_asm])
     annotations = dependency("org.jetbrains", "annotations", "26.0.2", ANNOTATIONS_SHA256)
-    bridge = compile_module(javac, "minecraft-bridge", classpath=[api, loader, named_game, annotations, *libraries])
-    remapped_bridge = ROOT / "minecraft-bridge/build/classes/official"
-    if remapped_bridge.exists():
-        shutil.rmtree(remapped_bridge)
-    run(java, "-cp", game_tools, "dev.agility.tools.RemapTool", "official", mappings, client, bridge, remapped_bridge)
-    relocated_loader = ROOT / "loader/build/classes/relocated"
-    run(java, "-cp", game_tools, "dev.agility.tools.RelocateTool", relocated_loader, loader, *loader_asm)
-    agent = package("loader", "agility-loader", relocated_loader, bundled=[api_jar], agent=True, extra_dirs=[remapped_bridge])
+    staging = ROOT / "loader/build/bridges"
+    if staging.exists():
+        shutil.rmtree(staging)
+
+    def bridge(game):
+        overlays, release = GAME_VERSIONS[game.version]["bridge"], GAME_VERSIONS[game.version]["java"]
+        sides = [("minecraft-bridge", "client", [game.named_client, annotations, *game.libraries], game.mappings, game.client),
+                 ("server-bridge", "server", [game.named_server, *game.server_libraries], game.server_mappings, game.server)]
+        directories = []
+        for module, side, classpath, side_mappings, jar in sides:
+            classes = compile_module(javac, module, classpath=[api, loader, *classpath], release=release, output=game.version, overlays=overlays)
+            if side_mappings:
+                official = ROOT / module / f"build/classes/official/{game.version}"
+                if official.exists():
+                    shutil.rmtree(official)
+                run(java, "-cp", game_tools, "dev.agility.tools.RemapTool", "official", side_mappings, jar, classes, official, side)
+                classes = official
+            directories.append(classes)
+        bridge_jar(game.version, directories)
+
+    with ThreadPoolExecutor(max(1, min(len(games), (os.cpu_count() or 2) // 2))) as pool:
+        list(pool.map(bridge, games))
+    bridges = [staging]
+    runtime = relocate(java, game_tools, "loader", [loader, *loader_asm])
+    agent = package("loader", "agility-loader", runtime, bundled=[api_jar], agent=True, extra_dirs=bridges)
+    server_launcher = package("loader", "agility-server", runtime, bundled=[api_jar], agent=True, extra_dirs=bridges,
+                              main_class="dev.agility.loader.ServerLauncher")
     example = compile_module(javac, "example-mod", classpath=[api])
     example_jar = package("example-mod", "agility-example", example)
+    server_example = compile_module(javac, "example-server-mod", classpath=[api])
+    server_example_jar = package("example-server-mod", "agility-example-server", server_example)
     probe = compile_module(javac, "benchmark-agent", classpath=[asm])
-    package("benchmark-agent", "agility-benchmark-agent", probe, bundled=[asm], agent=True,
+    package("benchmark-agent", "agility-benchmark-agent", relocate(java, game_tools, "benchmark-agent", [probe, asm]), agent=True,
             premain="dev.agility.benchmark.StartupProbe")
     tests = compile_module(javac, "loader", "test", [api, loader, *loader_asm, junit])
     classpath = os.pathsep.join(map(str, [tests, api, loader, *loader_asm]))
@@ -208,6 +318,7 @@ def main():
     mods = smoke / "agility/mods"
     mods.mkdir(parents=True)
     shutil.copy2(example_jar, mods)
+    shutil.copy2(server_example_jar, mods)
     run(java, f"-javaagent:{agent}", f"-Dagility.gameDir={smoke}", "-Dagility.profileEvery=1",
         "-cp", tests, "dev.agility.loader.AgentSmoke")
     report = json.loads((smoke / "agility/profile.json").read_text())
@@ -217,25 +328,39 @@ def main():
     if callback["mod"] != "agility_example" or callback["calls"] != 5 or callback["samples"] != 5:
         raise RuntimeError(f"Example mod was not scheduled correctly: {callback}")
     if args.minecraft_jar or args.verify_minecraft:
-        run(java, "-cp", classpath, "dev.agility.loader.MinecraftVerifier", client.resolve())
-        link_run = ROOT / "loader/build/real-link-run"
-        link_mods = link_run / "agility/mods"
-        if link_run.exists():
-            shutil.rmtree(link_run)
-        link_mods.mkdir(parents=True)
-        shutil.copy2(example_jar, link_mods)
-        # Actual client before the test fixture; verify bytecode and bridge links without game initialization.
-        link_classpath = os.pathsep.join(map(str, [*loader_asm, client, *libraries, tests]))
-        run(java, "-Xverify:all", "-Dagility.verifyAdvancedHooks=true", f"-javaagent:{agent}", f"-Dagility.gameDir={link_run}",
-            "-cp", link_classpath, "dev.agility.loader.RealClientLinkCheck")
+        for game in games:
+            version = game.version
+            run(java, "-cp", classpath, "dev.agility.loader.MinecraftVerifier", game.client.resolve(), version, "client")
+            run(java, "-cp", classpath, "dev.agility.loader.MinecraftVerifier", game.server.resolve(), version, "server")
+            link_run = ROOT / f"loader/build/real-link-run-{version}"
+            if link_run.exists():
+                shutil.rmtree(link_run)
+            (link_run / "agility/mods").mkdir(parents=True)
+            shutil.copy2(example_jar, link_run / "agility/mods")
+            link_classpath = os.pathsep.join(map(str, [*loader_asm, game.client, *game.libraries, tests]))
+            run(java, "-Xverify:all", "-Dagility.verifyAdvancedHooks=true", f"-javaagent:{agent}", f"-Dagility.gameDir={link_run}",
+                "-cp", link_classpath, "dev.agility.loader.RealClientLinkCheck")
+            server_link_run = ROOT / f"loader/build/real-server-link-run-{version}"
+            if server_link_run.exists():
+                shutil.rmtree(server_link_run)
+            (server_link_run / "agility/mods").mkdir(parents=True)
+            shutil.copy2(server_example_jar, server_link_run / "agility/mods")
+            server_classpath = os.pathsep.join(map(str, [*loader_asm, game.server, *game.server_libraries, tests]))
+            run(java, "-Xverify:all", f"-javaagent:{agent}", f"-Dagility.gameDir={server_link_run}",
+                "-cp", server_classpath, "dev.agility.loader.RealServerLinkCheck")
+    if args.verify_server:
+        for game in games:
+            run(sys.executable, ROOT / "tools/server_smoke.py", "--java", java, "--server-jar", game.bundle,
+                "--launcher", server_launcher, "--mod", server_example_jar, "--directory", ROOT / f"build/server-run-{game.version}")
     run(sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_*.py")
     if args.benchmark:
         run(java, "-cp", classpath, "dev.agility.loader.SchedulerBenchmark", "64")
-    artifacts = [api_jar, agent, example_jar]
+    artifacts = [api_jar, agent, server_launcher, example_jar, server_example_jar]
     verification.write_text(json.dumps({
-        "schema": 1, "version": VERSION, "minecraft": MINECRAFT,
+        "schema": 1, "version": VERSION, "minecraft": MINECRAFT_VERSIONS,
         "sourceSha256": source_digest(),
         "minecraftVerified": bool(args.minecraft_jar or args.verify_minecraft),
+        "serverVerified": bool(args.verify_server),
         "checks": ["java-tests", "python-tests", "api-compatibility", "packaged-agent-smoke", "javadoc"],
         "artifacts": {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in artifacts},
     }, indent=2) + "\n", encoding="utf-8")

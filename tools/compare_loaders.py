@@ -11,12 +11,16 @@ import statistics
 import subprocess
 import time
 
+from project import VERSION
+
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "[AGILITY_BENCH_READY] "
 FRAME_MARKER = "[AGILITY_BENCH_FRAMES] "
 TARGETS = {
     "official": ("gsd", "a", "(Lgir;IIF)V"),
     "intermediary": ("net.minecraft.class_442", "method_25394", "(Lnet/minecraft/class_332;IIF)V"),
+    "26.3": ("net.minecraft.client.gui.screens.TitleScreen", "extractRenderState",
+             "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"),
 }
 
 
@@ -117,7 +121,7 @@ def main():
         parser.error("Require runs >= 1, warmups >= 0, and 0 <= settle < timeout")
     if not 0 <= args.frames <= 100000 or not 0 <= args.frame_warmup <= 100000:
         parser.error("frames and frame-warmup must be 0..100000")
-    probe = ROOT / "benchmark-agent/build/libs/agility-benchmark-agent-0.1.0.jar"
+    probe = ROOT / f"benchmark-agent/build/libs/agility-benchmark-agent-{VERSION}.jar"
     if not probe.is_file():
         parser.error("Build Agility first to create the independent benchmark probe")
     config = json.loads(args.config.read_text())

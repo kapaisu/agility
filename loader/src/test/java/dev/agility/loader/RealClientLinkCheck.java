@@ -12,60 +12,78 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
-/** Optional JVM verification of the real transformed client; does not initialize Minecraft or open a window. */
 public final class RealClientLinkCheck {
     private RealClientLinkCheck() {}
 
     public static void main(String[] arguments) throws Exception {
-        Class<?> client = Class.forName("gfj", false, ClassLoader.getSystemClassLoader());
-        if (client.getDeclaredMethods().length < 100) {
-            throw new IllegalStateException("Expected the genuine Minecraft client, not the smoke fixture");
-        }
-        for (String name : new String[]{"gfi", "giq", "gsd", "wu", "hoh", "hwo", "dev.agility.bridge.GameClient", "dev.agility.bridge.GameCanvas",
-                "dev.agility.bridge.GameScreen", "dev.agility.bridge.GameHooks"}) {
-            Class<?> type = Class.forName(name, false, ClassLoader.getSystemClassLoader());
-            System.out.println("JVM verified and linked " + name + " (" + type.getDeclaredMethods().length + " methods)");
-        }
-        checkBridgeReferences();
-        System.out.println("JVM verified all Minecraft hooks and Agility's UI bridge without initializing the game");
+        String version = AgilityAgent.minecraftVersion();
+        GameAdapter adapter = AdapterRegistry.select(version, dev.agility.api.Environment.CLIENT, "official");
+        linkTargets(adapter, "dev.agility.bridge.GameClient", "dev.agility.bridge.GameCanvas", "dev.agility.bridge.GameScreen", "dev.agility.bridge.GameHooks");
+        checkBridgeReferences(version, "dev/agility/bridge/", "dev/agility/bridge/server/");
+        System.out.println("JVM verified all Minecraft " + version + " client hooks and Agility's UI bridge without initializing the game");
     }
 
-    static void checkBridgeReferences() throws Exception {
+    static void linkTargets(GameAdapter adapter, String... bridges) throws Exception {
+        ClassLoader system = ClassLoader.getSystemClassLoader();
+        if (Class.forName(adapter.entryClass().replace('/', '.'), false, system).getDeclaredMethods().length < 100) {
+            throw new IllegalStateException("Expected the genuine Minecraft game, not the smoke fixture");
+        }
+        java.util.List<String> names = new java.util.ArrayList<>(adapter.targets().stream().map(name -> name.replace('/', '.')).toList());
+        names.addAll(java.util.List.of(bridges));
+        for (String name : names) {
+            Class<?> type = Class.forName(name, false, system);
+            System.out.println("JVM verified and linked " + name + " (" + type.getDeclaredMethods().length + " methods)");
+        }
+    }
+
+    static void checkBridgeReferences(String version, String prefix, String excluded) throws Exception {
         Set<String> checked = new HashSet<>();
         Path agent = Path.of(AgilityAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        java.util.Map<String, byte[]> classes = new java.util.TreeMap<>();
         try (JarFile jar = new JarFile(agent.toFile())) {
-            for (var entry : jar.stream().filter(item -> item.getName().startsWith("dev/agility/bridge/") && item.getName().endsWith(".class")).toList()) {
-                try (var input = jar.getInputStream(entry)) {
-                    new ClassReader(input).accept(new ClassVisitor(Opcodes.ASM9) {
-                        @Override public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                            return new MethodVisitor(Opcodes.ASM9) {
-                                @Override public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean isInterface) {
-                                    String key = owner + "." + name + desc;
-                                    if (!checked.add(key)) { return; }
-                                    try {
-                                        Class<?> type = Class.forName(owner.replace('/', '.'), false, ClassLoader.getSystemClassLoader());
-                                        if (name.equals("<init>")) {
-                                            for (Constructor<?> constructor : type.getDeclaredConstructors()) {
-                                                if (Type.getConstructorDescriptor(constructor).equals(desc)) { return; }
-                                            }
-                                        } else if (hasMethod(type, name, desc, new HashSet<>())) { return; }
-                                    } catch (ClassNotFoundException exception) { throw new IllegalStateException(key, exception); }
-                                    throw new IllegalStateException("Unresolved bridge method: " + key);
-                                }
-
-                                @Override public void visitFieldInsn(int opcode, String owner, String name, String desc) {
-                                    String key = owner + "." + name + ":" + desc;
-                                    if (!checked.add(key)) { return; }
-                                    try {
-                                        Class<?> type = Class.forName(owner.replace('/', '.'), false, ClassLoader.getSystemClassLoader());
-                                        if (hasField(type, name, desc)) { return; }
-                                    } catch (ClassNotFoundException exception) { throw new IllegalStateException(key, exception); }
-                                    throw new IllegalStateException("Unresolved bridge field: " + key);
-                                }
-                            };
-                        }
-                    }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            var nested = jar.getJarEntry(Bridges.RESOURCE + version + ".jar");
+            if (nested == null) { throw new IllegalStateException("The loader has no bridge for Minecraft " + version); }
+            try (var bridge = new java.util.jar.JarInputStream(jar.getInputStream(nested))) {
+                for (var entry = bridge.getNextJarEntry(); entry != null; entry = bridge.getNextJarEntry()) {
+                    String name = entry.getName();
+                    if (name.startsWith(prefix) && (excluded == null || !name.startsWith(excluded)) && name.endsWith(".class")) {
+                        classes.put(name, bridge.readAllBytes());
+                    }
                 }
+            }
+        }
+        if (classes.isEmpty()) { throw new IllegalStateException("No bridge classes under " + prefix + " for Minecraft " + version); }
+        for (byte[] bytes : classes.values()) {
+            try (var input = new java.io.ByteArrayInputStream(bytes)) {
+                new ClassReader(input).accept(new ClassVisitor(Opcodes.ASM9) {
+                    @Override public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                        return new MethodVisitor(Opcodes.ASM9) {
+                            @Override public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean isInterface) {
+                                String key = owner + "." + name + desc;
+                                if (!checked.add(key)) { return; }
+                                try {
+                                    Class<?> type = Class.forName(owner.replace('/', '.'), false, ClassLoader.getSystemClassLoader());
+                                    if (name.equals("<init>")) {
+                                        for (Constructor<?> constructor : type.getDeclaredConstructors()) {
+                                            if (Type.getConstructorDescriptor(constructor).equals(desc)) { return; }
+                                        }
+                                    } else if (hasMethod(type, name, desc, new HashSet<>())) { return; }
+                                } catch (ClassNotFoundException exception) { throw new IllegalStateException(key, exception); }
+                                throw new IllegalStateException("Unresolved bridge method: " + key);
+                            }
+
+                            @Override public void visitFieldInsn(int opcode, String owner, String name, String desc) {
+                                String key = owner + "." + name + ":" + desc;
+                                if (!checked.add(key)) { return; }
+                                try {
+                                    Class<?> type = Class.forName(owner.replace('/', '.'), false, ClassLoader.getSystemClassLoader());
+                                    if (hasField(type, name, desc)) { return; }
+                                } catch (ClassNotFoundException exception) { throw new IllegalStateException(key, exception); }
+                                throw new IllegalStateException("Unresolved bridge field: " + key);
+                            }
+                        };
+                    }
+                }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
             }
         }
         System.out.println("Resolved " + checked.size() + " bridge field/method references against actual runtime classes");

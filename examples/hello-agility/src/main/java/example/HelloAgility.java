@@ -5,7 +5,6 @@ import dev.agility.api.ModContext;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Standalone mod project: demonstrate sparse updates and an explicit background/client handoff. */
 public final class HelloAgility implements AgilityMod {
     private volatile String message = "Hello from Agility";
     @Override public void onInitialize(ModContext context) {

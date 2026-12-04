@@ -37,6 +37,21 @@ class EventHubTest {
         assertThrows(IllegalArgumentException.class, () -> context.afterFrame("second", () -> {}));
     }
 
+    @Test void cancelledListenersReleaseTheirCallbacks() throws Exception {
+        Engine engine = new Engine(1);
+        List<java.lang.ref.WeakReference<Object>> references = new ArrayList<>();
+        hold(engine.context("events"), references).close();
+        for (int attempt = 0; attempt < 50 && references.get(0).get() != null; attempt++) { System.gc(); Thread.sleep(10); }
+        assertNull(references.get(0).get());
+        assertTrue(engine.report().contains("\"name\": \"held\""));
+    }
+
+    private static dev.agility.api.Subscription hold(dev.agility.api.ModContext context, List<java.lang.ref.WeakReference<Object>> references) {
+        Object captured = new Object();
+        references.add(new java.lang.ref.WeakReference<>(captured));
+        return context.onPacket("held", event -> captured.hashCode() == 0);
+    }
+
     @Test void concurrentNetworkDispatchHasAccurateCountsAndRestoresThreadContext() throws Exception {
         Engine engine = new Engine(1);
         ClassLoader scope = new ClassLoader(getClass().getClassLoader()) {};

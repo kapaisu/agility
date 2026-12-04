@@ -2,7 +2,6 @@ package dev.agility.loader;
 
 import java.lang.management.ManagementFactory;
 
-/** A diagnostic microbenchmark, not an FPS or power benchmark. Results depend on JVM and hardware. */
 public final class SchedulerBenchmark {
     private SchedulerBenchmark() {}
 

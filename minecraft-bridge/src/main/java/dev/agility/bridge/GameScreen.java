@@ -8,7 +8,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Thin host adapter only. Agility owns every visible widget and its interaction rules. */
 final class GameScreen extends Screen {
     final ClientScreen delegate;
     final Screen previous;

@@ -9,10 +9,10 @@ import org.objectweb.asm.Label;
 import java.util.List;
 import java.util.Properties;
 import java.io.IOException;
+import dev.agility.api.Environment;
 import dev.agility.api.transform.MethodTarget;
 
-/** Explicit, version-pinned adapter. Never guess names on an unsupported game version. */
-final class MinecraftAdapter {
+final class MinecraftAdapter implements GameAdapter {
     static final String VERSION = AdapterRegistry.DEFAULT_VERSION;
     static final String HOOKS = "dev/agility/loader/ClientHooks";
     final String clientClass;
@@ -35,7 +35,7 @@ final class MinecraftAdapter {
         clientClass = symbol("client");
         tickMethod = symbol("tick");
         frameMethod = symbol("frame");
-        events = new EventAdapter(mappings, namespace);
+        events = new EventAdapter(mappings, namespace, false);
         var classes = new java.util.ArrayList<>(List.of(clientClass, symbol("keyboard"), symbol("hud"), symbol("title")));
         classes.addAll(events.targets());
         targets = List.copyOf(classes);
@@ -46,7 +46,10 @@ final class MinecraftAdapter {
         catch (IOException exception) { throw new IllegalStateException(exception); }
     }
 
-    String version() { return version; }
+    @Override public String version() { return version; }
+    @Override public Environment environment() { return Environment.CLIENT; }
+    @Override public String entryClass() { return clientClass; }
+    @Override public boolean hasAlias(String alias) { return alias.equals("client.tick") || alias.equals("client.frame"); }
 
     private String symbol(String key) {
         String value = mappings.getProperty(namespace + "." + key);
@@ -54,7 +57,7 @@ final class MinecraftAdapter {
         return value;
     }
 
-    MethodTarget method(String alias) {
+    @Override public MethodTarget method(String alias) {
         return switch (alias) {
             case "client.tick" -> new MethodTarget(clientClass.replace('/', '.'), tickMethod, "()V");
             case "client.frame" -> new MethodTarget(clientClass.replace('/', '.'), frameMethod, "(Z)V");
@@ -62,7 +65,7 @@ final class MinecraftAdapter {
         };
     }
 
-    byte[] transform(byte[] original) {
+    @Override public byte[] transform(byte[] original) {
         ClassReader reader = new ClassReader(original);
         if (events.targets().contains(reader.getClassName())) { return events.transform(original); }
         if (!reader.getClassName().equals(clientClass)) { return transformUi(reader); }
@@ -104,7 +107,7 @@ final class MinecraftAdapter {
         return writer.toByteArray();
     }
 
-    List<String> targets() {
+    @Override public List<String> targets() {
         return targets;
     }
 
@@ -113,8 +116,7 @@ final class MinecraftAdapter {
         String owner = reader.getClassName();
         if (!targets().contains(owner)) { throw new IllegalArgumentException("Unsupported Minecraft hook class: " + owner); }
         String graphics = symbol("graphics");
-        String font = symbol("font");
-        String keyEvent = mappings.getProperty(namespace + ".keyEvent", "");
+        String keyEvent = mappings.getProperty(namespace + ".keyEvent");
         String delta = symbol("delta");
         String bridge = "dev/agility/bridge/GameHooks";
         ClassWriter writer = new ClassWriter(reader, 0);
@@ -128,14 +130,13 @@ final class MinecraftAdapter {
                     return new MethodVisitor(Opcodes.ASM9, delegate) {
                         @Override public void visitCode() {
                             super.visitCode();
-                            if (symbol("keyPressFormat").equals("raw")) {
-                                super.visitVarInsn(Opcodes.LLOAD, 1);
-                                for (int slot = 3; slot <= 6; slot++) { super.visitVarInsn(Opcodes.ILOAD, slot); }
-                                super.visitMethodInsn(Opcodes.INVOKESTATIC, bridge, "key", "(JIIII)Z", false);
-                            } else {
+                            if (keyEvent != null) {
                                 super.visitVarInsn(Opcodes.ALOAD, 4);
                                 super.visitVarInsn(Opcodes.ILOAD, 3);
                                 super.visitMethodInsn(Opcodes.INVOKESTATIC, bridge, "key", "(L" + keyEvent + ";I)Z", false);
+                            } else {
+                                for (int slot = 3; slot <= 6; slot++) { super.visitVarInsn(Opcodes.ILOAD, slot); }
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOKS, "key", "(IIII)Z", false);
                             }
                             Label proceed = new Label();
                             super.visitJumpInsn(Opcodes.IFEQ, proceed);
@@ -143,11 +144,11 @@ final class MinecraftAdapter {
                             super.visitLabel(proceed);
                             super.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
                         }
-                        @Override public void visitMaxs(int stack, int locals) { super.visitMaxs(Math.max(2, stack), locals); }
+                        @Override public void visitMaxs(int stack, int locals) { super.visitMaxs(Math.max(4, stack), locals); }
                     };
                 }
                 if (owner.equals(symbol("hud"))
-                        && name.equals(symbol("hudRender")) && desc.equals(symbol("hudRenderDescriptor"))) {
+                        && name.equals(symbol("render")) && desc.equals("(L" + graphics + ";L" + delta + ";)V")) {
                     found[0]++;
                     return new MethodVisitor(Opcodes.ASM9, delegate) {
                         @Override public void visitCode() {
@@ -157,7 +158,6 @@ final class MinecraftAdapter {
                         }
                         @Override public void visitInsn(int opcode) {
                             if (opcode == Opcodes.RETURN) {
-                                // Mojang can mark argument locals dead at return; use the entry-captured context.
                                 super.visitMethodInsn(Opcodes.INVOKESTATIC, bridge, "hud", "()V", false);
                             }
                             super.visitInsn(opcode);
@@ -166,7 +166,7 @@ final class MinecraftAdapter {
                     };
                 }
                 if (owner.equals(symbol("title"))
-                        && name.equals(symbol("titleRender")) && desc.equals(symbol("titleRenderDescriptor"))) {
+                        && name.equals(symbol("render")) && desc.equals("(L" + graphics + ";IIF)V")) {
                     return new MethodVisitor(Opcodes.ASM9, delegate) {
                         @Override public void visitMethodInsn(int opcode, String calledOwner, String method, String descriptor, boolean isInterface) {
                             String drawDesc = symbol("drawStringDescriptor");

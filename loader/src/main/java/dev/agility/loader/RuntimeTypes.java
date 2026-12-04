@@ -2,7 +2,6 @@ package dev.agility.loader;
 
 import org.objectweb.asm.Type;
 
-/** Runtime-only value checks. Never resolve Minecraft classes while registering a hook. */
 final class RuntimeTypes {
     private RuntimeTypes() {}
 

@@ -1,6 +1,5 @@
 package dev.agility.loader;
 
-/** Title screen branding is loader behavior, independent of installed mods. */
 public final class Branding {
     private Branding() {}
 

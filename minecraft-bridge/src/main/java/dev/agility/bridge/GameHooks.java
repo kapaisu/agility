@@ -9,7 +9,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 
-/** Typed injection endpoints, reobfuscated at build time using official Mojang mappings. */
 public final class GameHooks {
     private static final GameCanvas HUD = new GameCanvas();
     private GameHooks() {}

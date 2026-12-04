@@ -34,7 +34,6 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
-/** Ordered transformations preserving existing frames; no game class loading during transformation. */
 final class HookRegistry {
     private enum Kind { OBSERVER, INJECTION, ARGUMENT, RETURN_VALUE, SITE, CAPTURE, REDIRECT }
     private record Hook(String name, MethodTarget target, HookPoint point, Kind kind, int argument, int priority,
@@ -43,11 +42,24 @@ final class HookRegistry {
     private final Set<String> names = new HashSet<>();
     private final Set<String> targets = new HashSet<>();
     private final Thread owner = Thread.currentThread();
+    private final int sampleEvery;
     private boolean frozen;
 
-    void bootstrap(List<ModDescriptor> mods, ModLayer layer, MinecraftAdapter adapter) throws IOException {
+    HookRegistry() { this(0); }
+
+    HookRegistry(int sampleEvery) {
+        if (sampleEvery < 0) { throw new IllegalArgumentException("Hook sampling must be >= 0"); }
+        this.sampleEvery = sampleEvery;
+    }
+
+    void bootstrap(List<ModDescriptor> mods, ModLayer layer, GameAdapter adapter) throws IOException {
+        String side = adapter.environment().name().toLowerCase(java.util.Locale.ROOT);
         for (ModDescriptor mod : mods) {
             if (mod.bootstrap().isEmpty()) { continue; }
+            if (!mod.mappings().isEmpty() && !mod.mappings().equals(side)) {
+                throw new IOException(mod.id() + " was remapped with " + mod.mappings() + " mappings and cannot hook the " + side
+                        + "; build a separate " + side + " JAR");
+            }
             Thread thread = Thread.currentThread();
             ClassLoader previous = thread.getContextClassLoader();
             try {
@@ -64,7 +76,7 @@ final class HookRegistry {
                     @Override public String modId() { return mod.id(); }
                     @Override public String minecraftVersion() { return adapter.version(); }
                     @Override public MethodTarget resolveMethod(String alias) {
-                        if (alias.equals("client.tick") || alias.equals("client.frame")) { return adapter.method(alias); }
+                        if (adapter.hasAlias(alias)) { return adapter.method(alias); }
                         return mapped.method(alias);
                     }
                     @Override public FieldTarget resolveField(String alias) { return mapped.field(alias); }
@@ -117,7 +129,7 @@ final class HookRegistry {
     void register(String name, MethodTarget target, HookPoint point, HookOrder order, Runnable callback) {
         Objects.requireNonNull(callback, "callback");
         add(name, target, point, Kind.OBSERVER, -1, order,
-                new MethodHooks.Dispatch(new Observer(name, callback), null, null));
+                new MethodHooks.Dispatch(new Observer(name, new HookMetric(sampleEvery), callback), null, null));
     }
 
     void registerInjection(String name, MethodTarget target, InjectionCallback callback) {
@@ -128,7 +140,7 @@ final class HookRegistry {
         Objects.requireNonNull(callback, "callback");
         validate(target);
         add(name, target, HookPoint.HEAD, Kind.INJECTION, -1, order,
-                new MethodHooks.Dispatch(null, null, new Injection(name, callback, Type.getReturnType(target.descriptor()))));
+                new MethodHooks.Dispatch(null, null, new Injection(name, new HookMetric(sampleEvery), callback, Type.getReturnType(target.descriptor()))));
     }
 
     void registerArgument(String name, MethodTarget target, int index, ValueModifier callback) {
@@ -141,7 +153,7 @@ final class HookRegistry {
         Type[] arguments = Type.getArgumentTypes(target.descriptor());
         if (index < 0 || index >= arguments.length) { throw new IllegalArgumentException("Argument index out of range: " + index); }
         add(name, target, HookPoint.HEAD, Kind.ARGUMENT, index, order,
-                new MethodHooks.Dispatch(null, new Modifier(name, callback, arguments[index]), null));
+                new MethodHooks.Dispatch(null, new Modifier(name, new HookMetric(sampleEvery), callback, arguments[index]), null));
     }
 
     void registerReturn(String name, MethodTarget target, ValueModifier callback) {
@@ -154,13 +166,13 @@ final class HookRegistry {
         Type result = Type.getReturnType(target.descriptor());
         if (result.getSort() == Type.VOID) { throw new IllegalArgumentException("Cannot modify a void return"); }
         add(name, target, HookPoint.RETURN, Kind.RETURN_VALUE, -1, order,
-                new MethodHooks.Dispatch(null, new Modifier(name, callback, result), null));
+                new MethodHooks.Dispatch(null, new Modifier(name, new HookMetric(sampleEvery), callback, result), null));
     }
 
     void registerSite(String name, MethodTarget target, InjectionSite site, HookOrder order, Runnable callback) {
         Objects.requireNonNull(callback);
         addSite(name, target, site, Kind.SITE, List.of(), order,
-                new MethodHooks.Dispatch(new Observer(name, callback), null, null));
+                new MethodHooks.Dispatch(new Observer(name, new HookMetric(sampleEvery), callback), null, null));
     }
 
     void registerCapture(String name, MethodTarget target, InjectionSite site, List<LocalCapture> locals,
@@ -170,7 +182,7 @@ final class HookRegistry {
             throw new IllegalArgumentException("Duplicate captured slot");
         }
         addSite(name, target, site, Kind.CAPTURE, locals, order,
-                new MethodHooks.Dispatch(null, null, null, new Capture(name, callback), null));
+                new MethodHooks.Dispatch(null, null, null, new Capture(name, new HookMetric(sampleEvery), callback), null));
     }
 
     void registerRedirect(String name, MethodTarget target, InjectionSite site, HookOrder order, RedirectCallback callback) {
@@ -182,7 +194,7 @@ final class HookRegistry {
         Type result = site.kind() == InjectionSite.Kind.INVOKE ? Type.getReturnType(site.method().descriptor())
                 : site.operation() == InjectionSite.FieldOperation.WRITE ? Type.VOID_TYPE : Type.getType(site.field().descriptor());
         addSite(name, target, site, Kind.REDIRECT, List.of(), order,
-                new MethodHooks.Dispatch(null, null, null, null, new Redirect(name, callback, result)));
+                new MethodHooks.Dispatch(null, null, null, null, new Redirect(name, new HookMetric(sampleEvery), callback, result)));
     }
 
     private void addSite(String name, MethodTarget target, InjectionSite site, Kind kind, List<LocalCapture> locals,
@@ -223,6 +235,28 @@ final class HookRegistry {
     Set<String> targets() { return Set.copyOf(targets); }
     boolean targets(String internalName) { return targets.contains(internalName); }
     int size() { return hooks.size(); }
+
+    record HookProfile(String mod, String name, String kind, String target, String point, boolean active, HookMetric.Snapshot metric) {}
+
+    List<HookProfile> profiles() {
+        List<HookProfile> result = new ArrayList<>(hooks.size());
+        for (Hook hook : hooks) {
+            Scoped scoped = scoped(hook.dispatch);
+            int slash = hook.name.indexOf('/');
+            String target = hook.target.className() + "." + hook.target.methodName() + hook.target.descriptor();
+            String point = hook.site == null ? hook.point.name() : hook.site.toString();
+            result.add(new HookProfile(slash < 0 ? "" : hook.name.substring(0, slash), slash < 0 ? hook.name : hook.name.substring(slash + 1),
+                    hook.kind.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'), target, point,
+                    scoped.active.get(), scoped.metric.snapshot()));
+        }
+        return result;
+    }
+
+    private static Scoped scoped(MethodHooks.Dispatch dispatch) {
+        Object callback = dispatch.observer() != null ? dispatch.observer() : dispatch.modifier() != null ? dispatch.modifier()
+                : dispatch.injection() != null ? dispatch.injection() : dispatch.capture() != null ? dispatch.capture() : dispatch.redirect();
+        return (Scoped) callback;
+    }
 
     String diagnostics() {
         StringBuilder result = new StringBuilder("[");
@@ -366,7 +400,6 @@ final class HookRegistry {
                         }
                         super.visitInsn(result.getOpcode(Opcodes.IRETURN));
                         super.visitLabel(proceed);
-                        // No extra local is introduced: retain original argument locals and one context on the stack.
                         super.visitFrame(Opcodes.F_SAME1, 0, null, 1, new Object[]{context});
                         super.visitInsn(Opcodes.POP);
                     }
@@ -431,9 +464,10 @@ final class HookRegistry {
 
     private abstract static class Scoped {
         final String name;
+        final HookMetric metric;
         final ClassLoader scope = Thread.currentThread().getContextClassLoader();
         final AtomicBoolean active = new AtomicBoolean(true);
-        Scoped(String name) { this.name = name; }
+        Scoped(String name, HookMetric metric) { this.name = name; this.metric = metric; }
         final ClassLoader enter() {
             Thread thread = Thread.currentThread();
             ClassLoader previous = thread.getContextClassLoader();
@@ -444,6 +478,7 @@ final class HookRegistry {
             if (Thread.currentThread().getContextClassLoader() != previous) { Thread.currentThread().setContextClassLoader(previous); }
         }
         final void fail(Exception exception) {
+            metric.failed();
             if (active.compareAndSet(true, false)) {
                 System.err.println("[Agility] Disabled failing method hook " + name);
                 exception.printStackTrace(System.err);
@@ -452,64 +487,69 @@ final class HookRegistry {
     }
     private static final class Observer extends Scoped implements Runnable {
         private final Runnable callback;
-        Observer(String name, Runnable callback) { super(name); this.callback = callback; }
+        Observer(String name, HookMetric metric, Runnable callback) { super(name, metric); this.callback = callback; }
         @Override public void run() {
             if (!active.get()) { return; }
+            long started = metric.begin();
             ClassLoader previous = enter();
-            try { callback.run(); } catch (Exception exception) { fail(exception); } finally { exit(previous); }
+            try { callback.run(); } catch (Exception exception) { fail(exception); } finally { exit(previous); metric.end(started); }
         }
     }
     private static final class Modifier extends Scoped implements UnaryOperator<Object> {
         private final ValueModifier callback;
         private final Type type;
-        Modifier(String name, ValueModifier callback, Type type) { super(name); this.callback = callback; this.type = type; }
+        Modifier(String name, HookMetric metric, ValueModifier callback, Type type) { super(name, metric); this.callback = callback; this.type = type; }
         @Override public Object apply(Object value) {
             if (!active.get()) { return value; }
+            long started = metric.begin();
             ClassLoader previous = enter();
             try { Object result = callback.modify(value); RuntimeTypes.check(type, result); return result; }
             catch (Exception exception) { fail(exception); return value; }
-            finally { exit(previous); }
+            finally { exit(previous); metric.end(started); }
         }
     }
     private static final class Capture extends Scoped implements java.util.function.Consumer<InstructionContext> {
         private final InstructionCallback callback;
-        Capture(String name, InstructionCallback callback) { super(name); this.callback = callback; }
+        Capture(String name, HookMetric metric, InstructionCallback callback) { super(name, metric); this.callback = callback; }
         @Override public void accept(InstructionContext context) {
             if (!active.get()) { return; }
+            long started = metric.begin();
             ClassLoader previous = enter();
-            try { callback.at(context); } catch (Exception exception) { context.discardChanges(); fail(exception); } finally { exit(previous); }
+            try { callback.at(context); } catch (Exception exception) { context.discardChanges(); fail(exception); } finally { exit(previous); metric.end(started); }
         }
     }
     private static final class Redirect extends Scoped implements BiFunction<Object, Object[], MethodHooks.RedirectResult> {
         private static final MethodHooks.RedirectResult ORIGINAL = new MethodHooks.RedirectResult(false, null);
         private final RedirectCallback callback;
         private final Type result;
-        Redirect(String name, RedirectCallback callback, Type result) { super(name); this.callback = callback; this.result = result; }
+        Redirect(String name, HookMetric metric, RedirectCallback callback, Type result) { super(name, metric); this.callback = callback; this.result = result; }
         @Override public MethodHooks.RedirectResult apply(Object receiver, Object[] arguments) {
             if (!active.get()) { return ORIGINAL; }
+            long started = metric.begin();
             ClassLoader previous = enter();
             try {
                 Object value = callback.redirect(new RedirectContext(receiver, arguments));
                 RuntimeTypes.check(result, value);
                 return new MethodHooks.RedirectResult(true, value);
             } catch (Exception exception) { fail(exception); return ORIGINAL; }
-            finally { exit(previous); }
+            finally { exit(previous); metric.end(started); }
         }
     }
     private static final class Injection extends Scoped implements BiFunction<Object, Object[], InjectionContext> {
         private final InjectionCallback callback;
         private final Type result;
-        Injection(String name, InjectionCallback callback, Type result) { super(name); this.callback = callback; this.result = result; }
+        Injection(String name, HookMetric metric, InjectionCallback callback, Type result) { super(name, metric); this.callback = callback; this.result = result; }
         @Override public InjectionContext apply(Object receiver, Object[] arguments) {
             InjectionContext context = new InjectionContext(receiver, arguments);
             if (!active.get()) { return context; }
+            long started = metric.begin();
             ClassLoader previous = enter();
             try {
                 callback.inject(context);
                 if (context.cancelled()) { RuntimeTypes.check(result, context.returnValue()); }
                 return context;
             } catch (Exception exception) { fail(exception); return new InjectionContext(receiver, arguments); }
-            finally { exit(previous); }
+            finally { exit(previous); metric.end(started); }
         }
     }
 }

@@ -5,10 +5,10 @@
 Build the probe:
 
 ```sh
-python3 tools/build.py --java-home /usr/lib/jvm/java-21-openjdk
+python3 tools/build.py --java-home /usr/lib/jvm/java-25-openjdk
 ```
 
-Output: `benchmark-agent/build/libs/agility-benchmark-agent-0.1.0.jar`. Prepare separate Agility and Fabric 1.21.11 instances with matching Java, JVM memory arguments, options, window size and equivalent mods. Use empty mod directories for a loader baseline. Do not compare Agility's example mod against an empty Fabric installation and attribute the result solely to loaders. Downloads must already be complete. Close onboarding screens once before measuring.
+Output: `benchmark-agent/build/libs/agility-benchmark-agent-0.2.0.jar`. Prepare separate Agility and Fabric 1.21.11 instances with matching Java, JVM memory arguments, options, window size and equivalent mods. Use empty mod directories for a loader baseline. Do not compare Agility's example mod against an empty Fabric installation and attribute the result solely to loaders. Downloads must already be complete. Close onboarding screens once before measuring.
 
 Export Agility's prepared command:
 
@@ -53,10 +53,10 @@ Settle time begins at the startup marker and can elapse during frame warmup/samp
 The direct build compiles `dev.agility.loader.TransformationBenchmark` in its loader test classes. For example on Linux, run:
 
 ```sh
-java -cp loader/build/libs/agility-loader-0.1.0.jar:loader/build/classes/java/test \
+java -cp loader/build/libs/agility-loader-0.2.0.jar:loader/build/classes/java/test \
   dev.agility.loader.TransformationBenchmark /path/to/client.jar build/transformation-benchmark.json
 ```
 
  It interleaves 100 warmups and 200 samples for a normal return observer and an instruction-tail observer on original Minecraft 1.21.11 client bytes, reporting median/p95 transform microseconds and output size. It does not register game classes or launch Minecraft. It is a single-JVM diagnostic, without a Fabric baseline or claims about gameplay, class loading or power. Run JMH/separate forks and an equivalent Fabric transformation workload before drawing comparative conclusions.
 
-A local three-fork snapshot is saved at [`benchmarks/results/agility-transform-1.21.11.json`](../benchmarks/results/agility-transform-1.21.11.json). On OpenJDK 21.0.13.1, the median across fork medians was 599.606 μs for a method-return observer and 3,227.520 μs for an instruction-tail observer; per-fork medians ranged 566.534–600.242 μs and 2,374.802–3,254.284 μs respectively. These are transformations of one class, not per-frame runtime costs. No live Minecraft/Fabric startup, memory or frame-time comparison accompanies these results.
+A local three-fork snapshot is saved at [`benchmarks/results/agility-transform-1.21.11.json`](../benchmarks/results/agility-transform-1.21.11.json). On OpenJDK 21.0.13.1, the median across fork medians was 599.606 μs for a method-return observer and 3,227.520 μs for an instruction-tail observer; per-fork medians ranged 566.534 to 600.242 μs and 2,374.802 to 3,254.284 μs respectively. These are transformations of one class, not per-frame runtime costs. No live Minecraft/Fabric startup, memory or frame-time comparison accompanies these results.
