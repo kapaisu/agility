@@ -40,6 +40,12 @@ final class GameScreen extends Screen {
         return delegate.mouseReleased(x, y, button);
     }
 
+    @Override public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        return delegate.mouseScrolled(x, y, scrollY);
+    }
+
+    @Override public boolean charTyped(char character, int modifiers) { return delegate.charTyped(character); }
+
     @Override public boolean mouseDragged(double x, double y, int button, double deltaX, double deltaY) {
         return delegate.mouseDragged(x, y, button, deltaX, deltaY);
     }

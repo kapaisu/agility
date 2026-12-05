@@ -23,8 +23,8 @@ Each version's typed bridge is compiled against that version and shipped as a ne
 Inspect available adapters or validate a mod directory without starting Minecraft:
 
 ```sh
-java -jar loader/build/libs/agility-loader-0.2.0.jar adapters
-java -jar loader/build/libs/agility-loader-0.2.0.jar inspect run/instance/agility/mods
+java -jar loader/build/libs/agility-loader-0.3.0.jar adapters
+java -jar loader/build/libs/agility-loader-0.3.0.jar inspect run/instance/agility/mods
 ```
 
 Launchers can run this validation before constructing an Agility launch command. Inspection checks metadata, dependency/class visibility and packaging without running mod entrypoints; developer target validation happens in the agent with the actual game classpath.

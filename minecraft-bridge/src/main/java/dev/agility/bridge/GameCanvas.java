@@ -1,6 +1,7 @@
 package dev.agility.bridge;
 
 import dev.agility.api.ui.Canvas;
+import dev.agility.api.ui.Picture;
 import dev.agility.api.ItemView;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -42,6 +43,12 @@ public final class GameCanvas implements Canvas {
     }
 
     @Override public int textWidth(String text) { return Minecraft.getInstance().font.width(text); }
+
+    @Override public void picture(Picture picture, int x, int y, int width, int height, int sourceX, int sourceY, int sourceWidth, int sourceHeight) {
+        if (picture instanceof GamePicture texture && texture.open() && width > 0 && height > 0) {
+            AssetCompat.blit(graphics, texture.id, x, y, width, height, sourceX, sourceY, sourceWidth, sourceHeight, texture.width(), texture.height());
+        }
+    }
 
     @Override public void item(ItemView item, int x, int y) {
         if (item.empty()) { return; }

@@ -8,5 +8,7 @@ public interface ClientScreen {
     default boolean mouseDragged(double x, double y, int button, double deltaX, double deltaY) { return false; }
     default boolean mouseReleased(double x, double y, int button) { return false; }
     default boolean keyPressed(int key, int scancode, int modifiers) { return false; }
+    default boolean mouseScrolled(double x, double y, double amount) { return false; }
+    default boolean charTyped(int codepoint) { return false; }
     default void closed() {}
 }

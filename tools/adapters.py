@@ -84,7 +84,9 @@ def client_spec(version):
                       "1,2,3,5,7,9,10"))
     listener = "Lio/netty/channel/ChannelFutureListener;" if p >= 6 else f"L{MC}network/PacketSendListener;"
     classes |= {"connection": f"{MC}network/Connection", "levelRenderer": f"{MC}client/renderer/LevelRenderer",
-                "entityDispatcher": f"{MC}client/renderer/entity/EntityRenderDispatcher"}
+                "entityDispatcher": f"{MC}client/renderer/entity/EntityRenderDispatcher",
+                "player": f"{MC}client/player/AbstractClientPlayer",
+                "playerSkin": f"{MC}client/resources/PlayerSkin" if p < 9 else f"{MC}world/entity/player/PlayerSkin"}
     methods = [
         ("tick", "client", "tick", "()V", False),
         ("frame", "client", "runTick", "(Z)V", False),
@@ -95,6 +97,7 @@ def client_spec(version):
         ("packetReceive", "connection", "channelRead0", f"(Lio/netty/channel/ChannelHandlerContext;{PACKET})V", True),
         ("worldRender", "levelRenderer", "renderLevel", world, True),
         ("entitySubmit", "entityDispatcher", *entities[:2], True),
+        ("getSkin", "player", "getSkin", f"()L{classes['playerSkin']};", True),
     ]
     extra = {"worldRenderCameraSlot": "3" if p < 2 else "4", "entitySubmitSlots": entities[2]}
     checks = [("title", "render", f"({graphics}IIF)V", "render")]

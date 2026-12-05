@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -41,6 +42,12 @@ final class GameScreen extends Screen {
     @Override public boolean mouseReleased(MouseButtonEvent event) {
         return delegate.mouseReleased(event.x(), event.y(), event.button());
     }
+
+    @Override public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        return delegate.mouseScrolled(x, y, scrollY);
+    }
+
+    @Override public boolean charTyped(CharacterEvent event) { return delegate.charTyped(event.codepoint()); }
 
     @Override public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
         return delegate.mouseDragged(event.x(), event.y(), event.button(), deltaX, deltaY);

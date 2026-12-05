@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+- Pictures: `Bitmap` holds ARGB pixels with crop, scale and draw helpers. `ClientAccess.readImage`
+  decodes PNG, JPEG, GIF, BMP and TGA on any thread, `picture` uploads a bitmap to the GPU and
+  `Canvas.picture` draws it, whole or from a source rectangle.
+- `ClientAccess.pickImage` opens the system file picker. It uses LWJGL's native dialog library, and
+  SDL's dialog on 26.3.
+- `ClientAccess.setCape` and `clearCape` replace the local player's cape. Only that player sees it.
+  The skin hook handles both skin layouts, before and from 1.21.9.
+- `ClientAccess` adds `status`, `world`, `gameDirectory`, client chat lines, sending chat and
+  commands, the clipboard and sounds.
+- `ClientScreen` adds `mouseScrolled` and `charTyped`. `Keys` covers letters, digits, function keys,
+  editing keys and modifier masks.
+- The API stays compatible: mods built for 0.2.0 run unchanged.
+
 ## 0.2.0
 
 - Cancelled packet and render listeners and disabled commands release their callbacks. Only their

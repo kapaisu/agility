@@ -23,7 +23,7 @@ class MinecraftAdapterTest {
         assertEquals("net.minecraft.client.Minecraft", current.method("client.tick").className());
         assertEquals("runTick", current.method("client.frame").methodName());
         assertEquals(java.util.List.of("net/minecraft/client/Minecraft", "net/minecraft/client/KeyboardHandler", "net/minecraft/client/gui/Hud",
-                "net/minecraft/client/gui/screens/TitleScreen", "net/minecraft/network/Connection", "net/minecraft/client/renderer/LevelRenderer",
+                "net/minecraft/client/gui/screens/TitleScreen", "net/minecraft/client/player/AbstractClientPlayer", "net/minecraft/network/Connection", "net/minecraft/client/renderer/LevelRenderer",
                 "net/minecraft/client/renderer/entity/EntityRenderDispatcher"), current.targets());
         assertEquals("tickServer", AdapterRegistry.select("26.3", dev.agility.api.Environment.SERVER, "official").method("server.tick").methodName());
         var adapter = AdapterRegistry.select("1.21.11", "official");

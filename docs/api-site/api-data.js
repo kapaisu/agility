@@ -135,6 +135,90 @@ const AGILITY_REFERENCE = [
         "name": "armor",
         "signature": "default ItemView armor(ArmorSlot slot)",
         "description": ""
+      },
+      {
+        "id": "status()",
+        "name": "status",
+        "signature": "default PlayerStatus status()",
+        "description": ""
+      },
+      {
+        "id": "world()",
+        "name": "world",
+        "signature": "default WorldInfo world()",
+        "description": ""
+      },
+      {
+        "id": "gameDirectory()",
+        "name": "gameDirectory",
+        "signature": "default Path gameDirectory()",
+        "description": ""
+      },
+      {
+        "id": "chat(java.lang.String)",
+        "name": "chat",
+        "signature": "default void chat(String message)",
+        "description": ""
+      },
+      {
+        "id": "sendChat(java.lang.String)",
+        "name": "sendChat",
+        "signature": "default void sendChat(String message)",
+        "description": ""
+      },
+      {
+        "id": "sendCommand(java.lang.String)",
+        "name": "sendCommand",
+        "signature": "default void sendCommand(String command)",
+        "description": ""
+      },
+      {
+        "id": "clipboard()",
+        "name": "clipboard",
+        "signature": "default String clipboard()",
+        "description": ""
+      },
+      {
+        "id": "setClipboard(java.lang.String)",
+        "name": "setClipboard",
+        "signature": "default void setClipboard(String text)",
+        "description": ""
+      },
+      {
+        "id": "playSound(java.lang.String,float,float)",
+        "name": "playSound",
+        "signature": "default void playSound(String id, float volume, float pitch)",
+        "description": ""
+      },
+      {
+        "id": "pickImage()",
+        "name": "pickImage",
+        "signature": "default CompletableFuture<Optional<Path>> pickImage()",
+        "description": "Opens the system file picker for PNG, JPEG, GIF, BMP or TGA images. Completes with empty when cancelled."
+      },
+      {
+        "id": "readImage(java.nio.file.Path)",
+        "name": "readImage",
+        "signature": "default Bitmap readImage(Path file) throws IOException",
+        "description": ""
+      },
+      {
+        "id": "picture(dev.agility.api.ui.Bitmap)",
+        "name": "picture",
+        "signature": "default Picture picture(Bitmap bitmap)",
+        "description": ""
+      },
+      {
+        "id": "setCape(dev.agility.api.ui.Bitmap)",
+        "name": "setCape",
+        "signature": "default void setCape(Bitmap cape)",
+        "description": "Replaces the local player's cape. Only this player sees it. A 64x32 layout scaled to any size works."
+      },
+      {
+        "id": "clearCape()",
+        "name": "clearCape",
+        "signature": "default void clearCape()",
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/ClientAccess.java",
@@ -453,6 +537,372 @@ const AGILITY_REFERENCE = [
         "name": "RIGHT_SHIFT",
         "signature": "public static final int RIGHT_SHIFT",
         "description": ""
+      },
+      {
+        "id": "B",
+        "name": "B",
+        "signature": "public static final int B",
+        "description": ""
+      },
+      {
+        "id": "C",
+        "name": "C",
+        "signature": "public static final int C",
+        "description": ""
+      },
+      {
+        "id": "E",
+        "name": "E",
+        "signature": "public static final int E",
+        "description": ""
+      },
+      {
+        "id": "F",
+        "name": "F",
+        "signature": "public static final int F",
+        "description": ""
+      },
+      {
+        "id": "G",
+        "name": "G",
+        "signature": "public static final int G",
+        "description": ""
+      },
+      {
+        "id": "H",
+        "name": "H",
+        "signature": "public static final int H",
+        "description": ""
+      },
+      {
+        "id": "I",
+        "name": "I",
+        "signature": "public static final int I",
+        "description": ""
+      },
+      {
+        "id": "J",
+        "name": "J",
+        "signature": "public static final int J",
+        "description": ""
+      },
+      {
+        "id": "K",
+        "name": "K",
+        "signature": "public static final int K",
+        "description": ""
+      },
+      {
+        "id": "L",
+        "name": "L",
+        "signature": "public static final int L",
+        "description": ""
+      },
+      {
+        "id": "M",
+        "name": "M",
+        "signature": "public static final int M",
+        "description": ""
+      },
+      {
+        "id": "N",
+        "name": "N",
+        "signature": "public static final int N",
+        "description": ""
+      },
+      {
+        "id": "O",
+        "name": "O",
+        "signature": "public static final int O",
+        "description": ""
+      },
+      {
+        "id": "P",
+        "name": "P",
+        "signature": "public static final int P",
+        "description": ""
+      },
+      {
+        "id": "Q",
+        "name": "Q",
+        "signature": "public static final int Q",
+        "description": ""
+      },
+      {
+        "id": "R",
+        "name": "R",
+        "signature": "public static final int R",
+        "description": ""
+      },
+      {
+        "id": "T",
+        "name": "T",
+        "signature": "public static final int T",
+        "description": ""
+      },
+      {
+        "id": "U",
+        "name": "U",
+        "signature": "public static final int U",
+        "description": ""
+      },
+      {
+        "id": "V",
+        "name": "V",
+        "signature": "public static final int V",
+        "description": ""
+      },
+      {
+        "id": "X",
+        "name": "X",
+        "signature": "public static final int X",
+        "description": ""
+      },
+      {
+        "id": "Y",
+        "name": "Y",
+        "signature": "public static final int Y",
+        "description": ""
+      },
+      {
+        "id": "Z",
+        "name": "Z",
+        "signature": "public static final int Z",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_0",
+        "name": "DIGIT_0",
+        "signature": "public static final int DIGIT_0",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_1",
+        "name": "DIGIT_1",
+        "signature": "public static final int DIGIT_1",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_2",
+        "name": "DIGIT_2",
+        "signature": "public static final int DIGIT_2",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_3",
+        "name": "DIGIT_3",
+        "signature": "public static final int DIGIT_3",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_4",
+        "name": "DIGIT_4",
+        "signature": "public static final int DIGIT_4",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_5",
+        "name": "DIGIT_5",
+        "signature": "public static final int DIGIT_5",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_6",
+        "name": "DIGIT_6",
+        "signature": "public static final int DIGIT_6",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_7",
+        "name": "DIGIT_7",
+        "signature": "public static final int DIGIT_7",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_8",
+        "name": "DIGIT_8",
+        "signature": "public static final int DIGIT_8",
+        "description": ""
+      },
+      {
+        "id": "DIGIT_9",
+        "name": "DIGIT_9",
+        "signature": "public static final int DIGIT_9",
+        "description": ""
+      },
+      {
+        "id": "F1",
+        "name": "F1",
+        "signature": "public static final int F1",
+        "description": ""
+      },
+      {
+        "id": "F2",
+        "name": "F2",
+        "signature": "public static final int F2",
+        "description": ""
+      },
+      {
+        "id": "F3",
+        "name": "F3",
+        "signature": "public static final int F3",
+        "description": ""
+      },
+      {
+        "id": "F4",
+        "name": "F4",
+        "signature": "public static final int F4",
+        "description": ""
+      },
+      {
+        "id": "F5",
+        "name": "F5",
+        "signature": "public static final int F5",
+        "description": ""
+      },
+      {
+        "id": "F6",
+        "name": "F6",
+        "signature": "public static final int F6",
+        "description": ""
+      },
+      {
+        "id": "F7",
+        "name": "F7",
+        "signature": "public static final int F7",
+        "description": ""
+      },
+      {
+        "id": "F8",
+        "name": "F8",
+        "signature": "public static final int F8",
+        "description": ""
+      },
+      {
+        "id": "F9",
+        "name": "F9",
+        "signature": "public static final int F9",
+        "description": ""
+      },
+      {
+        "id": "F10",
+        "name": "F10",
+        "signature": "public static final int F10",
+        "description": ""
+      },
+      {
+        "id": "F11",
+        "name": "F11",
+        "signature": "public static final int F11",
+        "description": ""
+      },
+      {
+        "id": "F12",
+        "name": "F12",
+        "signature": "public static final int F12",
+        "description": ""
+      },
+      {
+        "id": "BACKSPACE",
+        "name": "BACKSPACE",
+        "signature": "public static final int BACKSPACE",
+        "description": ""
+      },
+      {
+        "id": "INSERT",
+        "name": "INSERT",
+        "signature": "public static final int INSERT",
+        "description": ""
+      },
+      {
+        "id": "DELETE",
+        "name": "DELETE",
+        "signature": "public static final int DELETE",
+        "description": ""
+      },
+      {
+        "id": "PAGE_UP",
+        "name": "PAGE_UP",
+        "signature": "public static final int PAGE_UP",
+        "description": ""
+      },
+      {
+        "id": "PAGE_DOWN",
+        "name": "PAGE_DOWN",
+        "signature": "public static final int PAGE_DOWN",
+        "description": ""
+      },
+      {
+        "id": "HOME",
+        "name": "HOME",
+        "signature": "public static final int HOME",
+        "description": ""
+      },
+      {
+        "id": "END",
+        "name": "END",
+        "signature": "public static final int END",
+        "description": ""
+      },
+      {
+        "id": "MINUS",
+        "name": "MINUS",
+        "signature": "public static final int MINUS",
+        "description": ""
+      },
+      {
+        "id": "EQUAL",
+        "name": "EQUAL",
+        "signature": "public static final int EQUAL",
+        "description": ""
+      },
+      {
+        "id": "LEFT_SHIFT",
+        "name": "LEFT_SHIFT",
+        "signature": "public static final int LEFT_SHIFT",
+        "description": ""
+      },
+      {
+        "id": "LEFT_CONTROL",
+        "name": "LEFT_CONTROL",
+        "signature": "public static final int LEFT_CONTROL",
+        "description": ""
+      },
+      {
+        "id": "LEFT_ALT",
+        "name": "LEFT_ALT",
+        "signature": "public static final int LEFT_ALT",
+        "description": ""
+      },
+      {
+        "id": "RIGHT_CONTROL",
+        "name": "RIGHT_CONTROL",
+        "signature": "public static final int RIGHT_CONTROL",
+        "description": ""
+      },
+      {
+        "id": "RIGHT_ALT",
+        "name": "RIGHT_ALT",
+        "signature": "public static final int RIGHT_ALT",
+        "description": ""
+      },
+      {
+        "id": "MOD_SHIFT",
+        "name": "MOD_SHIFT",
+        "signature": "public static final int MOD_SHIFT",
+        "description": ""
+      },
+      {
+        "id": "MOD_CONTROL",
+        "name": "MOD_CONTROL",
+        "signature": "public static final int MOD_CONTROL",
+        "description": ""
+      },
+      {
+        "id": "MOD_ALT",
+        "name": "MOD_ALT",
+        "signature": "public static final int MOD_ALT",
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/Keys.java",
@@ -751,6 +1201,115 @@ const AGILITY_REFERENCE = [
     "reference": "../../build/docs/api/dev/agility/api/PlayerSnapshot.html"
   },
   {
+    "name": "PlayerStatus",
+    "qualified": "dev.agility.api.PlayerStatus",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "record",
+    "declaration": "public record PlayerStatus(boolean available, String name, String uuid, float health, float maxHealth, int food, int experienceLevel, float yaw, float pitch, boolean onGround, String gameMode) extends Record",
+    "description": "",
+    "members": [
+      {
+        "id": "EMPTY",
+        "name": "EMPTY",
+        "signature": "public static final PlayerStatus EMPTY",
+        "description": ""
+      },
+      {
+        "id": "<init>(boolean,java.lang.String,java.lang.String,float,float,int,int,float,float,boolean,java.lang.String)",
+        "name": "PlayerStatus",
+        "signature": "public PlayerStatus(boolean available, String name, String uuid, float health, float maxHealth, int food, int experienceLevel, float yaw, float pitch, boolean onGround, String gameMode)",
+        "description": "Creates an instance of a PlayerStatus record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
+      },
+      {
+        "id": "available()",
+        "name": "available",
+        "signature": "public boolean available()",
+        "description": "Returns the value of the available record component."
+      },
+      {
+        "id": "name()",
+        "name": "name",
+        "signature": "public String name()",
+        "description": "Returns the value of the name record component."
+      },
+      {
+        "id": "uuid()",
+        "name": "uuid",
+        "signature": "public String uuid()",
+        "description": "Returns the value of the uuid record component."
+      },
+      {
+        "id": "health()",
+        "name": "health",
+        "signature": "public float health()",
+        "description": "Returns the value of the health record component."
+      },
+      {
+        "id": "maxHealth()",
+        "name": "maxHealth",
+        "signature": "public float maxHealth()",
+        "description": "Returns the value of the maxHealth record component."
+      },
+      {
+        "id": "food()",
+        "name": "food",
+        "signature": "public int food()",
+        "description": "Returns the value of the food record component."
+      },
+      {
+        "id": "experienceLevel()",
+        "name": "experienceLevel",
+        "signature": "public int experienceLevel()",
+        "description": "Returns the value of the experienceLevel record component."
+      },
+      {
+        "id": "yaw()",
+        "name": "yaw",
+        "signature": "public float yaw()",
+        "description": "Returns the value of the yaw record component."
+      },
+      {
+        "id": "pitch()",
+        "name": "pitch",
+        "signature": "public float pitch()",
+        "description": "Returns the value of the pitch record component."
+      },
+      {
+        "id": "onGround()",
+        "name": "onGround",
+        "signature": "public boolean onGround()",
+        "description": "Returns the value of the onGround record component."
+      },
+      {
+        "id": "gameMode()",
+        "name": "gameMode",
+        "signature": "public String gameMode()",
+        "description": "Returns the value of the gameMode record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/PlayerStatus.java",
+    "reference": "../../build/docs/api/dev/agility/api/PlayerStatus.html"
+  },
+  {
     "name": "PlayerView",
     "qualified": "dev.agility.api.PlayerView",
     "package": "dev.agility.api",
@@ -976,6 +1535,103 @@ const AGILITY_REFERENCE = [
     ],
     "source": "../../api/src/main/java/dev/agility/api/WorldCallback.java",
     "reference": "../../build/docs/api/dev/agility/api/WorldCallback.html"
+  },
+  {
+    "name": "WorldInfo",
+    "qualified": "dev.agility.api.WorldInfo",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "record",
+    "declaration": "public record WorldInfo(boolean available, String dimension, String biome, long dayTime, long day, boolean raining, boolean thundering, boolean singleplayer, String server) extends Record",
+    "description": "",
+    "members": [
+      {
+        "id": "EMPTY",
+        "name": "EMPTY",
+        "signature": "public static final WorldInfo EMPTY",
+        "description": ""
+      },
+      {
+        "id": "<init>(boolean,java.lang.String,java.lang.String,long,long,boolean,boolean,boolean,java.lang.String)",
+        "name": "WorldInfo",
+        "signature": "public WorldInfo(boolean available, String dimension, String biome, long dayTime, long day, boolean raining, boolean thundering, boolean singleplayer, String server)",
+        "description": "Creates an instance of a WorldInfo record class."
+      },
+      {
+        "id": "toString()",
+        "name": "toString",
+        "signature": "public final String toString()",
+        "description": "Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components."
+      },
+      {
+        "id": "hashCode()",
+        "name": "hashCode",
+        "signature": "public final int hashCode()",
+        "description": "Returns a hash code value for this object. The value is derived from the hash code of each of the record components."
+      },
+      {
+        "id": "equals(java.lang.Object)",
+        "name": "equals",
+        "signature": "public final boolean equals(Object o)",
+        "description": "Indicates whether some other object is \"equal to\" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with Objects::equals(Object,Object); primitive components are compared with the compare method from their corresponding wrapper classes."
+      },
+      {
+        "id": "available()",
+        "name": "available",
+        "signature": "public boolean available()",
+        "description": "Returns the value of the available record component."
+      },
+      {
+        "id": "dimension()",
+        "name": "dimension",
+        "signature": "public String dimension()",
+        "description": "Returns the value of the dimension record component."
+      },
+      {
+        "id": "biome()",
+        "name": "biome",
+        "signature": "public String biome()",
+        "description": "Returns the value of the biome record component."
+      },
+      {
+        "id": "dayTime()",
+        "name": "dayTime",
+        "signature": "public long dayTime()",
+        "description": "Returns the value of the dayTime record component."
+      },
+      {
+        "id": "day()",
+        "name": "day",
+        "signature": "public long day()",
+        "description": "Returns the value of the day record component."
+      },
+      {
+        "id": "raining()",
+        "name": "raining",
+        "signature": "public boolean raining()",
+        "description": "Returns the value of the raining record component."
+      },
+      {
+        "id": "thundering()",
+        "name": "thundering",
+        "signature": "public boolean thundering()",
+        "description": "Returns the value of the thundering record component."
+      },
+      {
+        "id": "singleplayer()",
+        "name": "singleplayer",
+        "signature": "public boolean singleplayer()",
+        "description": "Returns the value of the singleplayer record component."
+      },
+      {
+        "id": "server()",
+        "name": "server",
+        "signature": "public String server()",
+        "description": "Returns the value of the server record component."
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/WorldInfo.java",
+    "reference": "../../build/docs/api/dev/agility/api/WorldInfo.html"
   },
   {
     "name": "EntityRenderEvent",
@@ -2438,6 +3094,73 @@ const AGILITY_REFERENCE = [
     "reference": "../../build/docs/api/dev/agility/api/transform/ValueModifier.html"
   },
   {
+    "name": "Bitmap",
+    "qualified": "dev.agility.api.ui.Bitmap",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "class",
+    "declaration": "public final class Bitmap extends Object",
+    "description": "An immutable image in ARGB pixels, row by row from the top left.",
+    "members": [
+      {
+        "id": "<init>(int,int,int[])",
+        "name": "Bitmap",
+        "signature": "public Bitmap(int width, int height, int[] argb)",
+        "description": ""
+      },
+      {
+        "id": "filled(int,int,int)",
+        "name": "filled",
+        "signature": "public static Bitmap filled(int width, int height, int argb)",
+        "description": ""
+      },
+      {
+        "id": "width()",
+        "name": "width",
+        "signature": "public int width()",
+        "description": ""
+      },
+      {
+        "id": "height()",
+        "name": "height",
+        "signature": "public int height()",
+        "description": ""
+      },
+      {
+        "id": "pixel(int,int)",
+        "name": "pixel",
+        "signature": "public int pixel(int x, int y)",
+        "description": ""
+      },
+      {
+        "id": "pixels()",
+        "name": "pixels",
+        "signature": "public int[] pixels()",
+        "description": ""
+      },
+      {
+        "id": "crop(int,int,int,int)",
+        "name": "crop",
+        "signature": "public Bitmap crop(int x, int y, int cropWidth, int cropHeight)",
+        "description": ""
+      },
+      {
+        "id": "scaled(int,int)",
+        "name": "scaled",
+        "signature": "public Bitmap scaled(int newWidth, int newHeight)",
+        "description": ""
+      },
+      {
+        "id": "draw(dev.agility.api.ui.Bitmap,int,int)",
+        "name": "draw",
+        "signature": "public Bitmap draw(Bitmap source, int x, int y)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Bitmap.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Bitmap.html"
+  },
+  {
     "name": "Canvas",
     "qualified": "dev.agility.api.ui.Canvas",
     "package": "dev.agility.api.ui",
@@ -2486,6 +3209,18 @@ const AGILITY_REFERENCE = [
         "id": "item(dev.agility.api.ItemView,int,int)",
         "name": "item",
         "signature": "default void item(ItemView item, int x, int y)",
+        "description": ""
+      },
+      {
+        "id": "picture(dev.agility.api.ui.Picture,int,int,int,int)",
+        "name": "picture",
+        "signature": "default void picture(Picture picture, int x, int y, int width, int height)",
+        "description": ""
+      },
+      {
+        "id": "picture(dev.agility.api.ui.Picture,int,int,int,int,int,int,int,int)",
+        "name": "picture",
+        "signature": "default void picture(Picture picture, int x, int y, int width, int height, int sourceX, int sourceY, int sourceWidth, int sourceHeight)",
         "description": ""
       },
       {
@@ -2544,6 +3279,18 @@ const AGILITY_REFERENCE = [
         "description": ""
       },
       {
+        "id": "mouseScrolled(double,double,double)",
+        "name": "mouseScrolled",
+        "signature": "default boolean mouseScrolled(double x, double y, double amount)",
+        "description": ""
+      },
+      {
+        "id": "charTyped(int)",
+        "name": "charTyped",
+        "signature": "default boolean charTyped(int codepoint)",
+        "description": ""
+      },
+      {
         "id": "closed()",
         "name": "closed",
         "signature": "default void closed()",
@@ -2571,6 +3318,43 @@ const AGILITY_REFERENCE = [
     ],
     "source": "../../api/src/main/java/dev/agility/api/ui/HudCallback.java",
     "reference": "../../build/docs/api/dev/agility/api/ui/HudCallback.html"
+  },
+  {
+    "name": "Picture",
+    "qualified": "dev.agility.api.ui.Picture",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "interface",
+    "declaration": "public interface Picture extends AutoCloseable",
+    "description": "A bitmap uploaded to the GPU so screens and the HUD can draw it. Close it when it is no longer needed.",
+    "members": [
+      {
+        "id": "width()",
+        "name": "width",
+        "signature": "int width()",
+        "description": ""
+      },
+      {
+        "id": "height()",
+        "name": "height",
+        "signature": "int height()",
+        "description": ""
+      },
+      {
+        "id": "update(dev.agility.api.ui.Bitmap)",
+        "name": "update",
+        "signature": "void update(Bitmap bitmap)",
+        "description": ""
+      },
+      {
+        "id": "close()",
+        "name": "close",
+        "signature": "void close()",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Picture.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Picture.html"
   },
   {
     "name": "Ui",

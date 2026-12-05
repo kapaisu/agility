@@ -1,6 +1,14 @@
 package dev.agility.bridge;
 
 import dev.agility.api.ClientAccess;
+import dev.agility.api.PlayerStatus;
+import dev.agility.api.WorldInfo;
+import dev.agility.api.ui.Bitmap;
+import dev.agility.api.ui.Picture;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import dev.agility.api.ArmorSlot;
 import dev.agility.api.ItemView;
 import dev.agility.api.PlayerSnapshot;
@@ -74,4 +82,19 @@ public final class GameClient implements ClientAccess {
         return stack.isEmpty() ? ItemView.EMPTY : new ItemView(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
                 stack.getHoverName().getString(), stack.getCount(), stack.getDamageValue(), stack.getMaxDamage());
     }
+
+    @Override public PlayerStatus status() { checkThread(); return GameFeatures.status(); }
+    @Override public WorldInfo world() { checkThread(); return GameFeatures.world(); }
+    @Override public Path gameDirectory() { return GameFeatures.gameDirectory(); }
+    @Override public void chat(String message) { checkThread(); GameFeatures.chat(message); }
+    @Override public void sendChat(String message) { checkThread(); GameFeatures.sendChat(message); }
+    @Override public void sendCommand(String command) { checkThread(); GameFeatures.sendCommand(command); }
+    @Override public String clipboard() { checkThread(); return GameFeatures.clipboard(); }
+    @Override public void setClipboard(String text) { checkThread(); GameFeatures.setClipboard(text); }
+    @Override public void playSound(String id, float volume, float pitch) { checkThread(); GameFeatures.playSound(id, volume, pitch); }
+    @Override public CompletableFuture<Optional<Path>> pickImage() { checkThread(); return FilePicker.image(); }
+    @Override public Bitmap readImage(Path file) throws IOException { return GameFeatures.readImage(file); }
+    @Override public Picture picture(Bitmap bitmap) { checkThread(); return new GamePicture(bitmap); }
+    @Override public void setCape(Bitmap cape) { checkThread(); GameFeatures.setCape(cape); }
+    @Override public void clearCape() { checkThread(); GameFeatures.clearCape(); }
 }

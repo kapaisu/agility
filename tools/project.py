@@ -13,9 +13,9 @@ MINECRAFT = PROPERTIES["minecraftVersion"]
 GAME_VERSIONS = {
     "1.21": {"manifest": "d09e5b8160a556576b87ba24d75ad9fe8bde8ba2", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5", "1.21.1")},
     "1.21.1": {"manifest": "c2edce3f2e7ea75b0bb0cdf778c6876aa00f2b14", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5", "1.21.1")},
-    "1.21.2": {"manifest": "d7b69aa9d943c3047bb8ce5b3b9a15cfacdb4428", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5")},
-    "1.21.3": {"manifest": "0f1f474a915d7af11c14db0dbf6e502a907d0eb3", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5")},
-    "1.21.4": {"manifest": "0d60e4fb1a88854370b1b17da2ce78878f04a00c", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5")},
+    "1.21.2": {"manifest": "d7b69aa9d943c3047bb8ce5b3b9a15cfacdb4428", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5", "1.21.4")},
+    "1.21.3": {"manifest": "0f1f474a915d7af11c14db0dbf6e502a907d0eb3", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5", "1.21.4")},
+    "1.21.4": {"manifest": "0d60e4fb1a88854370b1b17da2ce78878f04a00c", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5", "1.21.4")},
     "1.21.5": {"manifest": "503fd8a4d138b3824c75255d62d3cb36e0cca39f", "java": 21, "bridge": ("1.21.10", "1.21.8", "1.21.5")},
     "1.21.6": {"manifest": "ed751bf1f57ef942c50d56627de36b2eca9e2ff9", "java": 21, "bridge": ("1.21.10", "1.21.8")},
     "1.21.7": {"manifest": "acabd0ce56c2ee92524640c7e6c251e40808018d", "java": 21, "bridge": ("1.21.10", "1.21.8")},

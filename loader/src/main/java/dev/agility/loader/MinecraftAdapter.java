@@ -36,7 +36,7 @@ final class MinecraftAdapter implements GameAdapter {
         tickMethod = symbol("tick");
         frameMethod = symbol("frame");
         events = new EventAdapter(mappings, namespace, false);
-        var classes = new java.util.ArrayList<>(List.of(clientClass, symbol("keyboard"), symbol("hud"), symbol("title")));
+        var classes = new java.util.ArrayList<>(List.of(clientClass, symbol("keyboard"), symbol("hud"), symbol("title"), symbol("player")));
         classes.addAll(events.targets());
         targets = List.copyOf(classes);
     }
@@ -159,6 +159,26 @@ final class MinecraftAdapter implements GameAdapter {
                         @Override public void visitInsn(int opcode) {
                             if (opcode == Opcodes.RETURN) {
                                 super.visitMethodInsn(Opcodes.INVOKESTATIC, bridge, "hud", "()V", false);
+                            }
+                            super.visitInsn(opcode);
+                        }
+                        @Override public void visitMaxs(int stack, int locals) { super.visitMaxs(Math.max(1, stack), locals); }
+                    };
+                }
+                if (owner.equals(symbol("player"))
+                        && name.equals(symbol("getSkin")) && desc.equals(symbol("getSkinDescriptor"))) {
+                    found[0]++;
+                    String skin = symbol("playerSkin");
+                    return new MethodVisitor(Opcodes.ASM9, delegate) {
+                        @Override public void visitCode() {
+                            super.visitCode();
+                            super.visitVarInsn(Opcodes.ALOAD, 0);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "dev/agility/bridge/SkinHooks", "enter", "(Ljava/lang/Object;)V", false);
+                        }
+                        @Override public void visitInsn(int opcode) {
+                            if (opcode == Opcodes.ARETURN) {
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, "dev/agility/bridge/SkinHooks", "skin", "(Ljava/lang/Object;)Ljava/lang/Object;", false);
+                                super.visitTypeInsn(Opcodes.CHECKCAST, skin);
                             }
                             super.visitInsn(opcode);
                         }

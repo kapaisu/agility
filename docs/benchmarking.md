@@ -8,7 +8,7 @@ Build the probe:
 python3 tools/build.py --java-home /usr/lib/jvm/java-25-openjdk
 ```
 
-Output: `benchmark-agent/build/libs/agility-benchmark-agent-0.2.0.jar`. Prepare separate Agility and Fabric 1.21.11 instances with matching Java, JVM memory arguments, options, window size and equivalent mods. Use empty mod directories for a loader baseline. Do not compare Agility's example mod against an empty Fabric installation and attribute the result solely to loaders. Downloads must already be complete. Close onboarding screens once before measuring.
+Output: `benchmark-agent/build/libs/agility-benchmark-agent-0.3.0.jar`. Prepare separate Agility and Fabric 1.21.11 instances with matching Java, JVM memory arguments, options, window size and equivalent mods. Use empty mod directories for a loader baseline. Do not compare Agility's example mod against an empty Fabric installation and attribute the result solely to loaders. Downloads must already be complete. Close onboarding screens once before measuring.
 
 Export Agility's prepared command:
 
@@ -53,7 +53,7 @@ Settle time begins at the startup marker and can elapse during frame warmup/samp
 The direct build compiles `dev.agility.loader.TransformationBenchmark` in its loader test classes. For example on Linux, run:
 
 ```sh
-java -cp loader/build/libs/agility-loader-0.2.0.jar:loader/build/classes/java/test \
+java -cp loader/build/libs/agility-loader-0.3.0.jar:loader/build/classes/java/test \
   dev.agility.loader.TransformationBenchmark /path/to/client.jar build/transformation-benchmark.json
 ```
 
