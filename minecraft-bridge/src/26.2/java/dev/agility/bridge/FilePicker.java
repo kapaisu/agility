@@ -12,6 +12,7 @@ final class FilePicker {
     private FilePicker() {}
 
     static CompletableFuture<Optional<Path>> image() {
+        if (LinuxPicker.active()) { return LinuxPicker.image(); }
         CompletableFuture<Optional<Path>> result = new CompletableFuture<>();
         Thread thread = new Thread(() -> {
             try (MemoryStack stack = MemoryStack.stackPush()) {

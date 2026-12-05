@@ -5,8 +5,9 @@
 - Pictures: `Bitmap` holds ARGB pixels with crop, scale and draw helpers. `ClientAccess.readImage`
   decodes PNG, JPEG, GIF, BMP and TGA on any thread, `picture` uploads a bitmap to the GPU and
   `Canvas.picture` draws it, whole or from a source rectangle.
-- `ClientAccess.pickImage` opens the system file picker. It uses LWJGL's native dialog library, and
-  SDL's dialog on 26.3.
+- `ClientAccess.pickImage` opens the system file picker. On Linux it runs zenity, kdialog, qarma or
+  yad and fails with a clear message when none is installed. Windows and macOS use LWJGL's native
+  dialogs. On 26.3 it uses SDL's dialog and, on Linux, falls back to those programs.
 - `ClientAccess.setCape` and `clearCape` replace the local player's cape. Only that player sees it.
   The skin hook handles both skin layouts, before and from 1.21.9.
 - `ClientAccess` adds `status`, `world`, `gameDirectory`, client chat lines, sending chat and
