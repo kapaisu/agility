@@ -68,9 +68,12 @@ final class GameFeatures {
     }
 
     static Bitmap readImage(Path file) throws IOException {
-        long size = Files.size(file);
-        if (size > MAX_IMAGE_BYTES) { throw new IOException("Pictures can be up to 64 MB"); }
-        byte[] bytes = Files.readAllBytes(file);
+        if (Files.size(file) > MAX_IMAGE_BYTES) { throw new IOException("Pictures can be up to 64 MB"); }
+        return readImage(Files.readAllBytes(file));
+    }
+
+    static Bitmap readImage(byte[] bytes) throws IOException {
+        if (bytes.length > MAX_IMAGE_BYTES) { throw new IOException("Pictures can be up to 64 MB"); }
         ByteBuffer input = MemoryUtil.memAlloc(bytes.length);
         try (MemoryStack stack = MemoryStack.stackPush()) {
             input.put(bytes).flip();
@@ -89,6 +92,16 @@ final class GameFeatures {
                 return new Bitmap(w, h, argb);
             } finally { STBImage.stbi_image_free(pixels); }
         } finally { MemoryUtil.memFree(input); }
+    }
+
+    static double mouseX() {
+        var window = Minecraft.getInstance().getWindow();
+        return Minecraft.getInstance().mouseHandler.xpos() * window.getGuiScaledWidth() / Math.max(1, window.getScreenWidth());
+    }
+
+    static double mouseY() {
+        var window = Minecraft.getInstance().getWindow();
+        return Minecraft.getInstance().mouseHandler.ypos() * window.getGuiScaledHeight() / Math.max(1, window.getScreenHeight());
     }
 
     static void setCape(Bitmap bitmap) {

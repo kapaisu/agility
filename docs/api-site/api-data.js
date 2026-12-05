@@ -6,7 +6,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "interface",
     "declaration": "public interface AgilityMod",
-    "description": "An Agility mod. Initialization runs on the game thread before game callbacks: after the first client tick, or at the first server tick.",
+    "description": "",
     "members": [
       {
         "id": "onInitialize(dev.agility.api.ModContext)",
@@ -74,7 +74,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "interface",
     "declaration": "public interface ClientAccess",
-    "description": "Client-thread access to the game, without exposing Minecraft classes to native mods.",
+    "description": "",
     "members": [
       {
         "id": "fps()",
@@ -194,12 +194,18 @@ const AGILITY_REFERENCE = [
         "id": "pickImage()",
         "name": "pickImage",
         "signature": "default CompletableFuture<Optional<Path>> pickImage()",
-        "description": "Opens the system file picker for PNG, JPEG, GIF, BMP or TGA images. Completes with empty when cancelled."
+        "description": ""
       },
       {
         "id": "readImage(java.nio.file.Path)",
         "name": "readImage",
         "signature": "default Bitmap readImage(Path file) throws IOException",
+        "description": ""
+      },
+      {
+        "id": "readImage(byte[])",
+        "name": "readImage",
+        "signature": "default Bitmap readImage(byte[] data) throws IOException",
         "description": ""
       },
       {
@@ -209,10 +215,40 @@ const AGILITY_REFERENCE = [
         "description": ""
       },
       {
+        "id": "font(float)",
+        "name": "font",
+        "signature": "default Font font(float size)",
+        "description": ""
+      },
+      {
+        "id": "font(dev.agility.api.ui.Font.Weight,float)",
+        "name": "font",
+        "signature": "default Font font(Font.Weight weight, float size)",
+        "description": ""
+      },
+      {
+        "id": "font(byte[],float)",
+        "name": "font",
+        "signature": "default Font font(byte[] trueType, float size)",
+        "description": ""
+      },
+      {
+        "id": "mouseX()",
+        "name": "mouseX",
+        "signature": "default double mouseX()",
+        "description": ""
+      },
+      {
+        "id": "mouseY()",
+        "name": "mouseY",
+        "signature": "default double mouseY()",
+        "description": ""
+      },
+      {
         "id": "setCape(dev.agility.api.ui.Bitmap)",
         "name": "setCape",
         "signature": "default void setCape(Bitmap cape)",
-        "description": "Replaces the local player's cape. Only this player sees it. A 64x32 layout scaled to any size works."
+        "description": ""
       },
       {
         "id": "clearCape()",
@@ -285,6 +321,115 @@ const AGILITY_REFERENCE = [
     ],
     "source": "../../api/src/main/java/dev/agility/api/CommandSource.java",
     "reference": "../../build/docs/api/dev/agility/api/CommandSource.html"
+  },
+  {
+    "name": "Config",
+    "qualified": "dev.agility.api.Config",
+    "package": "dev.agility.api",
+    "group": "Client",
+    "kind": "class",
+    "declaration": "public final class Config extends Object",
+    "description": "",
+    "members": [
+      {
+        "id": "open(java.nio.file.Path)",
+        "name": "open",
+        "signature": "public static Config open(Path file)",
+        "description": ""
+      },
+      {
+        "id": "file()",
+        "name": "file",
+        "signature": "public Path file()",
+        "description": ""
+      },
+      {
+        "id": "keys()",
+        "name": "keys",
+        "signature": "public Set<String> keys()",
+        "description": ""
+      },
+      {
+        "id": "has(java.lang.String)",
+        "name": "has",
+        "signature": "public boolean has(String key)",
+        "description": ""
+      },
+      {
+        "id": "string(java.lang.String,java.lang.String)",
+        "name": "string",
+        "signature": "public String string(String key, String fallback)",
+        "description": ""
+      },
+      {
+        "id": "flag(java.lang.String,boolean)",
+        "name": "flag",
+        "signature": "public boolean flag(String key, boolean fallback)",
+        "description": ""
+      },
+      {
+        "id": "integer(java.lang.String,int)",
+        "name": "integer",
+        "signature": "public int integer(String key, int fallback)",
+        "description": ""
+      },
+      {
+        "id": "integer(java.lang.String,int,int,int)",
+        "name": "integer",
+        "signature": "public int integer(String key, int fallback, int min, int max)",
+        "description": ""
+      },
+      {
+        "id": "number(java.lang.String,double)",
+        "name": "number",
+        "signature": "public double number(String key, double fallback)",
+        "description": ""
+      },
+      {
+        "id": "set(java.lang.String,java.lang.String)",
+        "name": "set",
+        "signature": "public Config set(String key, String value)",
+        "description": ""
+      },
+      {
+        "id": "set(java.lang.String,boolean)",
+        "name": "set",
+        "signature": "public Config set(String key, boolean value)",
+        "description": ""
+      },
+      {
+        "id": "set(java.lang.String,int)",
+        "name": "set",
+        "signature": "public Config set(String key, int value)",
+        "description": ""
+      },
+      {
+        "id": "set(java.lang.String,double)",
+        "name": "set",
+        "signature": "public Config set(String key, double value)",
+        "description": ""
+      },
+      {
+        "id": "remove(java.lang.String)",
+        "name": "remove",
+        "signature": "public Config remove(String key)",
+        "description": ""
+      },
+      {
+        "id": "dirty()",
+        "name": "dirty",
+        "signature": "public boolean dirty()",
+        "description": ""
+      },
+      {
+        "id": "save()",
+        "name": "save",
+        "signature": "public void save() throws IOException",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/Config.java",
+    "reference": "../../build/docs/api/dev/agility/api/Config.html"
   },
   {
     "name": "Environment",
@@ -427,7 +572,7 @@ const AGILITY_REFERENCE = [
         "id": "onKey(int,int,int,int)",
         "name": "onKey",
         "signature": "boolean onKey(int key, int scancode, int action, int modifiers) throws Exception",
-        "description": "Return true to consume the event before Minecraft handles it. Actions: release=0, press=1, repeat=2."
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/KeyCallback.java",
@@ -440,7 +585,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "class",
     "declaration": "public final class Keys extends Object",
-    "description": "Physical key codes used by Agility input events (GLFW's stable key numbering).",
+    "description": "",
     "members": [
       {
         "id": "RELEASE",
@@ -915,7 +1060,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "interface",
     "declaration": "public interface ModContext",
-    "description": "Register callbacks on the game thread: the client thread, or the server thread on a dedicated server. Execution affinity is annotated per callback. Callback names must be unique within a mod. Register work only as frequently as necessary; gameplay work is never automatically throttled.",
+    "description": "",
     "members": [
       {
         "id": "modId()",
@@ -933,19 +1078,19 @@ const AGILITY_REFERENCE = [
         "id": "everyTicks(java.lang.String,int,dev.agility.api.TickCallback)",
         "name": "everyTicks",
         "signature": "Subscription everyTicks(String name, int intervalTicks, TickCallback callback)",
-        "description": "First runs after intervalTicks game ticks, then once per interval. No catch-up bursts."
+        "description": ""
       },
       {
         "id": "afterFrame(java.lang.String,java.lang.Runnable)",
         "name": "afterFrame",
         "signature": "Subscription afterFrame(String name, Runnable callback)",
-        "description": "Runs after Minecraft's frame method returns. This is not an in-world drawing hook."
+        "description": ""
       },
       {
         "id": "onHud(java.lang.String,dev.agility.api.ui.HudCallback)",
         "name": "onHud",
         "signature": "Subscription onHud(String name, HudCallback callback)",
-        "description": "Custom HUD extraction, keyboard input and screen access through Agility's own UI API."
+        "description": ""
       },
       {
         "id": "onKey(java.lang.String,dev.agility.api.KeyCallback)",
@@ -963,7 +1108,7 @@ const AGILITY_REFERENCE = [
         "id": "clientScheduler()",
         "name": "clientScheduler",
         "signature": "default ClientScheduler clientScheduler()",
-        "description": "May be cached and called from packet/worker threads. Never block the client waiting on its futures."
+        "description": ""
       },
       {
         "id": "configDirectory()",
@@ -972,16 +1117,22 @@ const AGILITY_REFERENCE = [
         "description": ""
       },
       {
+        "id": "config()",
+        "name": "config",
+        "signature": "default Config config()",
+        "description": ""
+      },
+      {
         "id": "mods()",
         "name": "mods",
         "signature": "default List<ModInfo> mods()",
-        "description": "Immutable installed mod list in dependency order."
+        "description": ""
       },
       {
         "id": "onWorldChange(java.lang.String,dev.agility.api.WorldCallback)",
         "name": "onWorldChange",
         "signature": "default Subscription onWorldChange(String name, WorldCallback callback)",
-        "description": "Fires only on a join/leave transition, not every tick. No initial menu event."
+        "description": ""
       },
       {
         "id": "onPacket(java.lang.String,dev.agility.api.event.PacketCallback)",
@@ -1054,7 +1205,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "record",
     "declaration": "public record ModInfo(String id, String version) extends Record",
-    "description": "Immutable metadata. Does not expose another mod's class loader or implementation.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.String,java.lang.String)",
@@ -1480,7 +1631,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "interface",
     "declaration": "public interface Subscription extends AutoCloseable",
-    "description": "A callback registration. Close on the client thread to cancel it.",
+    "description": "",
     "members": [
       {
         "id": "close()",
@@ -1511,7 +1662,7 @@ const AGILITY_REFERENCE = [
         "id": "run(long)",
         "name": "run",
         "signature": "void run(long tick) throws Exception",
-        "description": "Monotonic game tick number. On the client this includes ticks when no world is open."
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/TickCallback.java",
@@ -1524,7 +1675,7 @@ const AGILITY_REFERENCE = [
     "group": "Client",
     "kind": "interface",
     "declaration": "@FunctionalInterface public interface WorldCallback",
-    "description": "Client-thread world presence transition, observed after a client tick.",
+    "description": "",
     "members": [
       {
         "id": "changed(boolean)",
@@ -1640,7 +1791,7 @@ const AGILITY_REFERENCE = [
     "group": "Events",
     "kind": "record",
     "declaration": "public record EntityRenderEvent(Object renderState, Object cameraState, double x, double y, double z, Object poseStack, Object collector) extends Record",
-    "description": "Before an entity render state is submitted. This is a render-state object, not a live Entity.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.Object,java.lang.Object,double,double,double,java.lang.Object,java.lang.Object)",
@@ -1737,7 +1888,7 @@ const AGILITY_REFERENCE = [
         "id": "onPacket(dev.agility.api.event.PacketEvent)",
         "name": "onPacket",
         "signature": "boolean onPacket(PacketEvent event) throws Exception",
-        "description": "True cancels handling/sending and stops later listeners. Runs on the packet method's thread."
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/event/PacketCallback.java",
@@ -1750,7 +1901,7 @@ const AGILITY_REFERENCE = [
     "group": "Events",
     "kind": "record",
     "declaration": "public record PacketEvent(Object connection, Object packet, boolean outbound) extends Record",
-    "description": "Native game objects are opaque unless compiling/remapping against Minecraft.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.Object,java.lang.Object,boolean)",
@@ -1805,7 +1956,7 @@ const AGILITY_REFERENCE = [
     "group": "Events",
     "kind": "record",
     "declaration": "public record WorldRenderEvent(Object renderer, Object camera) extends Record",
-    "description": "Before LevelRenderer.renderLevel builds/executes the frame. Client render thread only.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.Object,java.lang.Object)",
@@ -1854,7 +2005,7 @@ const AGILITY_REFERENCE = [
     "group": "Threads",
     "kind": "annotation",
     "declaration": "@Retention(RUNTIME) @Target({METHOD,TYPE}) public @interface CallbackThread",
-    "description": "Describes callback execution, not the thread on which its registration method may be called.",
+    "description": "",
     "members": [
       {
         "id": "value()",
@@ -1934,7 +2085,7 @@ const AGILITY_REFERENCE = [
     "group": "Threads",
     "kind": "interface",
     "declaration": "public interface ClientScheduler",
-    "description": "Thread-safe handoff to the client. Work is always queued, even when submitted on the client.",
+    "description": "",
     "members": [
       {
         "id": "isClientThread()",
@@ -1946,7 +2097,7 @@ const AGILITY_REFERENCE = [
         "id": "execute(java.lang.Runnable)",
         "name": "execute",
         "signature": "CompletableFuture<Void> execute(Runnable work)",
-        "description": "Runs at a later tick entry. Failure/cancellation is reported through the returned future."
+        "description": ""
       },
       {
         "id": "submit(java.util.concurrent.Callable)",
@@ -1996,7 +2147,7 @@ const AGILITY_REFERENCE = [
     "group": "Threads",
     "kind": "annotation",
     "declaration": "@Retention(RUNTIME) @Target({TYPE,METHOD}) public @interface ThreadConfined",
-    "description": "API operations belong on the stated thread. See CallbackThread for listener execution.",
+    "description": "",
     "members": [
       {
         "id": "value()",
@@ -2015,7 +2166,7 @@ const AGILITY_REFERENCE = [
     "group": "Threads",
     "kind": "class",
     "declaration": "public final class ThreadGuard extends Object",
-    "description": "Allocation-free checks after construction. A guard never queues or transfers work.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.String)",
@@ -2046,7 +2197,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "interface",
     "declaration": "public interface AgilityBootstrap",
-    "description": "Optional descriptor bootstrap entrypoint. Loaded before Minecraft starts; register hooks only.",
+    "description": "",
     "members": [
       {
         "id": "onBootstrap(dev.agility.api.transform.BootstrapContext)",
@@ -2065,7 +2216,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "interface",
     "declaration": "public interface BootstrapContext",
-    "description": "Startup-only registration. No Minecraft classes may be loaded during bootstrap.",
+    "description": "",
     "members": [
       {
         "id": "modId()",
@@ -2083,7 +2234,7 @@ const AGILITY_REFERENCE = [
         "id": "resolveMethod(java.lang.String)",
         "name": "resolveMethod",
         "signature": "MethodTarget resolveMethod(String alias)",
-        "description": "Supported aliases: client.tick and client.frame. Other targets can be specified explicitly."
+        "description": ""
       },
       {
         "id": "resolveField(java.lang.String)",
@@ -2095,7 +2246,7 @@ const AGILITY_REFERENCE = [
         "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,dev.agility.api.transform.HookOrder,java.lang.Runnable)",
         "name": "hook",
         "signature": "default void hook(String name, MethodTarget target, InjectionSite site, HookOrder order, Runnable callback)",
-        "description": "Observe selected original instruction sites without capturing locals."
+        "description": ""
       },
       {
         "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,java.lang.Runnable)",
@@ -2107,7 +2258,7 @@ const AGILITY_REFERENCE = [
         "id": "capture(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,java.util.List,dev.agility.api.transform.HookOrder,dev.agility.api.transform.InstructionCallback)",
         "name": "capture",
         "signature": "default void capture(String name, MethodTarget target, InjectionSite site, List<LocalCapture> locals, HookOrder order, InstructionCallback callback)",
-        "description": "Capture explicitly selected, initialized local slots; invalid captures fail preflight."
+        "description": ""
       },
       {
         "id": "capture(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,java.util.List,dev.agility.api.transform.InstructionCallback)",
@@ -2119,7 +2270,7 @@ const AGILITY_REFERENCE = [
         "id": "redirect(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,dev.agility.api.transform.HookOrder,dev.agility.api.transform.RedirectCallback)",
         "name": "redirect",
         "signature": "default void redirect(String name, MethodTarget target, InjectionSite site, HookOrder order, RedirectCallback callback)",
-        "description": "Replace an INVOKE or FIELD operation. Overlapping redirects fail preflight."
+        "description": ""
       },
       {
         "id": "redirect(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionSite,dev.agility.api.transform.RedirectCallback)",
@@ -2131,7 +2282,7 @@ const AGILITY_REFERENCE = [
         "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookPoint,java.lang.Runnable)",
         "name": "hook",
         "signature": "void hook(String name, MethodTarget target, HookPoint point, Runnable callback)",
-        "description": "Callback runs on the target method's thread. It must not capture uninitialized client state."
+        "description": ""
       },
       {
         "id": "hook(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookPoint,dev.agility.api.transform.HookOrder,java.lang.Runnable)",
@@ -2143,7 +2294,7 @@ const AGILITY_REFERENCE = [
         "id": "inject(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.InjectionCallback)",
         "name": "inject",
         "signature": "default void inject(String name, MethodTarget target, InjectionCallback callback)",
-        "description": "Cancellable HEAD injection. Cancellation skips the body and later hooks for that invocation."
+        "description": ""
       },
       {
         "id": "inject(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookOrder,dev.agility.api.transform.InjectionCallback)",
@@ -2155,7 +2306,7 @@ const AGILITY_REFERENCE = [
         "id": "modifyArgument(java.lang.String,dev.agility.api.transform.MethodTarget,int,dev.agility.api.transform.ValueModifier)",
         "name": "modifyArgument",
         "signature": "default void modifyArgument(String name, MethodTarget target, int index, ValueModifier callback)",
-        "description": "Modify an entry argument before the body. Index excludes the receiver."
+        "description": ""
       },
       {
         "id": "modifyArgument(java.lang.String,dev.agility.api.transform.MethodTarget,int,dev.agility.api.transform.HookOrder,dev.agility.api.transform.ValueModifier)",
@@ -2167,7 +2318,7 @@ const AGILITY_REFERENCE = [
         "id": "modifyReturn(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.ValueModifier)",
         "name": "modifyReturn",
         "signature": "default void modifyReturn(String name, MethodTarget target, ValueModifier callback)",
-        "description": "Modify every normal return. Void methods cannot be targeted."
+        "description": ""
       },
       {
         "id": "modifyReturn(java.lang.String,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.HookOrder,dev.agility.api.transform.ValueModifier)",
@@ -2234,7 +2385,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "interface",
     "declaration": "public interface FieldAccessor",
-    "description": "Lazy field access. Null receiver for static fields. Final fields cannot be written.",
+    "description": "",
     "members": [
       {
         "id": "get(java.lang.Object)",
@@ -2259,7 +2410,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "record",
     "declaration": "public record FieldTarget(String className, String fieldName, String descriptor) extends Record",
-    "description": "Exact runtime field owner, name and JVM field descriptor.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.String,java.lang.String,java.lang.String)",
@@ -2314,7 +2465,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "record",
     "declaration": "public record HookOrder(int priority) extends Record",
-    "description": "Higher priority executes first. Ties preserve dependency order, then registration order.",
+    "description": "",
     "members": [
       {
         "id": "DEFAULT",
@@ -2369,13 +2520,13 @@ const AGILITY_REFERENCE = [
         "id": "HEAD",
         "name": "HEAD",
         "signature": "public static final HookPoint HEAD",
-        "description": "Before the method body."
+        "description": ""
       },
       {
         "id": "RETURN",
         "name": "RETURN",
         "signature": "public static final HookPoint RETURN",
-        "description": "Before every normal return, preserving any return value. Does not run on an exception."
+        "description": ""
       },
       {
         "id": "values()",
@@ -2419,7 +2570,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "class",
     "declaration": "public final class InjectionContext extends Object",
-    "description": "Per-call state for a synchronous HEAD injection. Argument values are boxed and read-only.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.Object,java.lang.Object[])",
@@ -2431,7 +2582,7 @@ const AGILITY_REFERENCE = [
         "id": "receiver()",
         "name": "receiver",
         "signature": "public Object receiver()",
-        "description": "Null for a static method."
+        "description": ""
       },
       {
         "id": "receiver(java.lang.Class)",
@@ -2461,7 +2612,7 @@ const AGILITY_REFERENCE = [
         "id": "cancel()",
         "name": "cancel",
         "signature": "public void cancel()",
-        "description": "Cancel a void method; for a non-void method use cancel(returnValue)."
+        "description": ""
       },
       {
         "id": "cancel(java.lang.Object)",
@@ -2492,7 +2643,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "record",
     "declaration": "public record InjectionSite(InjectionSite.Kind kind, MethodTarget method, FieldTarget field, InjectionSite.FieldOperation operation, Object constant, int ordinal, InjectionSite.Shift shift) extends Record",
-    "description": "Selects original bytecode instructions. Ordinal -1 means all matches, otherwise zero-based.",
+    "description": "",
     "members": [
       {
         "id": "<init>(dev.agility.api.transform.InjectionSite.Kind,dev.agility.api.transform.MethodTarget,dev.agility.api.transform.FieldTarget,dev.agility.api.transform.InjectionSite.FieldOperation,java.lang.Object,int,dev.agility.api.transform.InjectionSite.Shift)",
@@ -2516,7 +2667,7 @@ const AGILITY_REFERENCE = [
         "id": "tail()",
         "name": "tail",
         "signature": "public static InjectionSite tail()",
-        "description": "The final normal return instruction in bytecode order, not every exit."
+        "description": ""
       },
       {
         "id": "invoke(dev.agility.api.transform.MethodTarget)",
@@ -2773,7 +2924,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "class",
     "declaration": "public final class InstructionContext extends Object",
-    "description": "Values of explicitly captured local slots at an instruction site. No operand-stack access.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.Object,int[],java.lang.Object[])",
@@ -2821,13 +2972,13 @@ const AGILITY_REFERENCE = [
         "id": "setLocal(int,java.lang.Object)",
         "name": "setLocal",
         "signature": "public void setLocal(int slot, Object value)",
-        "description": "Replace a captured local value. The new value is written back before execution resumes."
+        "description": ""
       },
       {
         "id": "discardChanges()",
         "name": "discardChanges",
         "signature": "public void discardChanges()",
-        "description": "Restore the captured values, for example after a callback fails partway through."
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/transform/InstructionContext.java",
@@ -2840,7 +2991,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "record",
     "declaration": "public record LocalCapture(int slot, String descriptor) extends Record",
-    "description": "An explicit JVM local slot and its expected descriptor, checked at each selected site.",
+    "description": "",
     "members": [
       {
         "id": "<init>(int,java.lang.String)",
@@ -2889,7 +3040,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "interface",
     "declaration": "@FunctionalInterface public interface MethodInvoker",
-    "description": "Lazy exact method invocation. Null receiver for static methods.",
+    "description": "",
     "members": [
       {
         "id": "invoke(java.lang.Object,java.lang.Object...)",
@@ -2908,7 +3059,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "record",
     "declaration": "public record MethodTarget(String className, String methodName, String descriptor) extends Record",
-    "description": "Exact runtime binary class name, method name and JVM descriptor. Use adapter aliases where possible.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.String,java.lang.String,java.lang.String)",
@@ -2969,7 +3120,7 @@ const AGILITY_REFERENCE = [
         "id": "redirect(dev.agility.api.transform.RedirectContext)",
         "name": "redirect",
         "signature": "Object redirect(RedirectContext context) throws Exception",
-        "description": "Replaces the instruction's result. Return null for void calls/field writes."
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/transform/RedirectCallback.java",
@@ -2982,7 +3133,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "class",
     "declaration": "public final class RedirectContext extends Object",
-    "description": "Operands for a replaced call/field instruction, not the enclosing method's arguments.",
+    "description": "",
     "members": [
       {
         "id": "<init>(java.lang.Object,java.lang.Object[])",
@@ -2994,7 +3145,7 @@ const AGILITY_REFERENCE = [
         "id": "receiver()",
         "name": "receiver",
         "signature": "public Object receiver()",
-        "description": "Null for static operations."
+        "description": ""
       },
       {
         "id": "receiver(java.lang.Class)",
@@ -3006,7 +3157,7 @@ const AGILITY_REFERENCE = [
         "id": "argumentCount()",
         "name": "argumentCount",
         "signature": "public int argumentCount()",
-        "description": "Call arguments, zero for field reads, one for field writes."
+        "description": ""
       },
       {
         "id": "argument(int)",
@@ -3050,7 +3201,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "interface",
     "declaration": "@FunctionalInterface public interface TypedMethodInvoker<T>",
-    "description": "Checked return type; invocation arguments still follow the exact target descriptor.",
+    "description": "",
     "members": [
       {
         "id": "invoke(java.lang.Object,java.lang.Object...)",
@@ -3081,7 +3232,7 @@ const AGILITY_REFERENCE = [
     "group": "Transformations",
     "kind": "interface",
     "declaration": "@FunctionalInterface public interface ValueModifier",
-    "description": "Primitive values use their exact boxed type; reference replacements must be assignable.",
+    "description": "",
     "members": [
       {
         "id": "modify(java.lang.Object)",
@@ -3094,13 +3245,80 @@ const AGILITY_REFERENCE = [
     "reference": "../../build/docs/api/dev/agility/api/transform/ValueModifier.html"
   },
   {
+    "name": "Animation",
+    "qualified": "dev.agility.api.ui.Animation",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "class",
+    "declaration": "public final class Animation extends Object",
+    "description": "",
+    "members": [
+      {
+        "id": "<init>(float)",
+        "name": "Animation",
+        "signature": "public Animation(float value)",
+        "description": ""
+      },
+      {
+        "id": "reducedMotion()",
+        "name": "reducedMotion",
+        "signature": "public static boolean reducedMotion()",
+        "description": ""
+      },
+      {
+        "id": "duration(int)",
+        "name": "duration",
+        "signature": "public Animation duration(int millis)",
+        "description": ""
+      },
+      {
+        "id": "easing(dev.agility.api.ui.Easing)",
+        "name": "easing",
+        "signature": "public Animation easing(Easing easing)",
+        "description": ""
+      },
+      {
+        "id": "to(float)",
+        "name": "to",
+        "signature": "public Animation to(float target)",
+        "description": ""
+      },
+      {
+        "id": "snap(float)",
+        "name": "snap",
+        "signature": "public Animation snap(float value)",
+        "description": ""
+      },
+      {
+        "id": "value()",
+        "name": "value",
+        "signature": "public float value()",
+        "description": ""
+      },
+      {
+        "id": "target()",
+        "name": "target",
+        "signature": "public float target()",
+        "description": ""
+      },
+      {
+        "id": "running()",
+        "name": "running",
+        "signature": "public boolean running()",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Animation.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Animation.html"
+  },
+  {
     "name": "Bitmap",
     "qualified": "dev.agility.api.ui.Bitmap",
     "package": "dev.agility.api.ui",
     "group": "UI",
     "kind": "class",
     "declaration": "public final class Bitmap extends Object",
-    "description": "An immutable image in ARGB pixels, row by row from the top left.",
+    "description": "",
     "members": [
       {
         "id": "<init>(int,int,int[])",
@@ -3167,7 +3385,7 @@ const AGILITY_REFERENCE = [
     "group": "UI",
     "kind": "interface",
     "declaration": "public interface Canvas",
-    "description": "Agility's immediate-mode drawing surface. Coordinates use Minecraft's scaled GUI units.",
+    "description": "",
     "members": [
       {
         "id": "width()",
@@ -3228,6 +3446,90 @@ const AGILITY_REFERENCE = [
         "name": "centeredText",
         "signature": "default void centeredText(String text, int centerX, int y, int argb)",
         "description": ""
+      },
+      {
+        "id": "scale()",
+        "name": "scale",
+        "signature": "default float scale()",
+        "description": ""
+      },
+      {
+        "id": "rect(float,float,float,float,float,int)",
+        "name": "rect",
+        "signature": "default void rect(float x, float y, float width, float height, float radius, int argb)",
+        "description": ""
+      },
+      {
+        "id": "rect(float,float,float,float,float,float,float,float,int)",
+        "name": "rect",
+        "signature": "default void rect(float x, float y, float width, float height, float topLeft, float topRight, float bottomRight, float bottomLeft, int argb)",
+        "description": ""
+      },
+      {
+        "id": "outline(float,float,float,float,float,float,int)",
+        "name": "outline",
+        "signature": "default void outline(float x, float y, float width, float height, float radius, float thickness, int argb)",
+        "description": ""
+      },
+      {
+        "id": "circle(float,float,float,int)",
+        "name": "circle",
+        "signature": "default void circle(float centerX, float centerY, float radius, int argb)",
+        "description": ""
+      },
+      {
+        "id": "shadow(float,float,float,float,float,float,int)",
+        "name": "shadow",
+        "signature": "default void shadow(float x, float y, float width, float height, float radius, float blur, int argb)",
+        "description": ""
+      },
+      {
+        "id": "text(dev.agility.api.ui.Font,java.lang.String,float,float,int)",
+        "name": "text",
+        "signature": "default void text(Font font, String text, float x, float y, int argb)",
+        "description": ""
+      },
+      {
+        "id": "centeredText(dev.agility.api.ui.Font,java.lang.String,float,float,int)",
+        "name": "centeredText",
+        "signature": "default void centeredText(Font font, String text, float centerX, float y, int argb)",
+        "description": ""
+      },
+      {
+        "id": "picture(dev.agility.api.ui.Picture,float,float,float,float)",
+        "name": "picture",
+        "signature": "default void picture(Picture picture, float x, float y, float width, float height)",
+        "description": ""
+      },
+      {
+        "id": "push()",
+        "name": "push",
+        "signature": "default void push()",
+        "description": ""
+      },
+      {
+        "id": "pop()",
+        "name": "pop",
+        "signature": "default void pop()",
+        "description": ""
+      },
+      {
+        "id": "translate(float,float)",
+        "name": "translate",
+        "signature": "default void translate(float x, float y)",
+        "description": ""
+      },
+      {
+        "id": "opacity(float)",
+        "name": "opacity",
+        "signature": "default void opacity(float alpha)",
+        "description": ""
+      },
+      {
+        "id": "clip(float,float,float,float)",
+        "name": "clip",
+        "signature": "default void clip(float x, float y, float width, float height)",
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/ui/Canvas.java",
@@ -3240,7 +3542,7 @@ const AGILITY_REFERENCE = [
     "group": "UI",
     "kind": "interface",
     "declaration": "public interface ClientScreen",
-    "description": "A custom Agility screen. All styling and interactions belong to the mod/API, not vanilla widgets.",
+    "description": "",
     "members": [
       {
         "id": "title()",
@@ -3295,10 +3597,248 @@ const AGILITY_REFERENCE = [
         "name": "closed",
         "signature": "default void closed()",
         "description": ""
+      },
+      {
+        "id": "layout(int,int)",
+        "name": "layout",
+        "signature": "default void layout(int width, int height)",
+        "description": ""
+      },
+      {
+        "id": "mouseMoved(double,double)",
+        "name": "mouseMoved",
+        "signature": "default void mouseMoved(double x, double y)",
+        "description": ""
+      },
+      {
+        "id": "keyReleased(int,int,int)",
+        "name": "keyReleased",
+        "signature": "default boolean keyReleased(int key, int scancode, int modifiers)",
+        "description": ""
+      },
+      {
+        "id": "pausesGame()",
+        "name": "pausesGame",
+        "signature": "default boolean pausesGame()",
+        "description": ""
+      },
+      {
+        "id": "closesOnEscape()",
+        "name": "closesOnEscape",
+        "signature": "default boolean closesOnEscape()",
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/ui/ClientScreen.java",
     "reference": "../../build/docs/api/dev/agility/api/ui/ClientScreen.html"
+  },
+  {
+    "name": "Colors",
+    "qualified": "dev.agility.api.ui.Colors",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "class",
+    "declaration": "public final class Colors extends Object",
+    "description": "",
+    "members": [
+      {
+        "id": "argb(int,int,int,int)",
+        "name": "argb",
+        "signature": "public static int argb(int alpha, int red, int green, int blue)",
+        "description": ""
+      },
+      {
+        "id": "alpha(int)",
+        "name": "alpha",
+        "signature": "public static int alpha(int argb)",
+        "description": ""
+      },
+      {
+        "id": "withAlpha(int,float)",
+        "name": "withAlpha",
+        "signature": "public static int withAlpha(int argb, float alpha)",
+        "description": ""
+      },
+      {
+        "id": "fade(int,float)",
+        "name": "fade",
+        "signature": "public static int fade(int argb, float factor)",
+        "description": ""
+      },
+      {
+        "id": "mix(int,int,float)",
+        "name": "mix",
+        "signature": "public static int mix(int from, int to, float t)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Colors.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Colors.html"
+  },
+  {
+    "name": "Easing",
+    "qualified": "dev.agility.api.ui.Easing",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "interface",
+    "declaration": "@FunctionalInterface public interface Easing",
+    "description": "",
+    "members": [
+      {
+        "id": "LINEAR",
+        "name": "LINEAR",
+        "signature": "static final Easing LINEAR",
+        "description": ""
+      },
+      {
+        "id": "OUT_QUAD",
+        "name": "OUT_QUAD",
+        "signature": "static final Easing OUT_QUAD",
+        "description": ""
+      },
+      {
+        "id": "OUT_CUBIC",
+        "name": "OUT_CUBIC",
+        "signature": "static final Easing OUT_CUBIC",
+        "description": ""
+      },
+      {
+        "id": "OUT_QUINT",
+        "name": "OUT_QUINT",
+        "signature": "static final Easing OUT_QUINT",
+        "description": ""
+      },
+      {
+        "id": "OUT_EXPO",
+        "name": "OUT_EXPO",
+        "signature": "static final Easing OUT_EXPO",
+        "description": ""
+      },
+      {
+        "id": "IN_OUT_CUBIC",
+        "name": "IN_OUT_CUBIC",
+        "signature": "static final Easing IN_OUT_CUBIC",
+        "description": ""
+      },
+      {
+        "id": "OUT_BACK",
+        "name": "OUT_BACK",
+        "signature": "static final Easing OUT_BACK",
+        "description": ""
+      },
+      {
+        "id": "apply(float)",
+        "name": "apply",
+        "signature": "float apply(float t)",
+        "description": ""
+      },
+      {
+        "id": "cubicBezier(float,float,float,float)",
+        "name": "cubicBezier",
+        "signature": "static Easing cubicBezier(float x1, float y1, float x2, float y2)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Easing.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Easing.html"
+  },
+  {
+    "name": "Font",
+    "qualified": "dev.agility.api.ui.Font",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "interface",
+    "declaration": "public interface Font",
+    "description": "",
+    "members": [
+      {
+        "id": "size()",
+        "name": "size",
+        "signature": "float size()",
+        "description": ""
+      },
+      {
+        "id": "width(java.lang.String)",
+        "name": "width",
+        "signature": "float width(String text)",
+        "description": ""
+      },
+      {
+        "id": "ascent()",
+        "name": "ascent",
+        "signature": "float ascent()",
+        "description": ""
+      },
+      {
+        "id": "lineHeight()",
+        "name": "lineHeight",
+        "signature": "float lineHeight()",
+        "description": ""
+      },
+      {
+        "id": "fit(java.lang.String,float)",
+        "name": "fit",
+        "signature": "int fit(String text, float maxWidth)",
+        "description": ""
+      },
+      {
+        "id": "sized(float)",
+        "name": "sized",
+        "signature": "Font sized(float size)",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Font.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Font.html"
+  },
+  {
+    "name": "Font.Weight",
+    "qualified": "dev.agility.api.ui.Font.Weight",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "enum",
+    "declaration": "public static enum Font.Weight extends Enum<Font.Weight>",
+    "description": "",
+    "members": [
+      {
+        "id": "REGULAR",
+        "name": "REGULAR",
+        "signature": "public static final Font.Weight REGULAR",
+        "description": ""
+      },
+      {
+        "id": "MEDIUM",
+        "name": "MEDIUM",
+        "signature": "public static final Font.Weight MEDIUM",
+        "description": ""
+      },
+      {
+        "id": "SEMIBOLD",
+        "name": "SEMIBOLD",
+        "signature": "public static final Font.Weight SEMIBOLD",
+        "description": ""
+      },
+      {
+        "id": "BOLD",
+        "name": "BOLD",
+        "signature": "public static final Font.Weight BOLD",
+        "description": ""
+      },
+      {
+        "id": "values()",
+        "name": "values",
+        "signature": "public static Font.Weight[] values()",
+        "description": "Returns an array containing the constants of this enum class, in the order they are declared."
+      },
+      {
+        "id": "valueOf(java.lang.String)",
+        "name": "valueOf",
+        "signature": "public static Font.Weight valueOf(String name)",
+        "description": "Returns the enum constant of this class with the specified name. The string must match exactly an identifier used to declare an enum constant in this class. (Extraneous whitespace characters are not permitted.)"
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Font.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Font.Weight.html"
   },
   {
     "name": "HudCallback",
@@ -3313,7 +3853,7 @@ const AGILITY_REFERENCE = [
         "id": "render(dev.agility.api.ui.Canvas)",
         "name": "render",
         "signature": "void render(Canvas canvas) throws Exception",
-        "description": "Runs during GUI extraction after the vanilla HUD, with no screen open and the HUD visible."
+        "description": ""
       }
     ],
     "source": "../../api/src/main/java/dev/agility/api/ui/HudCallback.java",
@@ -3326,7 +3866,7 @@ const AGILITY_REFERENCE = [
     "group": "UI",
     "kind": "interface",
     "declaration": "public interface Picture extends AutoCloseable",
-    "description": "A bitmap uploaded to the GPU so screens and the HUD can draw it. Close it when it is no longer needed.",
+    "description": "",
     "members": [
       {
         "id": "width()",
@@ -3357,13 +3897,80 @@ const AGILITY_REFERENCE = [
     "reference": "../../build/docs/api/dev/agility/api/ui/Picture.html"
   },
   {
+    "name": "Spring",
+    "qualified": "dev.agility.api.ui.Spring",
+    "package": "dev.agility.api.ui",
+    "group": "UI",
+    "kind": "class",
+    "declaration": "public final class Spring extends Object",
+    "description": "",
+    "members": [
+      {
+        "id": "<init>(float)",
+        "name": "Spring",
+        "signature": "public Spring(float value)",
+        "description": ""
+      },
+      {
+        "id": "stiffness(float)",
+        "name": "stiffness",
+        "signature": "public Spring stiffness(float stiffness)",
+        "description": ""
+      },
+      {
+        "id": "damping(float)",
+        "name": "damping",
+        "signature": "public Spring damping(float damping)",
+        "description": ""
+      },
+      {
+        "id": "to(float)",
+        "name": "to",
+        "signature": "public Spring to(float target)",
+        "description": ""
+      },
+      {
+        "id": "snap(float)",
+        "name": "snap",
+        "signature": "public Spring snap(float value)",
+        "description": ""
+      },
+      {
+        "id": "target()",
+        "name": "target",
+        "signature": "public float target()",
+        "description": ""
+      },
+      {
+        "id": "velocity()",
+        "name": "velocity",
+        "signature": "public float velocity()",
+        "description": ""
+      },
+      {
+        "id": "settled()",
+        "name": "settled",
+        "signature": "public boolean settled()",
+        "description": ""
+      },
+      {
+        "id": "value()",
+        "name": "value",
+        "signature": "public float value()",
+        "description": ""
+      }
+    ],
+    "source": "../../api/src/main/java/dev/agility/api/ui/Spring.java",
+    "reference": "../../build/docs/api/dev/agility/api/ui/Spring.html"
+  },
+  {
     "name": "Ui",
     "qualified": "dev.agility.api.ui.Ui",
     "package": "dev.agility.api.ui",
     "group": "UI",
     "kind": "class",
     "declaration": "public final class Ui extends Object",
-    "description": "Small Agility widget toolkit: neutral filled surfaces, no accent strips, separators or borders.",
+    "description": "",
     "members": [
       {
         "id": "TEXT",
@@ -3402,15 +4009,33 @@ const AGILITY_REFERENCE = [
         "description": ""
       },
       {
+        "id": "contains(double,double,float,float,float,float)",
+        "name": "contains",
+        "signature": "public static boolean contains(double mouseX, double mouseY, float x, float y, float width, float height)",
+        "description": ""
+      },
+      {
         "id": "button(dev.agility.api.ui.Canvas,java.lang.String,int,int,int,int,boolean)",
         "name": "button",
         "signature": "public static void button(Canvas canvas, String text, int x, int y, int width, int height, boolean hovered)",
         "description": ""
       },
       {
+        "id": "button(dev.agility.api.ui.Canvas,dev.agility.api.ui.Font,java.lang.String,float,float,float,float,float)",
+        "name": "button",
+        "signature": "public static void button(Canvas canvas, Font font, String text, float x, float y, float width, float height, float hover)",
+        "description": ""
+      },
+      {
         "id": "toggle(dev.agility.api.ui.Canvas,int,int,boolean)",
         "name": "toggle",
         "signature": "public static void toggle(Canvas canvas, int x, int y, boolean on)",
+        "description": ""
+      },
+      {
+        "id": "toggle(dev.agility.api.ui.Canvas,float,float,float)",
+        "name": "toggle",
+        "signature": "public static void toggle(Canvas canvas, float x, float y, float progress)",
         "description": ""
       }
     ],

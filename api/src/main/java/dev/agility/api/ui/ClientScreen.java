@@ -1,6 +1,5 @@
 package dev.agility.api.ui;
 
-/** A custom Agility screen. All styling and interactions belong to the mod/API, not vanilla widgets. */
 public interface ClientScreen {
     String title();
     void render(Canvas canvas, int mouseX, int mouseY, float delta);
@@ -11,4 +10,10 @@ public interface ClientScreen {
     default boolean mouseScrolled(double x, double y, double amount) { return false; }
     default boolean charTyped(int codepoint) { return false; }
     default void closed() {}
+
+    default void layout(int width, int height) {}
+    default void mouseMoved(double x, double y) {}
+    default boolean keyReleased(int key, int scancode, int modifiers) { return false; }
+    default boolean pausesGame() { return false; }
+    default boolean closesOnEscape() { return true; }
 }

@@ -3,7 +3,6 @@ package dev.agility.api.transform;
 import java.util.Map;
 import java.util.Objects;
 
-/** Descriptor checks do not resolve or initialize game classes. */
 final class TypedValues {
     private static final Map<Class<?>, String> PRIMITIVES = Map.of(
             Boolean.class, "Z", Byte.class, "B", Character.class, "C", Short.class, "S", Integer.class, "I",

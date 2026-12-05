@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.3.1",
+  "version": "0.4.0",
   "minecraft": {
     "versions": [
       "1.21",
@@ -51,6 +51,14 @@
     "securitySandbox": false,
     "callbackProfiling": true,
     "uiToolkit": true,
+    "ui": {
+      "fonts": "TrueType through stb_truetype, rasterized at the real pixel density with subpixel positioning and kerning; built-in Inter regular, medium, semibold and bold",
+      "shapes": ["rect", "per-corner radii", "outline", "circle", "shadow"],
+      "antialiasing": "coverage masks and glyphs share one 1024x1024 atlas texture, so screens batch into few draw calls",
+      "state": ["push", "pop", "translate", "opacity", "clip"],
+      "animation": ["Animation", "Spring", "Easing", "Colors"]
+    },
+    "modConfig": "Config: typed properties file per mod, saved atomically and on shutdown",
     "hooks": {
       "injectionPoints": [
         "HEAD",

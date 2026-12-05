@@ -4,6 +4,7 @@ import dev.agility.api.ClientAccess;
 import dev.agility.api.PlayerStatus;
 import dev.agility.api.WorldInfo;
 import dev.agility.api.ui.Bitmap;
+import dev.agility.api.ui.Font;
 import dev.agility.api.ui.Picture;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -97,7 +98,12 @@ public final class GameClient implements ClientAccess {
     @Override public void playSound(String id, float volume, float pitch) { checkThread(); GameFeatures.playSound(id, volume, pitch); }
     @Override public CompletableFuture<Optional<Path>> pickImage() { checkThread(); return FilePicker.image(); }
     @Override public Bitmap readImage(Path file) throws IOException { return GameFeatures.readImage(file); }
+    @Override public Bitmap readImage(byte[] data) throws IOException { return GameFeatures.readImage(data); }
     @Override public Picture picture(Bitmap bitmap) { checkThread(); return new GamePicture(bitmap); }
+    @Override public Font font(Font.Weight weight, float size) { checkThread(); return GameFont.builtIn(weight, size); }
+    @Override public Font font(byte[] trueType, float size) { return new GameFont(new Face(trueType), size); }
+    @Override public double mouseX() { checkThread(); return GameFeatures.mouseX(); }
+    @Override public double mouseY() { checkThread(); return GameFeatures.mouseY(); }
     @Override public void setCape(Bitmap cape) { checkThread(); GameFeatures.setCape(cape); }
     @Override public void clearCape() { checkThread(); GameFeatures.clearCape(); }
 }

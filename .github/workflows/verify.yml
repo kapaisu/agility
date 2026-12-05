@@ -32,9 +32,9 @@ jobs:
       - name: Build standalone mod using Gradle
         run: gradle --no-daemon -p examples/hello-agility build
       - name: Verify release checksums
-        run: python3 tools/release.py --verify build/releases/0.3.1
+        run: python3 tools/release.py --verify build/releases/0.4.0
       - uses: actions/upload-artifact@v7
         with:
           name: agility-release-candidate
-          path: build/releases/0.3.1/
+          path: build/releases/0.4.0/
           if-no-files-found: error

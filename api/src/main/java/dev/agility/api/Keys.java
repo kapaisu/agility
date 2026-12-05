@@ -1,6 +1,5 @@
 package dev.agility.api;
 
-/** Physical key codes used by Agility input events (GLFW's stable key numbering). */
 public final class Keys {
     public static final int RELEASE = 0, PRESS = 1, REPEAT = 2;
     public static final int SPACE = 32, A = 65, D = 68, S = 83, W = 87;

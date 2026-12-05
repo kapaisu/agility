@@ -1,7 +1,5 @@
 package dev.agility.bridge;
 
-import dev.agility.api.ui.Canvas;
-import dev.agility.api.ui.Picture;
 import dev.agility.api.ItemView;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -11,49 +9,49 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-public final class GameCanvas implements Canvas {
-    private static final int[][] CORNERS = corners();
+public final class GameCanvas extends Painter {
     private GuiGraphicsExtractor graphics;
     private final Map<ItemView, ItemStack> items = new LinkedHashMap<>();
 
-    void begin(GuiGraphicsExtractor value) { graphics = value; }
-    void end() { graphics = null; }
+    void begin(GuiGraphicsExtractor value) {
+        graphics = value;
+        beginFrame();
+    }
+
+    void end() {
+        if (graphics == null) { return; }
+        try { endFrame(); }
+        finally { graphics = null; }
+    }
+
     @Override public int width() { return graphics.guiWidth(); }
     @Override public int height() { return graphics.guiHeight(); }
+    @Override float guiScale() { return Minecraft.getInstance().getWindow().getGuiScale(); }
+    @Override void openQuads() { AssetCompat.push(graphics, 0, 0, 1 / scale()); }
+    @Override Object atlasTexture() { return AtlasTexture.id(); }
 
-    @Override public void fill(int x, int y, int width, int height, int argb) {
-        if (width > 0 && height > 0) { graphics.fill(x, y, x + width, y + height, argb); }
+    @Override void quad(Object texture, int x, int y, int width, int height, int u, int v, int uWidth, int vHeight, int textureWidth, int textureHeight, int argb) {
+        AssetCompat.quad(graphics, texture, x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight, argb);
     }
 
-    @Override public void roundedRect(int x, int y, int width, int height, int radius, int argb) {
-        int r = Math.max(0, Math.min(16, Math.min(radius, Math.min(width, height) / 2)));
-        if (r == 0) { fill(x, y, width, height, argb); return; }
-        fill(x, y + r, width, height - r * 2, argb);
-        int[] corners = CORNERS[r];
-        for (int row = 0; row < r;) {
-            int inset = corners[row];
-            int next = row + 1;
-            while (next < r && corners[next] == inset) { next++; }
-            fill(x + inset, y + row, width - inset * 2, next - row, argb);
-            fill(x + inset, y + height - next, width - inset * 2, next - row, argb);
-            row = next;
-        }
+    @Override void closeQuads() {
+        AtlasTexture.sync(ATLAS);
+        AssetCompat.pop(graphics);
     }
 
-    @Override public void text(String text, int x, int y, int argb) {
-        graphics.text(Minecraft.getInstance().font, text, x, y, argb, false);
+    @Override void scissor(int x0, int y0, int x1, int y1) { graphics.enableScissor(x0, y0, x1, y1); }
+    @Override void unscissor() { graphics.disableScissor(); }
+
+    @Override void vanillaText(String text, float x, float y, int argb) {
+        AssetCompat.push(graphics, x, y, 1);
+        graphics.text(Minecraft.getInstance().font, text, 0, 0, argb, false);
+        AssetCompat.pop(graphics);
     }
 
     @Override public int textWidth(String text) { return Minecraft.getInstance().font.width(text); }
 
-    @Override public void picture(Picture picture, int x, int y, int width, int height, int sourceX, int sourceY, int sourceWidth, int sourceHeight) {
-        if (picture instanceof GamePicture texture && texture.open() && width > 0 && height > 0) {
-            AssetCompat.blit(graphics, texture.id, x, y, width, height, sourceX, sourceY, sourceWidth, sourceHeight, texture.width(), texture.height());
-        }
-    }
-
     @Override public void item(ItemView item, int x, int y) {
-        if (item.empty()) { return; }
+        if (item.empty() || Minecraft.getInstance().level == null) { return; }
         ItemStack stack = items.get(item);
         if (stack == null) {
             var type = BuiltInRegistries.ITEM.getValue(Identifier.parse(item.id()));
@@ -62,18 +60,8 @@ public final class GameCanvas implements Canvas {
             if (items.size() >= 16) { items.remove(items.keySet().iterator().next()); }
             items.put(item, stack);
         }
+        AssetCompat.push(graphics, offsetX, offsetY, 1);
         graphics.item(stack, x, y);
-    }
-
-    private static int[][] corners() {
-        int[][] result = new int[17][];
-        for (int radius = 0; radius <= 16; radius++) {
-            result[radius] = new int[radius];
-            for (int y = 0; y < radius; y++) {
-                double dy = radius - y - 0.5;
-                result[radius][y] = (int) Math.ceil(radius - Math.sqrt(radius * radius - dy * dy) - 0.5);
-            }
-        }
-        return result;
+        AssetCompat.pop(graphics);
     }
 }

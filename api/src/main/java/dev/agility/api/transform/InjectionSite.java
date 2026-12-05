@@ -2,7 +2,6 @@ package dev.agility.api.transform;
 
 import java.util.Objects;
 
-/** Selects original bytecode instructions. Ordinal -1 means all matches, otherwise zero-based. */
 public record InjectionSite(Kind kind, MethodTarget method, FieldTarget field, FieldOperation operation,
                             Object constant, int ordinal, Shift shift) {
     public enum Kind { HEAD, RETURN, TAIL, INVOKE, FIELD, CONSTANT }
@@ -30,7 +29,6 @@ public record InjectionSite(Kind kind, MethodTarget method, FieldTarget field, F
 
     public static InjectionSite head() { return site(Kind.HEAD); }
     public static InjectionSite returns() { return site(Kind.RETURN); }
-    /** The final normal return instruction in bytecode order, not every exit. */
     public static InjectionSite tail() { return site(Kind.TAIL); }
     private static InjectionSite site(Kind kind) { return new InjectionSite(kind, null, null, null, null, -1, Shift.BEFORE); }
     public static InjectionSite invoke(MethodTarget method) {

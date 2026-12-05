@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.0
+
+- UI: `Canvas` draws anti-aliased shapes in fractional GUI units, snapped to real pixels: `rect`
+  with one radius or one per corner, `outline`, `circle` and soft `shadow`. `fill` and
+  `roundedRect` use the same path, so existing mods get smooth corners unchanged.
+- Fonts: `Font` renders TrueType text at the real pixel density with kerning and subpixel
+  positioning. `ClientAccess.font` returns the built-in Inter in four weights, with tabular digits,
+  or loads a font from bytes. `Canvas.text(Font, ...)` draws it.
+- Canvas state: `push`, `pop`, `translate`, `opacity` and `clip`.
+- Animation: `Animation` eases to a target and reads the clock, `Spring` follows a moving target,
+  `Easing` has standard curves and CSS `cubicBezier`, and `Colors` blends colours.
+  `-Dagility.reducedMotion=true` makes them jump to their targets.
+- Masks and glyphs share one atlas texture, so a screen batches into a few draw calls and nothing
+  is allocated per frame once cached. 1.21 and 1.21.1 batch each shape into one draw and keep soft
+  edges that their default shader would cut off.
+- `ClientScreen` adds `layout`, `mouseMoved`, `keyReleased`, `pausesGame` and `closesOnEscape`.
+  `ClientAccess` adds `mouseX`, `mouseY` and `readImage(byte[])`. `Ui` has an animated toggle and a
+  font button.
+- `ModContext.config()` returns a typed `Config` stored in the mod's config directory, shared per
+  mod and saved atomically on shutdown.
+- Item icons draw nothing before a world is loaded. On 26.x they used to crash the game on the title
+  screen.
+- The API stays compatible: mods built for 0.3.0 run unchanged.
+
 ## 0.3.1
 
 - A callback, event listener or method hook that throws a `LinkageError` (`NoClassDefFoundError`,

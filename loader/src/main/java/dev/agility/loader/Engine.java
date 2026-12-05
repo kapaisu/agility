@@ -1,5 +1,6 @@
 package dev.agility.loader;
 
+import dev.agility.api.Config;
 import dev.agility.api.ModContext;
 import dev.agility.api.Subscription;
 import dev.agility.api.TickCallback;
@@ -88,6 +89,17 @@ final class Engine {
         this.events = new EventHub(sampleEvery);
     }
 
+    private final Map<String, Config> configs = new java.util.concurrent.ConcurrentHashMap<>();
+
+    void saveConfigs() {
+        configs.forEach((mod, config) -> {
+            try { config.save(); }
+            catch (java.io.IOException | RuntimeException exception) {
+                System.err.println("[Agility] Cannot save settings for " + mod + ": " + exception.getMessage());
+            }
+        });
+    }
+
     ModContext context(String modId) {
         assertThread();
         dev.agility.api.thread.ClientScheduler clientScheduler = clientTasks.scoped(scopes.get(modId));
@@ -148,6 +160,8 @@ final class Engine {
             }
 
             @Override public Path configDirectory() { return configuration.resolve(modId); }
+
+            @Override public Config config() { return configs.computeIfAbsent(modId, id -> ModContext.super.config()); }
 
             @Override public List<ModInfo> mods() { return mods; }
 

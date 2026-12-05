@@ -1,16 +1,13 @@
 package dev.agility.api.transform;
 
-/** Startup-only registration. No Minecraft classes may be loaded during bootstrap. */
 @dev.agility.api.thread.ThreadConfined(dev.agility.api.thread.CallbackThread.Domain.STARTUP)
 public interface BootstrapContext {
     String modId();
     String minecraftVersion();
-    /** Supported aliases: client.tick and client.frame. Other targets can be specified explicitly. */
     MethodTarget resolveMethod(String alias);
     default FieldTarget resolveField(String alias) {
         throw new UnsupportedOperationException("Mapped field aliases are unavailable in this host");
     }
-    /** Observe selected original instruction sites without capturing locals. */
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
     default void hook(String name, MethodTarget target, InjectionSite site, HookOrder order, Runnable callback) {
         throw new UnsupportedOperationException("Instruction sites are unavailable in this host");
@@ -19,7 +16,6 @@ public interface BootstrapContext {
     default void hook(String name, MethodTarget target, InjectionSite site, Runnable callback) {
         hook(name, target, site, HookOrder.DEFAULT, callback);
     }
-    /** Capture explicitly selected, initialized local slots; invalid captures fail preflight. */
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
     default void capture(String name, MethodTarget target, InjectionSite site, java.util.List<LocalCapture> locals,
                          HookOrder order, InstructionCallback callback) {
@@ -29,7 +25,6 @@ public interface BootstrapContext {
     default void capture(String name, MethodTarget target, InjectionSite site, java.util.List<LocalCapture> locals, InstructionCallback callback) {
         capture(name, target, site, locals, HookOrder.DEFAULT, callback);
     }
-    /** Replace an INVOKE or FIELD operation. Overlapping redirects fail preflight. */
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
     default void redirect(String name, MethodTarget target, InjectionSite site, HookOrder order, RedirectCallback callback) {
         throw new UnsupportedOperationException("Instruction redirects are unavailable in this host");
@@ -38,7 +33,6 @@ public interface BootstrapContext {
     default void redirect(String name, MethodTarget target, InjectionSite site, RedirectCallback callback) {
         redirect(name, target, site, HookOrder.DEFAULT, callback);
     }
-    /** Callback runs on the target method's thread. It must not capture uninitialized client state. */
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
     void hook(String name, MethodTarget target, HookPoint point, Runnable callback);
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
@@ -47,7 +41,6 @@ public interface BootstrapContext {
         hook(name, target, point, callback);
     }
 
-    /** Cancellable HEAD injection. Cancellation skips the body and later hooks for that invocation. */
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
     default void inject(String name, MethodTarget target, InjectionCallback callback) {
         throw new UnsupportedOperationException("Cancellable injections are unavailable in this host");
@@ -57,7 +50,6 @@ public interface BootstrapContext {
         if (!order.equals(HookOrder.DEFAULT)) { throw new UnsupportedOperationException("Hook priorities are unavailable in this host"); }
         inject(name, target, callback);
     }
-    /** Modify an entry argument before the body. Index excludes the receiver. */
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
     default void modifyArgument(String name, MethodTarget target, int index, ValueModifier callback) {
         throw new UnsupportedOperationException("Argument modifiers are unavailable in this host");
@@ -67,7 +59,6 @@ public interface BootstrapContext {
         if (!order.equals(HookOrder.DEFAULT)) { throw new UnsupportedOperationException("Hook priorities are unavailable in this host"); }
         modifyArgument(name, target, index, callback);
     }
-    /** Modify every normal return. Void methods cannot be targeted. */
     @dev.agility.api.thread.CallbackThread(dev.agility.api.thread.CallbackThread.Domain.TARGET_METHOD)
     default void modifyReturn(String name, MethodTarget target, ValueModifier callback) {
         throw new UnsupportedOperationException("Return modifiers are unavailable in this host");

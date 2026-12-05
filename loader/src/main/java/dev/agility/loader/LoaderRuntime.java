@@ -138,6 +138,8 @@ final class LoaderRuntime {
     }
 
     void shutdown() {
+        Engine current = engine;
+        if (current != null) { current.saveConfigs(); }
         writeReport();
         try { layer.close(); }
         catch (IOException exception) { System.err.println("[Agility] Cannot close mod JARs: " + exception.getMessage()); }

@@ -28,6 +28,12 @@ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
+The Agility loader distribution includes the Inter typeface by The Inter Project
+Authors (https://github.com/rsms/inter), subset to Latin, Greek and Cyrillic with
+tabular figures as the default digits. Inter is licensed under the SIL Open Font
+License, Version 1.1. The full license is in the loader at
+dev/agility/fonts/Inter-LICENSE.txt. The fonts are not sold on their own.
+
 The developer SDK also includes the Gradle Wrapper and its launcher scripts.
 These are third-party software under the Apache License, Version 2.0, not the
 Agility Proprietary License. The wrapper JAR retains META-INF/LICENSE, the shell

@@ -9,40 +9,31 @@ import dev.agility.api.event.PacketCallback;
 import dev.agility.api.event.WorldRenderEvent;
 import dev.agility.api.event.EntityRenderEvent;
 
-/**
- * Register callbacks on the game thread: the client thread, or the server thread on a dedicated server.
- * Execution affinity is annotated per callback. Callback names must be unique within a mod.
- * Register work only as frequently as necessary; gameplay work is never automatically throttled.
- */
 public interface ModContext {
     String modId();
 
     default Environment environment() { return Environment.CLIENT; }
 
-    /** First runs after intervalTicks game ticks, then once per interval. No catch-up bursts. */
     @CallbackThread(CallbackThread.Domain.CLIENT)
     Subscription everyTicks(String name, int intervalTicks, TickCallback callback);
 
-    /** Runs after Minecraft's frame method returns. This is not an in-world drawing hook. */
     @CallbackThread(CallbackThread.Domain.CLIENT)
     Subscription afterFrame(String name, Runnable callback);
 
-    /** Custom HUD extraction, keyboard input and screen access through Agility's own UI API. */
     @CallbackThread(CallbackThread.Domain.RENDER)
     Subscription onHud(String name, HudCallback callback);
     @CallbackThread(CallbackThread.Domain.CLIENT)
     Subscription onKey(String name, KeyCallback callback);
     ClientAccess client();
-    /** May be cached and called from packet/worker threads. Never block the client waiting on its futures. */
     default dev.agility.api.thread.ClientScheduler clientScheduler() {
         throw new UnsupportedOperationException("Client scheduling is unavailable in this host");
     }
     Path configDirectory();
 
-    /** Immutable installed mod list in dependency order. */
+    default Config config() { return Config.open(configDirectory().resolve("settings.properties")); }
+
     default List<ModInfo> mods() { return List.of(); }
 
-    /** Fires only on a join/leave transition, not every tick. No initial menu event. */
     @CallbackThread(CallbackThread.Domain.CLIENT)
     default Subscription onWorldChange(String name, WorldCallback callback) {
         throw new UnsupportedOperationException("World events are unavailable in this host");

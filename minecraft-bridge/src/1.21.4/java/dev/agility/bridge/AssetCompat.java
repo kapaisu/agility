@@ -28,10 +28,21 @@ final class AssetCompat {
 
     static void setPixel(NativeImage image, int x, int y, int argb) { image.setPixel(x, y, argb); }
 
-    static void blit(GuiGraphics graphics, Object id, int x, int y, int width, int height,
-                     int sourceX, int sourceY, int sourceWidth, int sourceHeight, int textureWidth, int textureHeight) {
-        graphics.blit(RenderType::guiTextured, (ResourceLocation) id, x, y, sourceX, sourceY, width, height, sourceWidth, sourceHeight, textureWidth, textureHeight);
+
+    static void push(GuiGraphics graphics, float x, float y, float scale) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(scale, scale, 1);
     }
+
+    static void pop(GuiGraphics graphics) { graphics.pose().popPose(); }
+
+    static void quad(GuiGraphics graphics, Object id, int x, int y, int width, int height,
+                     int u, int v, int uWidth, int vHeight, int textureWidth, int textureHeight, int argb) {
+        graphics.blit(RenderType::guiTextured, (ResourceLocation) id, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, argb);
+    }
+
+    static void flushQuads(GuiGraphics graphics) {}
 
     static Object withCape(Object skin, Object id) {
         PlayerSkin current = (PlayerSkin) skin;

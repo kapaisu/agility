@@ -24,12 +24,19 @@ final class GameScreen extends Screen {
     }
 
     @Override public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {}
-    @Override public boolean isPauseScreen() { return false; }
+    @Override public boolean isPauseScreen() { return delegate.pausesGame(); }
+    @Override public boolean shouldCloseOnEsc() { return delegate.closesOnEscape(); }
+    @Override protected void init() { delegate.layout(width, height); }
+    @Override public void mouseMoved(double x, double y) { delegate.mouseMoved(x, y); }
     @Override public void onClose() { Minecraft.getInstance().setScreen(previous); }
     @Override public void removed() { delegate.closed(); }
 
     @Override public boolean keyPressed(int key, int scancode, int modifiers) {
         return delegate.keyPressed(key, scancode, modifiers) || super.keyPressed(key, scancode, modifiers);
+    }
+
+    @Override public boolean keyReleased(int key, int scancode, int modifiers) {
+        return delegate.keyReleased(key, scancode, modifiers) || super.keyReleased(key, scancode, modifiers);
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {

@@ -1,6 +1,6 @@
 # Agility release candidate
 
-Agility 0.3.1 targets Minecraft 1.21 to 1.21.11 (Java 21) and 26.1 to 26.3 (Java 25), on the client and the dedicated server.
+Agility 0.4.0 targets Minecraft 1.21 to 1.21.11 (Java 21) and 26.1 to 26.3 (Java 25), on the client and the dedicated server.
 It is a candidate for an initial public release. It is not a claim that every
 launcher, operating system or gameplay path has been validated.
 
@@ -19,7 +19,7 @@ test and verifies transformed classes against the pinned official Minecraft
 client with `-Xverify:all`. It then compiles the Gradle plugin and packages the
 release. It does not open a game window or use Microsoft account credentials.
 
-The normal output directory is `build/releases/0.3.1`. Existing release
+The normal output directory is `build/releases/0.4.0`. Existing release
 directories are not overwritten. Use `--output` to select another location.
 
 `--skip-build` requires an unchanged verification record from
@@ -28,14 +28,14 @@ A normal build without real-client verification cannot pass this gate.
 
 ## Artifacts
 
-- `agility-0.3.1-runtime.zip`: the standalone loader, Python installer, dedicated server launcher and notices.
+- `agility-0.4.0-runtime.zip`: the standalone loader, Python installer, dedicated server launcher and notices.
   This package installs no example or HUD mods and requires no checkout.
-- `agility-0.3.1-sdk.zip`: API sources, local development tooling, the Gradle
+- `agility-0.4.0-sdk.zip`: API sources, local development tooling, the Gradle
   plugin, documentation and the standalone mod project. The SDK prepares its
   own verified named-game workspace on first use. Loader and Minecraft bridge
   implementation sources are excluded; they are in the main repository under the
   Agility Proprietary License 1.0.
-- `agility-0.3.1-maven.zip`: a static Maven repository containing the API,
+- `agility-0.4.0-maven.zip`: a static Maven repository containing the API,
   API sources, Javadocs, loader, plugin implementation and plugin marker POM.
 - Separate API, API sources, API Javadocs, loader, server launcher and plugin JARs.
 - `release.json`: supported versions, license, verification provenance,
@@ -45,7 +45,7 @@ A normal build without real-client verification cannot pass this gate.
 Verify an extracted release directory with:
 
 ```sh
-python3 tools/release.py --verify build/releases/0.3.1
+python3 tools/release.py --verify build/releases/0.4.0
 ```
 
 Checksums detect file changes. They are not a publisher identity signature.
@@ -80,7 +80,7 @@ repositories {
     maven { url = uri('/absolute/path/to/extracted/maven-repository') }
 }
 dependencies {
-    compileOnly 'dev.agility:agility-api:0.3.1'
+    compileOnly 'dev.agility:agility-api:0.4.0'
 }
 ```
 

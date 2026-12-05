@@ -18,7 +18,10 @@ tasks.register('prepareGame', Exec) {
     outputs.file rootProject.layout.buildDirectory.file('minecraft/named-1.21.11.jar')
     outputs.dir rootProject.layout.buildDirectory.dir('game-tools')
 }
-tasks.named('compileJava') { dependsOn 'prepareGame', ':loader:classes' }
+tasks.named('compileJava') {
+    dependsOn 'prepareGame', ':loader:classes'
+    options.compilerArgs += ['-Xlint:-classfile']
+}
 tasks.register('reobfuscate', JavaExec) {
     dependsOn 'classes', 'prepareGame'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }

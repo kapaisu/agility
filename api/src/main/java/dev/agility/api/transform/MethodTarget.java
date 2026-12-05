@@ -1,6 +1,5 @@
 package dev.agility.api.transform;
 
-/** Exact runtime binary class name, method name and JVM descriptor. Use adapter aliases where possible. */
 public record MethodTarget(String className, String methodName, String descriptor) {
     public MethodTarget {
         if (className == null || !className.matches("[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*")) {

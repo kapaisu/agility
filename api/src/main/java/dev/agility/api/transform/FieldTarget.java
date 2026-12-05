@@ -1,6 +1,5 @@
 package dev.agility.api.transform;
 
-/** Exact runtime field owner, name and JVM field descriptor. */
 public record FieldTarget(String className, String fieldName, String descriptor) {
     public FieldTarget {
         new MethodTarget(className, fieldName, "()V");

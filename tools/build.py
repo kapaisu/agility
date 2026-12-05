@@ -60,7 +60,8 @@ def compile_module(javac, module, source_set="main", classpath=(), release=21, o
     for replacement in (ROOT / module / f"src/{name}/java" for name in overlays):
         files |= {path.relative_to(replacement): path for path in replacement.rglob("*.java")}
     sources = [files[name] for name in sorted(files)]
-    command = [javac, "--release", str(release), "-encoding", "UTF-8", "-proc:none", "-Xlint:all", "-Werror", "-d", destination]
+    lint = "-Xlint:all,-classfile" if module.endswith("-bridge") else "-Xlint:all"
+    command = [javac, "--release", str(release), "-encoding", "UTF-8", "-proc:none", lint, "-Werror", "-d", destination]
     if classpath:
         command.extend(["-cp", os.pathsep.join(map(str, classpath))])
     run(*command, *sources)

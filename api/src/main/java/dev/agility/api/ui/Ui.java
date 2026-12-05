@@ -1,6 +1,5 @@
 package dev.agility.api.ui;
 
-/** Small Agility widget toolkit: neutral filled surfaces, no accent strips, separators or borders. */
 public final class Ui {
     public static final int TEXT = 0xfff4f4f5;
     public static final int MUTED = 0xff9c9fa8;
@@ -14,13 +13,24 @@ public final class Ui {
         return mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
     }
 
+    public static boolean contains(double mouseX, double mouseY, float x, float y, float width, float height) {
+        return mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
+    }
+
     public static void button(Canvas canvas, String text, int x, int y, int width, int height, boolean hovered) {
-        canvas.roundedRect(x, y, width, height, 7, hovered ? HOVER : SURFACE);
+        canvas.rect(x, y, width, height, 7, hovered ? HOVER : SURFACE);
         canvas.centeredText(text, x + width / 2, y + (height - 9) / 2, TEXT);
     }
 
-    public static void toggle(Canvas canvas, int x, int y, boolean on) {
-        canvas.roundedRect(x, y, 28, 14, 7, on ? 0xffe4e4e7 : 0xff454851);
-        canvas.roundedRect(x + (on ? 16 : 2), y + 2, 10, 10, 5, on ? 0xff292c33 : 0xffa6a8af);
+    public static void button(Canvas canvas, Font font, String text, float x, float y, float width, float height, float hover) {
+        canvas.rect(x, y, width, height, Math.min(8, height / 2), Colors.mix(SURFACE, HOVER, hover));
+        canvas.centeredText(font, text, x + width / 2, y + (height - font.lineHeight()) / 2, TEXT);
+    }
+
+    public static void toggle(Canvas canvas, int x, int y, boolean on) { toggle(canvas, x, (float) y, on ? 1 : 0); }
+
+    public static void toggle(Canvas canvas, float x, float y, float progress) {
+        canvas.rect(x, y, 28, 14, 7, Colors.mix(0xff5a5d66, 0xffe4e4e7, progress));
+        canvas.circle(x + 7 + 14 * progress, y + 7, 5, 0xff1d1f24);
     }
 }

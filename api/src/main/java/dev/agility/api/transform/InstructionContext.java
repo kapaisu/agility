@@ -1,6 +1,5 @@
 package dev.agility.api.transform;
 
-/** Values of explicitly captured local slots at an instruction site. No operand-stack access. */
 public final class InstructionContext {
     private final Object receiver;
     private final int[] slots;
@@ -24,7 +23,6 @@ public final class InstructionContext {
         throw new IllegalArgumentException("Local slot was not captured: " + slot);
     }
     public <T> T local(int slot, Class<T> type) { return type.cast(local(slot)); }
-    /** Replace a captured local value. The new value is written back before execution resumes. */
     public void setLocal(int slot, Object value) {
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == slot) {
@@ -42,7 +40,6 @@ public final class InstructionContext {
         }
         throw new IllegalArgumentException("Local slot was not captured: " + slot);
     }
-    /** Restore the captured values, for example after a callback fails partway through. */
     public void discardChanges() { System.arraycopy(originalValues, 0, values, 0, values.length); }
     private static Class<?> boxed(Class<?> type) {
         if (type == boolean.class) { return Boolean.class; }

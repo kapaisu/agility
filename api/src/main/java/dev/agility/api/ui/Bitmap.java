@@ -2,7 +2,6 @@ package dev.agility.api.ui;
 
 import java.util.Arrays;
 
-/** An immutable image in ARGB pixels, row by row from the top left. */
 public final class Bitmap {
     private final int width;
     private final int height;
