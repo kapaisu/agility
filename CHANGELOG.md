@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- A callback, event listener or method hook that throws a `LinkageError` (`NoClassDefFoundError`,
+  `NoSuchMethodError`, `AbstractMethodError`) is now disabled and counted as a failure, like any
+  other exception. Before, the error escaped into the game thread. Other errors still propagate.
+- The example server mod's descriptor reported version 0.2.0. It now matches the release.
+- The API stays compatible: mods built for 0.3.0 run unchanged.
+
 ## 0.3.0
 
 - Pictures: `Bitmap` holds ARGB pixels with crop, scale and draw helpers. `ClientAccess.readImage`

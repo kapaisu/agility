@@ -19,7 +19,7 @@ For an API-only mod, add the API JAR as a compile-only dependency
 
 ```groovy
 dependencies {
-    compileOnly files('/path/to/agility/api/build/libs/agility-api-0.3.0.jar')
+    compileOnly files('/path/to/agility/api/build/libs/agility-api-0.3.1.jar')
 }
 ```
 
@@ -131,7 +131,7 @@ Copy the runtime JAR to `<game directory>/agility/mods` and restart Minecraft
 Artifacts ending in `-dev.jar` are for compilation and debugging only
 
 ```sh
-java -Dagility.minecraft=1.21.11 -jar loader/build/libs/agility-loader-0.3.0.jar inspect /path/to/instance/agility/mods
+java -Dagility.minecraft=1.21.11 -jar loader/build/libs/agility-loader-0.3.1.jar inspect /path/to/instance/agility/mods
 ```
 
 Use [event contracts](events.md) for callback timing and thread ownership

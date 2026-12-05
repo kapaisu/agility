@@ -6,7 +6,7 @@
 
 <br/>
 
-<img src="https://img.shields.io/badge/Release-0.3.0-FFFFFF?style=flat-square&labelColor=101010"/>
+<img src="https://img.shields.io/badge/Release-0.3.1-FFFFFF?style=flat-square&labelColor=101010"/>
 <img src="https://img.shields.io/badge/Java-21%2B-FFFFFF?style=flat-square&labelColor=101010"/>
 <img src="https://img.shields.io/badge/Minecraft-1.21.x%20%7C%2026.x-FFFFFF?style=flat-square&labelColor=101010"/>
 <img src="https://img.shields.io/badge/Environment-Client-FFFFFF?style=flat-square&labelColor=101010"/>
@@ -174,7 +174,7 @@ Agility can be integrated into an existing Minecraft launcher without replacing 
 Attach the loader to the vanilla Java startup command. The same artifact works for every supported version.
 
 ```text
--javaagent:/absolute/path/agility-loader-0.3.0.jar
+-javaagent:/absolute/path/agility-loader-0.3.1.jar
 -Dagility.gameDir=/absolute/path/to/instance
 -Dagility.minecraft=1.21.11
 ```
@@ -200,23 +200,23 @@ Example mods are not installed automatically.
 Inspect installed mods before launching Minecraft.
 
 ```bash
-java -Dagility.minecraft=1.21.11 -jar agility-loader-0.3.0.jar inspect /path/to/instance/agility/mods
+java -Dagility.minecraft=1.21.11 -jar agility-loader-0.3.1.jar inspect /path/to/instance/agility/mods
 ```
 
 Inspect loader capabilities.
 
 ```bash
-java -jar agility-loader-0.3.0.jar capabilities
+java -jar agility-loader-0.3.1.jar capabilities
 ```
 
 The [launcher integration guide](docs/launcher-integration.md) covers installation, argument handling, version validation, diagnostics and packaging.
 
 ## Dedicated Servers
 
-Place `agility-server-0.3.0.jar` next to an official Minecraft `server.jar` and start it instead.
+Place `agility-server-0.3.1.jar` next to an official Minecraft `server.jar` and start it instead.
 
 ```bash
-java -Xmx4G -jar agility-server-0.3.0.jar nogui
+java -Xmx4G -jar agility-server-0.3.1.jar nogui
 ```
 
 The server launcher reads the version from the server bundle, unpacks it with SHA-256 checks and starts Minecraft with Agility in the same JVM.
@@ -312,11 +312,11 @@ Minecraft code, mappings and assets are excluded from the repository and distrib
 
 | Artifact | Output |
 |:--|:--|
-| Loader | `loader/build/libs/agility-loader-0.3.0.jar` |
-| Server Launcher | `loader/build/libs/agility-server-0.3.0.jar` |
-| Public API | `api/build/libs/agility-api-0.3.0.jar` |
-| Hook Example | `example-mod/build/libs/agility-example-0.3.0.jar` |
-| Server Example | `example-server-mod/build/libs/agility-example-server-0.3.0.jar` |
+| Loader | `loader/build/libs/agility-loader-0.3.1.jar` |
+| Server Launcher | `loader/build/libs/agility-server-0.3.1.jar` |
+| Public API | `api/build/libs/agility-api-0.3.1.jar` |
+| Hook Example | `example-mod/build/libs/agility-example-0.3.1.jar` |
+| Server Example | `example-server-mod/build/libs/agility-example-server-0.3.1.jar` |
 | Java Reference | `build/docs/api/index.html` |
 
 ### Release packaging
@@ -376,6 +376,10 @@ Agility is currently a release candidate.
 - Block and item registration are outside the current support scope
 - Class-loader isolation controls namespace visibility and does not sandbox Java code
 - No measured FPS or power advantage over Fabric has been published
+
+## Credits
+
+Created by kapaisu, X/Mishka and Zyehacker. See [CREDITS.md](CREDITS.md).
 
 ## License
 

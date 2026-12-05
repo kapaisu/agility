@@ -477,7 +477,7 @@ final class HookRegistry {
         final void exit(ClassLoader previous) {
             if (Thread.currentThread().getContextClassLoader() != previous) { Thread.currentThread().setContextClassLoader(previous); }
         }
-        final void fail(Exception exception) {
+        final void fail(Throwable exception) {
             metric.failed();
             if (active.compareAndSet(true, false)) {
                 System.err.println("[Agility] Disabled failing method hook " + name);
@@ -492,7 +492,7 @@ final class HookRegistry {
             if (!active.get()) { return; }
             long started = metric.begin();
             ClassLoader previous = enter();
-            try { callback.run(); } catch (Exception exception) { fail(exception); } finally { exit(previous); metric.end(started); }
+            try { callback.run(); } catch (Exception | LinkageError exception) { fail(exception); } finally { exit(previous); metric.end(started); }
         }
     }
     private static final class Modifier extends Scoped implements UnaryOperator<Object> {
@@ -504,7 +504,7 @@ final class HookRegistry {
             long started = metric.begin();
             ClassLoader previous = enter();
             try { Object result = callback.modify(value); RuntimeTypes.check(type, result); return result; }
-            catch (Exception exception) { fail(exception); return value; }
+            catch (Exception | LinkageError exception) { fail(exception); return value; }
             finally { exit(previous); metric.end(started); }
         }
     }
@@ -515,7 +515,7 @@ final class HookRegistry {
             if (!active.get()) { return; }
             long started = metric.begin();
             ClassLoader previous = enter();
-            try { callback.at(context); } catch (Exception exception) { context.discardChanges(); fail(exception); } finally { exit(previous); metric.end(started); }
+            try { callback.at(context); } catch (Exception | LinkageError exception) { context.discardChanges(); fail(exception); } finally { exit(previous); metric.end(started); }
         }
     }
     private static final class Redirect extends Scoped implements BiFunction<Object, Object[], MethodHooks.RedirectResult> {
@@ -531,7 +531,7 @@ final class HookRegistry {
                 Object value = callback.redirect(new RedirectContext(receiver, arguments));
                 RuntimeTypes.check(result, value);
                 return new MethodHooks.RedirectResult(true, value);
-            } catch (Exception exception) { fail(exception); return ORIGINAL; }
+            } catch (Exception | LinkageError exception) { fail(exception); return ORIGINAL; }
             finally { exit(previous); metric.end(started); }
         }
     }
@@ -548,7 +548,7 @@ final class HookRegistry {
                 callback.inject(context);
                 if (context.cancelled()) { RuntimeTypes.check(result, context.returnValue()); }
                 return context;
-            } catch (Exception exception) { fail(exception); return new InjectionContext(receiver, arguments); }
+            } catch (Exception | LinkageError exception) { fail(exception); return new InjectionContext(receiver, arguments); }
             finally { exit(previous); metric.end(started); }
         }
     }

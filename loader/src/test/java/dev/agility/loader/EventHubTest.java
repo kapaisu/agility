@@ -75,6 +75,23 @@ class EventHubTest {
         assertEquals(4000, metric.calls); assertEquals(4000, metric.samples); assertEquals(0, metric.failures);
     }
 
+    @Test void linkageErrorsInListenersAreContained() {
+        Engine engine = new Engine(0);
+        var context = engine.context("events");
+        List<String> calls = new ArrayList<>();
+        context.onWorldRender("bad", event -> { throw new AbstractMethodError("expected event failure"); });
+        context.onWorldRender("world", event -> calls.add("world"));
+        var originalError = System.err;
+        try (var error = new java.io.PrintStream(new java.io.ByteArrayOutputStream())) {
+            System.setErr(error);
+            engine.events.world("renderer", "camera");
+            engine.events.world("renderer", "camera");
+        } finally { System.setErr(originalError); }
+        assertEquals(List.of("world", "world"), calls);
+        assertEquals(1, engine.events.metrics().getFirst().failures);
+        assertFalse(engine.events.metrics().getFirst().active);
+    }
+
     @Test void renderContextsAreDeliveredAndFailingListenersDoNotStopOthers() {
         Engine engine = new Engine(0);
         var context = engine.context("events");

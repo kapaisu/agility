@@ -69,6 +69,25 @@ class EngineTest {
         assertTrue(engine.report().contains("\"failures\": 1"));
     }
 
+    @Test void linkageErrorsDisableTheCallbackInsteadOfReachingTheGameThread() {
+        Engine engine = new Engine(0);
+        var context = engine.context("test");
+        Subscription broken = context.everyTicks("broken", 1, tick -> { throw new NoClassDefFoundError("expected test failure"); });
+        List<Long> healthy = new ArrayList<>();
+        context.everyTicks("healthy", 1, healthy::add);
+        var originalError = System.err;
+        var captured = new java.io.ByteArrayOutputStream();
+        try (var error = new java.io.PrintStream(captured)) {
+            System.setErr(error);
+            engine.tick();
+            engine.tick();
+        } finally { System.setErr(originalError); }
+        assertTrue(captured.toString(java.nio.charset.StandardCharsets.UTF_8).contains("Disabled failing callback test/broken"));
+        assertFalse(broken.isActive());
+        assertEquals(List.of(1L, 2L), healthy);
+        assertTrue(engine.report().contains("\"failures\": 1"));
+    }
+
     @Test void sparseProfilingAndDisabledProfilingReportHonestSampleCounts() {
         Engine sampled = new Engine(4);
         sampled.context("test").everyTicks("work", 1, tick -> {});

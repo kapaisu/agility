@@ -1,7 +1,7 @@
 # Launcher integration
 
 Agility runs as a Java startup agent on the vanilla Minecraft client
-Dedicated servers use `agility-server-0.3.0.jar` instead; see [dedicated servers](server.md)
+Dedicated servers use `agility-server-0.3.1.jar` instead; see [dedicated servers](server.md)
 A launcher supplies the normal game installation, Java runtime, assets and account session
 
 ## Requirements
@@ -11,7 +11,7 @@ A launcher supplies the normal game installation, Java runtime, assets and accou
 | Minecraft | 1.21 to 1.21.11 or 26.1 to 26.3 |
 | Java | 21 for 1.21.x, 25 for 26.x |
 | Runtime namespace | Official |
-| Agility artifact | `agility-loader-0.3.0.jar` |
+| Agility artifact | `agility-loader-0.3.1.jar` |
 | Mod directory | `<game directory>/agility/mods` |
 
 One loader JAR serves every supported version and detects the game version at startup
@@ -27,7 +27,7 @@ Start from a working vanilla command
 For the selected Minecraft version, insert these JVM arguments before the main class or `-jar` argument
 
 ```text
--javaagent:/absolute/path/agility-loader-0.3.0.jar
+-javaagent:/absolute/path/agility-loader-0.3.1.jar
 -Dagility.gameDir=/absolute/path/to/instance
 -Dagility.minecraft=<exact-version>
 ```
@@ -80,10 +80,10 @@ Keep access tokens out of command previews and logs
 ## Validate before launch
 
 ```sh
-java -jar agility-loader-0.3.0.jar --version
-java -jar agility-loader-0.3.0.jar adapters
-java -jar agility-loader-0.3.0.jar capabilities
-java -Dagility.minecraft=1.21.11 -jar agility-loader-0.3.0.jar inspect /path/to/instance/agility/mods
+java -jar agility-loader-0.3.1.jar --version
+java -jar agility-loader-0.3.1.jar adapters
+java -jar agility-loader-0.3.1.jar capabilities
+java -Dagility.minecraft=1.21.11 -jar agility-loader-0.3.1.jar inspect /path/to/instance/agility/mods
 ```
 
 `inspect` validates mod metadata, dependencies and class visibility without running mod entrypoints
@@ -113,7 +113,7 @@ python3 tools/install.py --minecraft-dir /path/to/.minecraft --game-dir /path/to
 ```
 
 The installer reads the Minecraft and Java requirements from the loader, copies it to the local library directory and creates an inherited version
-The installed profile name includes the selected Minecraft version, for example `agility-1.21.11-0.3.0`
+The installed profile name includes the selected Minecraft version, for example `agility-1.21.11-0.3.1`
 Create a launcher installation using that version and set its game directory to the supplied instance
 The installer leaves account files and existing installation profiles untouched
 It installs no mods unless `--with-example` is explicitly selected

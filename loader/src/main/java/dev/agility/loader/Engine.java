@@ -361,7 +361,7 @@ final class Engine {
 
         abstract void run() throws Exception;
 
-        boolean disableOnFailure(Exception exception) { return true; }
+        boolean disableOnFailure(Throwable failure) { return true; }
 
         final void invoke() {
             boolean sampled = metric.begin();
@@ -372,7 +372,7 @@ final class Engine {
             if (switchScope) { thread.setContextClassLoader(scope); }
             try {
                 run();
-            } catch (Exception exception) {
+            } catch (Exception | LinkageError exception) {
                 metric.failures++;
                 if (disableOnFailure(exception)) {
                     close();
@@ -608,7 +608,7 @@ final class Engine {
             succeeded = true;
         }
 
-        @Override boolean disableOnFailure(Exception exception) {
+        @Override boolean disableOnFailure(Throwable exception) {
             source.fail("/" + command + " failed: " + exception.getClass().getSimpleName()
                     + (exception.getMessage() == null ? "" : ": " + exception.getMessage()));
             System.err.println("[Agility] Command /" + command + " from " + metric.mod + " failed");

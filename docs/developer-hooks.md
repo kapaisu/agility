@@ -2,7 +2,7 @@
 
 Agility has its own small transformation API. It does not depend on Mixin or another loader. Register hooks in an optional **bootstrap entrypoint**, before Minecraft loads. Normal `AgilityMod.onInitialize` remains the place for client access and the UI API.
 
-Compile against `api/build/libs/agility-api-0.3.0.jar`; no ASM dependency is required for mods. Add this to `agility.mod.properties`:
+Compile against `api/build/libs/agility-api-0.3.1.jar`; no ASM dependency is required for mods. Add this to `agility.mod.properties`:
 
 ```properties
 bootstrap=example.MyBootstrap

@@ -84,7 +84,7 @@ final class EventHub {
             Thread thread = Thread.currentThread(); ClassLoader previous = thread.getContextClassLoader();
             if (context != null && context != previous) { thread.setContextClassLoader(context); }
             try { return handler.handle(event); }
-            catch (Exception exception) {
+            catch (Exception | LinkageError exception) {
                 failures.incrementAndGet();
                 if (active.compareAndSet(true, false)) {
                     release();

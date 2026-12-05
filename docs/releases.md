@@ -20,7 +20,7 @@ Gradle 9.8 must be available to compile the development plugin
 python3 tools/release.py --java-home /path/to/jdk-25
 ```
 
-The output directory is `build/releases/0.3.0`
+The output directory is `build/releases/0.3.1`
 It contains the loader, server launcher, API, sources, Javadocs, runtime installer, SDK, development plugin and Maven repository
 `release.json` records the supported Minecraft versions and Java requirements
 `SHA256SUMS` covers every download and the release manifest
@@ -28,7 +28,7 @@ It contains the loader, server launcher, API, sources, Javadocs, runtime install
 Check a completed release directory
 
 ```sh
-python3 tools/release.py --verify build/releases/0.3.0
+python3 tools/release.py --verify build/releases/0.3.1
 ```
 
 ## Publish on GitHub
@@ -36,7 +36,7 @@ python3 tools/release.py --verify build/releases/0.3.0
 Push the prepared source commit first, then push a tag for the version
 
 ```sh
-git tag v0.3.0
+git tag v0.3.1
 git push origin main --tags
 ```
 

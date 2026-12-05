@@ -4,24 +4,24 @@ Agility runs on the official Minecraft 1.21 to 1.21.11 and 26.1 to 26.3 dedicate
 
 ## Run a server
 
-Put `agility-server-0.3.0.jar` next to the official `server.jar` and start it instead of `server.jar`:
+Put `agility-server-0.3.1.jar` next to the official `server.jar` and start it instead of `server.jar`:
 
 ```sh
-java -Xmx4G -jar agility-server-0.3.0.jar nogui
+java -Xmx4G -jar agility-server-0.3.1.jar nogui
 ```
 
 Arguments after the JAR go to Minecraft unchanged. Server mods go in `agility/mods`, configuration in `agility/config/<mod id>` and the callback report in `agility/profile.json`.
 
 The launcher unpacks `server.jar` the same way the vanilla bundler does, into `versions/` and `libraries/`, checking every file against the SHA-256 listed in the bundle. It then puts those JARs on the system class path, starts Agility in the same JVM and calls Minecraft's own main class. Hosting panels that only let you choose the JAR name work as long as the server JAR is named `server.jar` or `-Dagility.serverJar=<path>` is set.
 
-`java -jar agility-loader-0.3.0.jar server nogui` does the same thing with the loader JAR. Advanced setups can also put the unpacked server and libraries on the class path themselves and use `-javaagent:agility-loader-0.3.0.jar`; the agent picks the server side when the client main class is absent, or when `-Dagility.environment=server` is set.
+`java -jar agility-loader-0.3.1.jar server nogui` does the same thing with the loader JAR. Advanced setups can also put the unpacked server and libraries on the class path themselves and use `-javaagent:agility-loader-0.3.1.jar`; the agent picks the server side when the client main class is absent, or when `-Dagility.environment=server` is set.
 
 The launcher reads the game version from the server bundle and loads the matching adapter and bridge. Minecraft 26.x needs Java 25. Its default `server.properties` turns the whitelist on, unlike 1.21.x, so add players to the whitelist or set `white-list=false`.
 
 Check a mod folder without starting the server:
 
 ```sh
-java -jar agility-loader-0.3.0.jar inspect agility/mods server
+java -jar agility-loader-0.3.1.jar inspect agility/mods server
 ```
 
 ## Mod descriptor
